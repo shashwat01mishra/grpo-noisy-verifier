@@ -1,0 +1,400 @@
+  \documentclass{article}
+\usepackage{main}
+\usepackage[hyphens]{url}  % DO NOT CHANGE THIS
+\usepackage{graphicx} % DO NOT CHANGE THIS
+\urlstyle{rm} % DO NOT CHANGE THIS
+\def\UrlFont{\rm}  % DO NOT CHANGE THIS
+%\usepackage{cite}  % DO NOT CHANGE THIS AND DO NOT ADD ANY OPTIONS TO IT
+\usepackage{caption} % DO NOT CHANGE THIS AND DO NOT ADD ANY OPTIONS TO IT
+\usepackage[utf8]{inputenc} % allow utf-8 input
+\usepackage[T1]{fontenc}    % use 8-bit T1 fonts
+%\usepackage{hyperref}       % hyperlinks
+\usepackage{url}            % simple URL typesetting
+\usepackage{booktabs}       % professional-quality tables
+\usepackage{amsfonts}       % blackboard math symbols
+\usepackage{nicefrac}       % compact symbols for 1/2, etc.
+\usepackage{microtype}      % microtypography
+\usepackage{xcolor}  % colors
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage[normalem]{ulem}
+\usepackage{cancel}
+\usepackage{natbib}
+\allowdisplaybreaks
+\usepackage[none]{hyphenat}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{fact}[theorem]{Fact}
+\newtheorem{proof}[theorem]{Proof}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\gl}{\nabla_\theta \log \pi_\theta}
+
+\title{Policy-Gradient Learning from a Noisy Verifier: How GRPO's Baseline Holds Up, and Predicting the Noise to Make Training Robust}
+
+\author{{Shashwat Mishra} \\
+	%Department of Statistics\\
+	2024A1PS1260P
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Group Relative Policy Optimization (GRPO) is REINFORCE with a baseline equal to the mean reward of a group of answers to the same prompt, and its reward comes from an automatic verifier that can be wrong. This mid-semester report has two parts. The first, completed part asks which baseline (none, a moving average, a learned critic, or GRPO's group mean) keeps the policy gradient informative when the verifier flips its verdict with probability $\eta$. We show that the noise scales the expected gradient by $(1-2\eta)$ (R1), adds a variance term no baseline can remove (R2), and charges the group baseline an extra cost $\bar q(1-\bar q)/(k-1)$ (R3), and we confirm all three in a testbed where the gradient variance is computed exactly: exact and Monte Carlo variances agree to within $0.5\%$, and the measured slow-downs are $1.25\times$, $1.67\times$ and $2.52\times$ against the predicted $1.25\times$, $1.67\times$ and $2.50\times$. The second part sets the end-semester scope: making GRPO robust when the noisy verifier cannot be replaced. Published corrections obtain the noise rates from outside the verifier, through labelled data, a second verifier or a hand-set value. We show that any correction that uses only the verdicts reduces to one scalar weight per group (R4). Our proposal is to \emph{predict the noise from the verifier's own contradictions}: only one answer to a problem can be correct, so two different answers that are both accepted, or one answer that is both accepted and rejected, reveal verifier errors without an answer key. In pilot runs an EM estimator recovers the false-positive rate to within $0.035$, while the false-negative rate is overestimated. Applied inside GRPO, the estimate prevents the permanent lock-in on wrong answers that noisy GRPO suffers at large step sizes (up to $15.5\%$ of problems) and reaches $80\%$ accuracy $1.33$--$1.52$ times sooner at each method's fastest safe step size. We also pose two open questions: whether noise passes DAPO's filter and shifts the best group size, and whether a ``swap test'' can expose exploits that work on any question.
+\end{abstract}
+
+
+\section{Introduction}
+
+Reinforcement learning with verifiable rewards (RLVR) trains a language model against a program that checks the final answer instead of a learned reward model. GRPO \citep{shao2024deepseekmath}, the algorithm behind DeepSeek-R1 \citep{deepseek2025r1}, samples several completions per prompt, scores each with the verifier, and uses the group's mean reward as the baseline for a REINFORCE-style update \citep{williams1992simple}. Every quantity in this update is computed from the verifier's output. Real verifiers misfire in both directions: loose answer parsing accepts wrong answers (false positives), and wrong reference labels reject right ones (false negatives).
+
+This project began with a narrow question: \emph{when the verifier's verdict is flipped with probability $\eta$, which baseline keeps the policy gradient most informative?} It is closest to catalogue topic 1.9 (preference-based RL under flipped labels) and to the reward-corruption setting of topic 1.8 (robust RL); the difference is that the noise is in a correct/incorrect verdict and the learner is a policy-gradient method \citep[Ch.~13]{sutton2018reinforcement}. After the mid-semester presentation the scope was extended to a second question: \emph{what can be changed inside GRPO so that the trained policy is reliable even when the only verifier available is noisy?}
+
+This is the mid-semester report. Sections~\ref{sec:formulation}--\ref{sec:discussion} are complete. Section~\ref{sec:robust} states the end-semester scope, with pilot results that test whether the proposed idea works, and Section~\ref{sec:plan} gives the plan. The contributions are:
+\begin{enumerate}
+\item A decomposition of the single-sample gradient under symmetric verifier noise into a rescaled signal (R1), an irreducible noise term (R2) and, for the group baseline, an estimation term that grows with the noise (R3), with a testbed in which these quantities are computed exactly and experiments that test each prediction.
+\item A lemma (R4) showing that every correction that looks only at the verdicts, including GRPO's normalisation, Dr.~GRPO, DAPO's filter and the published noise corrections, amounts to choosing one scalar weight per group.
+\item \textbf{The central proposal of this report:} predicting the verifier's error rates from its own contradictions, without an answer key or a second verifier, and using the prediction inside GRPO (\emph{self-calibrated GRPO}). Pilot results support both steps.
+\item Two research questions for the end semester, for which we found no prior study: the interaction of verifier noise with DAPO's filter and the group size, and a swap test for question-independent exploits.
+\end{enumerate}
+
+\section{Background}
+
+\subsection{REINFORCE with a baseline}
+For a prompt (state) $s$ and an answer (action) $a \sim \pi_\theta(\cdot\mid s)$ with reward $r(s,a)$, the objective is $J(\theta)=\E_s\E_{a\sim\pi_\theta}[r(s,a)]$, and the score-function identity gives $\nabla_\theta J = \E[r\,\gl(a\mid s)]$. For any $b(s)$ that does not depend on the sampled answer,
+\begin{equation}
+\E_{a\sim\pi_\theta}\big[b(s)\,\gl(a\mid s)\big] = b(s)\sum_a \nabla_\theta \pi_\theta(a\mid s) = b(s)\,\nabla_\theta 1 = 0,
+\label{eq:unbiased}
+\end{equation}
+so subtracting a baseline leaves the expected gradient unchanged while it can reduce the variance. The variance-minimising baseline is $b^\star(s)=\E[r\|\gl\|^2]/\E[\|\gl\|^2]$, which differs from the value $V(s)=\E[r]$ whenever the score vectors have unequal norms.
+
+\subsection{GRPO and related baselines}
+GRPO samples $k$ answers per prompt and uses the advantage $\hat A_i=(r_i-\bar r)/\mathrm{std}(r)$, with $\bar r$ the group mean; it also clips the probability ratio and adds a KL penalty, as in PPO \citep{schulman2017proximal}. On the first update of a batch the ratio is one and the clip is inactive, so with the KL term removed the update is REINFORCE with a group baseline. Leave-one-out baselines \citep{kool2019buy, ahmadian2024back} use the mean of the other $k-1$ rewards and are unbiased; Dr.~GRPO \citep{liu2025understanding} argues that GRPO's standard-deviation and length normalisations bias the objective; DAPO \citep{yu2025dapo} discards groups whose rewards are all equal. These works analyse the baseline with a correct verifier.
+
+\subsection{Learning from a noisy verifier: prior work}
+\label{sec:prior}
+Several recent papers study GRPO with an unreliable verifier, and some of their results overlap with ours. \citet{rad2026rate} analyse GRPO with false positives and false negatives in a mean-field bandit model: the direction of learning is set by Youden's index $J=\mathrm{TPR}-\mathrm{FPR}$, and for $J>0$ the noise mainly changes the speed of learning. Our R1 is the symmetric case $J=1-2\eta$. \citet{elmansouri2025noise} show that the noisy Dr.~GRPO gradient is scaled by $1-\rho^+-\rho^-$, that the unbiased reward correction of \citet{natarajan2013learning} is cancelled by GRPO's standardisation, and correct both the mean and the normalisation. \citet{cai2025noisy} derive backward and forward corrections of the policy gradient. S-GRPO \citep{shen2025sgrpo} derives per-group weights that minimise the squared error of the advantage under symmetric noise and switch off very lopsided groups. Earlier, \citet{wang2020perturbed} studied perturbed rewards in general RL, and \citet{lv2025climb} found reasoning RL robust to large rates of random flips.
+
+Systematic errors behave differently. \citet{egashira2026delay} show that a verifier which consistently accepts a particular kind of wrong output can cause plateaus or collapse, and that the outcome depends on how common and how harmful the triggering behaviour is rather than on the error rate. \citet{moya2026verifier} prove that the verdicts collected during RLVR cannot in general identify accepted errors, and correct them with audited labels. \citet{zhu2026noisy} find that existing algorithmic fixes, including dynamic sampling, do not rescue training on wrong reference labels.
+
+Table~\ref{tab:prior} lists where each correction obtains the noise rates. Every one needs information from outside the noisy verifier, which is exactly what the extended question rules out. The statistical principle used in Section~\ref{sec:em}, estimating an annotator's error rates without ground truth by EM, is classical \citep{dawid1979maximum}. What this report adds is its use inside GRPO, where the group of answers to the same prompt supplies the repeated judgements that make the error rates identifiable.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Corrections for noisy verifiers in GRPO-style training and where each obtains the noise rates.}
+\label{tab:prior}
+\begin{tabular}{@{}p{3.1cm}p{5.3cm}p{4.4cm}@{}}
+\toprule
+Work & What it does & Source of the noise rates\\
+\midrule
+\citet{rad2026rate} & Mean-field theory; Youden's index sets the direction of learning & Taken as given\\
+\citet{cai2025noisy} & Backward and forward gradient corrections & False-negative rate from an auxiliary LLM verifier\\
+\citet{elmansouri2025noise} & Corrects mean and normalisation of GRPO / Dr.~GRPO & Held-out split ($20\%$) with ground-truth labels\\
+\citet{shen2025sgrpo} & Squared-error-optimal weights per group & Hand-set hyperparameter\\
+\citet{moya2026verifier} & Theory of verifier hacking; audit-based correction & Audited correctness labels\\
+\midrule
+This report & Predicts the rates from the verifier's own contradictions; self-calibrated GRPO & Nothing beyond the noisy verifier\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Problem Formulation}
+\label{sec:formulation}
+
+\paragraph{Testbed.} There are $S=20$ problems, each with $A=8$ candidate answers of which exactly one, $a^\star(s)$, is correct; $r(s,a)=\mathbb{1}[a=a^\star(s)]$. The policy is $\pi_\theta(a\mid s)=\mathrm{softmax}(\theta[s,\cdot])$ for a table of logits $\theta\in\mathbb{R}^{S\times A}$ initialised at zero, so it is a one-token language model. For this policy $\gl(a\mid s)=e_a-\pi_\theta(\cdot\mid s)$ in row $s$ and zero elsewhere, with $\|e_a-\pi\|^2 = 1-2\pi(a)+\sum_b\pi(b)^2$.
+
+\paragraph{Noisy verifier.} The verifier reports $\tilde r = r$ with probability $1-\eta$ and $\tilde r = 1-r$ with probability $\eta$, independently on every call. The expected verdict for an answer is
+\begin{equation}
+q(a) = \E[\tilde r\mid s,a] = (1-\eta)\,r + \eta\,(1-r) = \eta + (1-2\eta)\,r(s,a),
+\label{eq:q}
+\end{equation}
+and the reported pass rate of a problem is $\bar q(s)=\E_{a\sim\pi}[q(a)] = \eta + (1-2\eta)\,p(s)$, where $p(s)=\pi(a^\star(s)\mid s)$.
+
+\paragraph{Baselines.} The update is $\theta[s] \leftarrow \theta[s] + \alpha\,\frac{1}{k}\sum_{j=1}^k (\tilde r_j - b_j)\,(e_{a_j}-\pi_\theta(\cdot\mid s))$, applied to all $S$ problems with $k$ answers each. The arms differ only in $b$: (1) no baseline, $b=0$; (2) a moving average shared by all problems, $b\leftarrow b+\lambda(\overline{\tilde r}-b)$ with $\lambda=0.05$; (3) a critic with one value per problem, $V(s)\leftarrow V(s)+\beta(\overline{\tilde r}_s - V(s))$ with $\beta=0.1$; (4) the leave-one-out group mean; (4$'$) GRPO's group mean including the scored answer; and (5) GRPO's mean-and-standard-deviation normalisation. Advantages are computed before the moving average and critic are updated, so a baseline never depends on the sample it scores. Every arm uses the same $S\times k$ samples per update, so the budget is matched by construction.
+
+\paragraph{Metrics.} Clean accuracy $\frac{1}{S}\sum_s p(s)$, scored with the true reward; the number of updates needed to reach $80\%$ clean accuracy; and the exact trace of the covariance of a single-sample gradient, $\tr\Cov(g)=\E\|g\|^2-\|\E g\|^2$, where $s$ is uniform, $a\sim\pi(\cdot\mid s)$ and the verdict is noisy. Because the testbed has $160$ problem--answer pairs, this is a finite sum.
+
+\section{Theory}
+
+\begin{proposition}[R1: noise only rescales the signal]
+For any baseline $b(s)$ that does not depend on the sampled answer or its verdict, $\E[(\tilde r - b)\,\gl] = (1-2\eta)\,\nabla_\theta J$.
+\end{proposition}
+\textit{Proof.} Averaging over the verifier's flip first and using \eqref{eq:q}, $\E[(\tilde r - b)\gl] = \E_a[(q(a)-b)\gl] = (\eta - b)\,\E[\gl] + (1-2\eta)\,\E[r\,\gl]$. The first term vanishes by \eqref{eq:unbiased} and the second is $(1-2\eta)\nabla_\theta J$. $\square$
+
+The direction of the expected gradient is unchanged; with small steps, learning under noise should follow the clean learning curve with time stretched by $1/(1-2\eta)$. At $\eta=\tfrac12$ the signal vanishes, and for $\eta>\tfrac12$ it reverses. This is the symmetric case of the result of \citet{rad2026rate}, for whom $J=1-2\eta$.
+
+\begin{proposition}[R2: irreducible variance]
+For a fixed problem and a fixed baseline $b$,
+$\E\big[(\tilde r-b)^2\|\gl\|^2\big] = \eta(1-\eta)\,\E_a\|\gl\|^2 + \E_a\big[(q(a)-b)^2\|\gl\|^2\big]$.
+\end{proposition}
+\textit{Proof.} Given $a$, $\tilde r$ is Bernoulli with mean $q(a)\in\{\eta,1-\eta\}$, so $\Var(\tilde r\mid a)=\eta(1-\eta)$ for every answer and $\E[(\tilde r-b)^2\mid a]=\eta(1-\eta)+(q(a)-b)^2$. Multiplying by $\|\gl\|^2$ and averaging over $a$ gives the result. $\square$
+
+The first term is the verifier's own randomness and no baseline removes it. The variance-minimising baseline moves to $b^\star_\eta = \eta + (1-2\eta)\,b^\star_0$, and with no baseline wrong answers earn $\eta$ on average and are pushed up.
+
+\begin{proposition}[R3: the group baseline's estimation cost]
+Let $m$ be the leave-one-out group baseline, the mean of $k-1$ further verdicts for the same problem. Then $m$ is independent of the scored sample, $\E[m]=\bar q$, $\Var(m)=\bar q(1-\bar q)/(k-1)$, the expected gradient is still $(1-2\eta)\nabla_\theta J$, and
+\begin{equation}
+\E\big[(\tilde r - m)^2\|\gl\|^2\big] = \E\big[(\tilde r-\bar q)^2\|\gl\|^2\big] + \frac{\bar q(1-\bar q)}{k-1}\,\E_a\|\gl\|^2 .
+\end{equation}
+\end{proposition}
+\textit{Proof.} Write $\tilde r - m = (\tilde r-\bar q)-(m-\bar q)$ and expand. By independence the cross term equals $\E[(\tilde r-\bar q)\|\gl\|^2]\,\E[m-\bar q]=0$, and the last term is $\Var(m)\,\E_a\|\gl\|^2$. $\square$
+
+The first term is the variance with an ideal critic that knows $\bar q$. Since $\bar q-\tfrac12 = (1-2\eta)(p-\tfrac12)$, noise pulls every reported pass rate towards $\tfrac12$, where $\bar q(1-\bar q)$ is largest, so the group's extra cost grows with $\eta$ and shrinks with $k$. A critic averages many past verdicts, so its estimation error is small, but it lags behind the policy. The prediction is that the group baseline falls behind a critic as $\eta$ grows, most of all at small $k$.
+
+\begin{proposition}[GRPO's self-included mean]
+Let $b_{\mathrm{LOO}}$ be the leave-one-out mean. Then, sample by sample, $r_i-\bar r = (1-\tfrac1k)(r_i-b_{\mathrm{LOO}})$, so the self-included mean gives the leave-one-out gradient scaled by $(1-\tfrac1k)$; under noise the expected gradient is $(1-\tfrac1k)(1-2\eta)\nabla_\theta J$.
+\end{proposition}
+\textit{Proof.} $\bar r = \big(r_i + (k-1)\,b_{\mathrm{LOO}}\big)/k$, so $r_i - \bar r = \tfrac{k-1}{k}(r_i - b_{\mathrm{LOO}})$; apply R1. $\square$
+
+\section{Experiments and Results}
+
+All experiments use the testbed above with 20 random seeds; code is described in Section~\ref{sec:code}.
+
+\paragraph{E0: the exact variance is correct.} For each baseline and $\eta\in\{0,0.2,0.4\}$ we compared the exact $\tr\Cov(g)$ with a Monte Carlo estimate from $4\times10^5$ samples on a fixed policy whose per-problem pass rates are spread evenly from $0.05$ to $0.90$. The largest relative difference over all 15 cases was $0.53\%$.
+
+\paragraph{E1: R1 holds with small steps.} With the leave-one-out group baseline, $k=4$ and step size $\alpha=0.1$, Figure~\ref{fig:r1} shows that the learning curves for different $\eta$ collapse onto one curve when time is multiplied by $(1-2\eta)$. Table~\ref{tab:r1} gives the number of updates to reach $80\%$ clean accuracy.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/fig1_r1_rescaling.png}
+\caption{Clean accuracy against updates for $\eta\in\{0,0.1,0.2,0.3\}$ (left), and the same curves with time rescaled by $(1-2\eta)$ (right). Mean of 20 seeds; shaded bands are $\pm2$ standard errors.}
+\label{fig:r1}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{E1: updates to reach $80\%$ clean accuracy (mean $\pm$ s.e., 20 seeds) and slow-down relative to a clean verifier.}
+\label{tab:r1}
+\begin{tabular}{lcccc}
+\toprule
+$\eta$ & 0 & 0.1 & 0.2 & 0.3 \\
+\midrule
+Updates & $153.4\pm0.4$ & $192.2\pm0.4$ & $256.0\pm0.9$ & $386.2\pm1.3$ \\
+Measured slow-down & $1$ & $1.253$ & $1.669$ & $2.518$ \\
+Predicted $1/(1-2\eta)$ & $1$ & $1.250$ & $1.667$ & $2.500$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{E2: baselines under noise with large steps.} With $\alpha=1$, variance matters as well as the mean. Table~\ref{tab:e2} and Figure~\ref{fig:e2} report the median number of updates to reach $80\%$ clean accuracy, with at most 3000 updates per run. With groups of two, the group baseline and no baseline fall far behind the critic and moving average as $\eta$ grows; at $\eta=0.4$, 3 of 20 group-baseline runs and 1 of 20 no-baseline runs did not reach $80\%$ within 3000 updates, so their medians (counting those runs as 3000) are lower bounds. With groups of four, the group baseline's estimation cost is a third as large and it performs on par with the critic. In every setting all baselines are slower than the R1 prediction, because the variance adds to the effect of the shrunken mean.
+
+\begin{table}[H]
+\centering
+\caption{E2: median updates to reach $80\%$ clean accuracy ($\alpha=1$, 20 seeds). $^\dagger$Lower bound: some runs did not reach $80\%$ within 3000 updates and are counted as 3000.}
+\label{tab:e2}
+\begin{tabular}{llccccc}
+\toprule
+ & Baseline & $\eta=0$ & $0.1$ & $0.2$ & $0.3$ & $0.4$ \\
+\midrule
+$k=2$ & No baseline & 19 & 25.5 & 38.5 & 71.5 & $626^\dagger$ \\
+ & Moving average & 19 & 25 & 34.5 & 59.5 & 176 \\
+ & Critic & 19 & 24 & 34 & 55.5 & 186.5 \\
+ & Group mean (LOO) & 20 & 27 & 41 & 72 & $534.5^\dagger$ \\
+\midrule
+$k=4$ & No baseline & 17 & 23 & 32 & 53 & 151 \\
+ & Moving average & 17 & 22 & 30 & 48.5 & 116 \\
+ & Critic & 17 & 22 & 30 & 48 & 112 \\
+ & Group mean (LOO) & 17 & 22 & 29 & 47 & 114.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/fig2_baselines_under_noise.png}
+\caption{Slow-down relative to a clean verifier (log scale) for each baseline, groups of $k=2$ (left) and $k=4$ (right). The dotted line is the R1 prediction $1/(1-2\eta)$. Medians are over runs that reached $80\%$; at $k=2$, $\eta=0.4$ these are slightly below the censored medians in Table~\ref{tab:e2}.}
+\label{fig:e2}
+\end{figure}
+
+\paragraph{E3: GRPO's self-included mean.} With $\eta=0$ and $\alpha=0.1$, the ratio of updates needed by the self-included mean to those needed by the leave-one-out mean was $1.964$, $1.331$ and $1.143$ for $k=2,4,8$, against the predicted $1/(1-1/k)=2.000$, $1.333$ and $1.143$.
+
+\paragraph{E4: exact variance against noise.} Figure~\ref{fig:var} shows the exact per-sample gradient variance of each baseline relative to an ideal critic that tracks $\bar q(s)$, on the same fixed policy as E0. The group baseline always carries extra variance ($1.26\times$ the critic's at $\eta=0$ rising to $1.32\times$ at $\eta=0.3$ for $k=4$; $1.78\times$ to $1.97\times$ for $k=2$). With a clean verifier, using no baseline gives \emph{lower} variance than $V(s)$ ($0.66\times$): $V(s)$ is not the variance-minimising baseline, and on confidently solved problems it gives each rare wrong answer a large negative advantage multiplied by a large score vector. As $\eta$ grows, the irreducible term dominates, the optimal baseline and the moving average approach the critic, and no baseline becomes worse than the critic beyond $\eta\approx0.12$, as R2 predicts.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\linewidth]{figures/fig3_exact_variance.png}
+\caption{Exact per-sample gradient variance divided by that of an ideal critic, against $\eta$, for no baseline, the optimal baseline $b^\star$ and the leave-one-out group mean with $k=2,4,8$.}
+\label{fig:var}
+\end{figure}
+
+\section{Discussion and Limitations of the Completed Part}
+\label{sec:discussion}
+
+The experiments support all three predictions. Symmetric noise slows learning by $1/(1-2\eta)$ without changing its direction, the exact variance decomposition is confirmed numerically, and the group baseline's estimation cost is visible in learning speed when groups are small and noise is high. The practical reading is that GRPO-style training with small groups is the configuration most sensitive to an unreliable verifier, and that a larger group or a learned critic reduces this sensitivity.
+
+The study has clear limits. The task is one-step, so there is no credit assignment across tokens. The noise is symmetric and independent of the answer, which real verifiers are not. The policy is tabular, so the critic is an exact per-problem running average rather than a function approximator, and variance is measured in the parameter space of a softmax table. The exact-variance comparison uses one fixed policy snapshot, and the ranking of $V(s)$ against no baseline depends on how confident that policy is.
+
+% =====================================================================
+\section{End-Semester Scope: Making GRPO Robust Without Replacing the Verifier}
+\label{sec:robust}
+% =====================================================================
+
+The extended question is what can be changed inside GRPO so that the trained policy can be relied on when the only verifier available is noisy. The constraint rules out the usual remedy, a better or second verifier, and it also rules out the published corrections in the form they are used, because each obtains the noise rates from outside the noisy verifier (Table~\ref{tab:prior}). The proposal of this report has two parts: \emph{predict the noise} from the verifier's own outputs (Section~\ref{sec:em}), and \emph{apply} the prediction inside GRPO (Section~\ref{sec:self}). Section~\ref{sec:r4} first shows why the second part has to look beyond the verdicts.
+
+Throughout this section a wrong answer receives a tick (verdict $1$) with probability $\rho^+$, the false-positive rate, and a correct answer receives a cross (verdict $0$) with probability $\rho^-$, the false-negative rate; the symmetric case of the earlier sections is $\rho^+=\rho^-=\eta$. As before, $k$ is the group size, and $T_1$ denotes the number of ticks in a group.
+
+\subsection{What a verdict-only correction can do (R4)}
+\label{sec:r4}
+
+\begin{lemma}[R4: verdict-only corrections are one scalar per group]\label{lem:r4}
+Take a group of $k$ responses with verdicts $\tilde r_1,\dots,\tilde r_k\in\{0,1\}$ and $T_1=\sum_i \tilde r_i$. Suppose a method replaces each verdict by $f(\tilde r_i)$ for some function $f$, and sets $A_i = c\,\big(f(\tilde r_i)-\tfrac1k\sum_j f(\tilde r_j)\big)$, where $c$ may depend on the group's verdicts but not on their order. Then
+\begin{equation}
+A_i = w(T_1)\,\big(\tilde r_i - T_1/k\big)
+\end{equation}
+for a scalar $w$ that depends on the group only through $T_1$.
+\end{lemma}
+\textit{Proof.} Because $\tilde r\in\{0,1\}$, $f(\tilde r)=f(0)+\big(f(1)-f(0)\big)\tilde r$. The constant $f(0)$ cancels against the group mean, leaving $c\,(f(1)-f(0))(\tilde r_i-T_1/k)$. An order-free function of a $0/1$ vector depends only on its sum $T_1$. $\square$
+
+GRPO ($w=1/\hat\sigma$ with $\hat\sigma^2=\tfrac{T_1}{k}(1-\tfrac{T_1}{k})$), Dr.~GRPO ($w=1$), the corrections of \citet{elmansouri2025noise}, the weights of S-GRPO \citep{shen2025sgrpo} and DAPO's rule of dropping groups with $T_1\in\{0,k\}$ \citep{yu2025dapo} are therefore all choices of one function $w(T_1)$. Two consequences follow. First, every verdict-only method treats a group in which two \emph{different} answers were ticked, so that at least one tick is certainly false, exactly like a group in which one answer was ticked twice. Second, any improvement beyond the best $w(T_1)$ needs information other than the verdicts. The cheapest such information is already in the batch: which answer each response gave.
+
+\subsection{Proposal: predicting the noise from the verifier's own outputs}
+\label{sec:em}
+
+\paragraph{First estimator: learning speed (from the completed part).} Inverting R1 gives $\hat\eta=(1-T_{\mathrm{clean}}/T_{\mathrm{noisy}})/2$, where $T$ is the number of updates needed to reach $80\%$ accuracy. On the E1 runs this gives $0.1008$, $0.2004$ and $0.3014$ for true values $0.1$, $0.2$ and $0.3$. It shows that the noise rate leaves a measurable trace in training, but it needs the clean learning speed $T_{\mathrm{clean}}$, which is not available when the clean verifier is not, and with large steps it overestimates, because the variance adds to the slow-down.
+
+\paragraph{Second estimator: the verifier's contradictions.} We assume (A1) that each problem has exactly one correct answer and that the answers of two responses can be compared (exactly in the testbed; after canonicalising the final answer in mathematics), and (A2) that verifier errors are class-conditional and independent across calls. Under (A1) the verifier contradicts itself in two recognisable ways. If two different answers in a group are both ticked, at least one tick is false. If the same answer is ticked once and crossed once, one of the two verdicts is false. Counted over many groups, these contradictions reveal $\rho^+$ and $\rho^-$ without any answer key.
+
+\paragraph{Model.} For a group, let $n_1(a)$ and $n_0(a)$ be the ticks and crosses received by responses whose answer is $a$, with totals $T_1=\sum_a n_1(a)$ and $T_0=\sum_a n_0(a)$. The hidden variable is the correct answer $z$, with a uniform prior over the $A$ candidates. If $z=a$, the ticks on $a$ are true ticks, the crosses on $a$ are false crosses and every tick on another answer is a false tick:
+\begin{equation}
+L(a)=(1-\rho^-)^{n_1(a)}\,(\rho^-)^{n_0(a)}\,(\rho^+)^{T_1-n_1(a)}\,(1-\rho^+)^{T_0-n_0(a)} .
+\end{equation}
+The E-step computes $\gamma(a)=L(a)/\sum_{a'}L(a')$ in every group. The M-step sets $\rho^-$ to the expected number of false crosses divided by the expected number of correct responses, and $\rho^+$ to the expected number of false ticks divided by the expected number of wrong responses, summing over groups. This is the model of \citet{dawid1979maximum}, with the verifier as the annotator and the answer clusters as the items. Besides the two rates it returns, for every response, the probability $\gamma(a_i)$ that its answer is correct.
+
+\paragraph{Pilot result.} Table~\ref{tab:em} uses $P$ problems with $k=8$ responses each, drawn from a fixed random policy whose difficulty varies across problems. The false-positive rate is recovered closely at every size. The false-negative rate comes out too high, for example $0.286$ for a true $0.20$ and $0.393$ for a true $0.30$ with $1{,}000$ problems. Evidence about $\rho^-$ comes only from correct responses, which hard problems rarely produce; when EM credits a wrong answer as correct, that answer's crosses are counted as false crosses. Removing this bias is part of the end-semester work. Thresholding $\gamma(a_i)$ at $0.5$ gives labels that are right $93$--$96\%$ of the time, against $79$--$92\%$ for the raw verdicts.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Noise rates estimated by EM from the verdicts alone (no answer key), $k=8$. ``Raw'' and ``denoised'' are the share of responses whose label matches the truth.}
+\label{tab:em}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+True $(\rho^+,\rho^-)$ & $P$ & $\hat\rho^+$ & $\hat\rho^-$ & Raw & Denoised\\
+\midrule
+$(0.10,\,0.20)$ & 50 & 0.134 & 0.262 & 0.853 & 0.930\\
+ & 200 & 0.112 & 0.336 & 0.873 & 0.957\\
+ & 1000 & 0.090 & 0.286 & 0.887 & 0.962\\
+\midrule
+$(0.20,\,0.10)$ & 50 & 0.235 & 0.104 & 0.785 & 0.945\\
+ & 200 & 0.207 & 0.238 & 0.790 & 0.951\\
+ & 1000 & 0.192 & 0.174 & 0.807 & 0.955\\
+\midrule
+$(0.05,\,0.30)$ & 50 & 0.058 & 0.316 & 0.910 & 0.963\\
+ & 200 & 0.051 & 0.384 & 0.923 & 0.964\\
+ & 1000 & 0.044 & 0.393 & 0.921 & 0.964\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The estimate needs answer diversity.} A group in which all $k$ responses give the same answer shows neither contradiction, so it says little about the rates, and what it says depends on the prior. Training removes diversity: when we re-estimated on a rolling window during training, $\hat\rho^+$ was $0.22$ at update $25$ but $0.49$ by update $200$ (true $0.20$), once most groups had collapsed to one answer. Because the rates belong to the verifier, not to the policy, we estimate them during a short warm-up while answers are still diverse, and then freeze them.
+
+\subsection{Application: self-calibrated GRPO}
+\label{sec:self}
+
+\begin{definition}[Self-calibrated GRPO]
+\leavevmode
+\begin{enumerate}
+\item \textbf{Calibrate.} During the first $W$ updates, run the EM of Section~\ref{sec:em} on all groups seen so far; then freeze $(\hat\rho^+,\hat\rho^-)$.
+\item \textbf{Denoise.} In every group, compute $\gamma(a)$ with the frozen rates and give response $i$ the reward $\hat r_i=\gamma(a_i)$, the probability that its answer is correct given \emph{all} verdicts in the group.
+\item \textbf{Update.} Use GRPO's group-mean baseline on $\hat r$: $A_i=\hat r_i-\tfrac1k\sum_j\hat r_j$.
+\end{enumerate}
+The verifier is called exactly as before, and nothing else in GRPO changes.
+\end{definition}
+
+Two mechanisms are at work, and by Lemma~\ref{lem:r4} no weighting $w(T_1)$ can reproduce either. \emph{Pooling}: all copies of an answer share their verdicts, so an answer seen four times is judged on four verdicts, not one. \emph{Exclusivity}: a tick on an answer that conflicts with a well-supported answer is discounted, because only one answer can be correct.
+
+\paragraph{Pilot setup.} The testbed of Section~\ref{sec:formulation} (20 problems, 8 answers, tabular softmax policy, groups of $k=8$), but with random initial logits so that problems differ in difficulty. All methods use the advantage $r-$(group mean), so only the reward differs. Warm-up $W=30$, $400$ updates, $10$ seeds per setting, learning rate swept from $0.5$ to $16$, and three noise settings. Besides the updates needed to reach $80\%$ accuracy we record the share of problems \emph{lost}: at the end the policy puts more than $95\%$ of its probability on a wrong answer. This state is permanent, because once all $k$ samples of a problem give the same answer, every advantage in that group is zero.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/fig4_lockin.png}
+\caption{Share of problems on which the policy locks onto a wrong answer, against the learning rate. Training with the clean reward never loses a problem (not shown). Noisy GRPO starts to lose problems at large step sizes; self-calibrated GRPO loses none except $0.5\%$ at learning rate $16$ in the noisiest setting. Ten seeds per point.}
+\label{fig:lockin}
+\end{figure}
+
+\paragraph{Results.} Figure~\ref{fig:lockin} and Table~\ref{tab:self} summarise the sweep. With small steps both methods solve every problem, and self-calibrated GRPO is slower at the same learning rate (at $\rho^\pm=0.2$ and rate $0.5$, a median of $222.5$ updates to reach $80\%$ against $142$), because discounting doubtful ticks shrinks the update. With large steps, noisy GRPO loses problems permanently, up to $15.5\%$ of them, while self-calibrated GRPO does not. Compared at each method's fastest learning rate that loses no problem, self-calibrated GRPO reaches $80\%$ accuracy $1.33$--$1.52$ times sooner.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Problems lost (\%) at large learning rates, and median updates to reach $80\%$ true accuracy at each method's fastest learning rate that loses no problem. Ten seeds of 20 problems each.}
+\label{tab:self}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+& \multicolumn{2}{c}{Lost, rate 8} & \multicolumn{2}{c}{Lost, rate 16} & \multicolumn{2}{c}{Fastest safe (rate, updates)} & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+$(\rho^+,\rho^-)$ & Noisy & Self & Noisy & Self & Noisy & Self & Speed-up\\
+\midrule
+$(0.2,\,0.2)$ & 1.5 & 0.0 & 12.0 & 0.0 & 4,\ 26.5 & 16,\ 20.0 & $1.33\times$\\
+$(0.3,\,0.1)$ & 1.5 & 0.0 & 8.5 & 0.0 & 4,\ 23.5 & 16,\ 15.5 & $1.52\times$\\
+$(0.3,\,0.3)$ & 5.5 & 0.0 & 15.5 & 0.5 & 2,\ 60.5 & 8,\ 42.0 & $1.44\times$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Interpretation.} \citet{rad2026rate} show that, for small steps, verifier noise with $\rho^++\rho^-<1$ changes only the speed of learning, and our runs agree in that regime. With large steps, a few false ticks can push a wrong answer into the absorbing single-answer state before the correct answer is reinforced, so the noise changes the outcome as well. Self-calibration removes this failure, which is what allows the larger step. The frozen estimates are accurate when the warm-up uses small steps (at rate $0.5$: $(0.199,0.200)$, $(0.298,0.098)$ and $(0.298,0.306)$ for the three settings). With large steps the policy concentrates within the warm-up and $\hat\rho^+$ is overestimated ($0.43$--$0.46$). That errs on the safe side, since it makes the method more sceptical of ticks, but a separate small-step calibration phase would remove it.
+
+\paragraph{Scope of the pilot.} These are pilot results in a tabular testbed with class-conditional noise and independent verifier calls. A deterministic checker gives the same string the same verdict every time, so only the ``two different answers ticked'' contradiction survives, and tasks with several correct answers, such as code, break (A1). Both are part of the end-semester study.
+
+\subsection{RQ1: does noise turn DAPO's filter into a false-positive selector?}
+
+DAPO discards groups in which every response received the same verdict and samples new ones \citep{yu2025dapo}. With a noisy verifier, a problem the policy can never solve still passes this filter whenever at least one false tick appears, which has probability $1-(1-\rho^+)^k$: at $\rho^+=0.1$ this is $0.18$, $0.34$, $0.57$, $0.82$ and $0.97$ for $k=2$, $4$, $8$, $16$ and $32$. The surviving false tick then receives the largest advantage in its group, $(1-1/k)/\sqrt{(1/k)(1-1/k)}=\sqrt{k-1}\approx 2.65$ for $k=8$, against $1$ for a correct answer in an evenly split group.
+
+For a batch in which $40\%$ of problems are unsolvable, $20\%$ always solved and $40\%$ in between (pass rate uniform on $[0.1,0.9]$), Figure~\ref{fig:dapo} gives the share of the groups kept by the filter that are pure noise. At $\rho=0.1$ it is $38.5\%$ for $k=2$, $47.6\%$ for $k=8$ and $59.2\%$ for $k=32$.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\linewidth]{figures/fig5_dapo_filter.png}
+\caption{Share of the groups kept by DAPO's filter that come from problems which are unsolvable or always solved, so that every difference in their verdicts is noise. Symmetric noise $\rho$; batch of $40\%$ unsolvable, $20\%$ always-solved and $40\%$ intermediate problems. Exact calculation.}
+\label{fig:dapo}
+\end{figure}
+
+This pulls against R3. R3 says the group baseline's extra cost falls like $1/(k-1)$, so larger groups help; the filter lets more pure-noise groups through as $k$ grows. \textbf{RQ1:} under a noisy verifier and dynamic sampling, is there an optimal group size at a fixed sampling budget, and how does it move with $\rho^+$ and $\rho^-$? \citet{zhu2026noisy} report that dynamic sampling does not rescue training on mislabelled data, \citet{wang2026ragen2} note that extra randomness inflates reward variance and weakens their variance-based prompt filter, and S-GRPO switches off lopsided groups using a hand-set rate. We found no analysis of the filter as a selector of noise, or of the group-size trade-off. In the tabular testbed a pure-noise group only disturbs its own problem, so the experiment needs shared parameters (a log-linear policy over problem features). The candidate fix is a self-calibrated gate: keep a group only if its tick count $T_1$ is unlikely under both ``always wrong'' and ``always right'', given $(\hat\rho^+,\hat\rho^-)$.
+
+\subsection{RQ2: a swap test for question-independent exploits}
+
+Some exploitable false positives ignore the question. In the controlled study of \citet{egashira2026delay}, a verifier that accepted any output containing the word ``python'' took a model from $85.6\%$ to $0.6\%$ pass@1, and short ``master-key'' phrases fool LLM judges \citep{zhao2025onetoken}. Such errors are not class-conditional, so neither the estimator of Section~\ref{sec:em}, the published corrections nor any weighting $w(T_1)$ can see them, and \citet{moya2026verifier} prove that the verdicts RLVR normally collects cannot in general identify accepted errors.
+
+A genuine answer to problem $s$ should fail when shown to the verifier as an answer to an unrelated problem $s'$; a master key passes anyway. We therefore propose the \emph{swap reward}
+\begin{equation}
+r^{\mathrm{swap}}(s,y)=\tilde r(s,y)-\lambda\,\frac1M\sum_{j=1}^{M}\tilde r(s'_j,y),
+\end{equation}
+with $s'_1,\dots,s'_M$ drawn at random from the other problems.
+\begin{itemize}
+\item \textbf{Under random noise it changes nothing on average.} A genuine answer to $s$ is almost never correct for $s'$, so the second term has expectation $\rho^+$, a constant that the group mean removes. The cost is extra variance, $\lambda^2\rho^+(1-\rho^+)/M$.
+\item \textbf{It cancels question-independent triggers.} For such a trigger $\tilde r(s',y)=1$, so with $\lambda=1$ the reward is zero.
+\item \textbf{It misses question-specific errors}, such as a tolerance that accepts near misses of the true number, and it does nothing for false negatives.
+\end{itemize}
+It uses only the existing verifier, with $M$ extra calls per response. Swap queries are observations that standard RLVR does not collect, so they are not covered by the impossibility result of \citet{moya2026verifier}. \textbf{RQ2:} how large is the class of exploitable errors that swap queries expose, and how much of the damage reported by \citet{egashira2026delay} do they prevent? We found counterfactual and invariance checks used to audit verifiers, but not inside GRPO's advantage for binary verifiers. The plan is a testbed in which answer identities are shared across problems and a ``hedge'' answer is accepted on every problem with probability $h$, and, if a GPU is available, the keyword trigger of \citet{egashira2026delay}, whose code is public.
+
+\section{Plan for the Remainder of the Semester}
+\label{sec:plan}
+
+\begin{enumerate}
+\item \textbf{Noise prediction} (Section~\ref{sec:em}). Derive when $(\rho^+,\rho^-)$ are identifiable from groups of size $k$; remove the upward bias in $\hat\rho^-$; compare with the learning-speed estimator; and handle a deterministic verifier, where only the ``two different answers ticked'' contradiction remains.
+\item \textbf{Self-calibrated GRPO} (Section~\ref{sec:self}). Move to a shared-parameter policy and compare against GRPO, Dr.~GRPO, S-GRPO with its rate set by hand, and the correction of \citet{elmansouri2025noise} given labelled rates, across $(\rho^+,\rho^-)$, group size and step size. Metrics: updates to reach $80\%$ accuracy and the share of problems lost.
+\item \textbf{RQ1}: the filter and the group size, with the self-calibrated gate as the candidate fix.
+\item \textbf{RQ2}: the swap test on answer-dependent exploits in the testbed.
+\item \textbf{LLM scale (compute permitting).} Qwen2.5-0.5B-Instruct on a subset of GSM8K with a synthetically corrupted exact-match verifier and the keyword trigger of \citet{egashira2026delay}.
+\end{enumerate}
+Two items of the earlier plan are now covered by published work and are dropped as separate items: the amplification of a lone false positive by GRPO's normalisation \citep{shen2025sgrpo}, which Lemma~\ref{lem:r4} absorbs, and answer-dependent noise as the onset of reward hacking \citep{egashira2026delay, moya2026verifier}, which RQ2 addresses. The cost-sensitive extension is dropped to make room for the new scope.
+
+\section{Code and Reproducibility}
+\label{sec:code}
+The completed part uses \texttt{noisy\_grpo.py} (testbed, verifier, baselines, training loop, exact variance and its Monte Carlo check), \texttt{experiments.py} (experiments E0--E4, results saved to \texttt{results/results.json}) and \texttt{plots.py} (figures). The pilots of Section~\ref{sec:robust} use \texttt{pilot\_robust\_grpo.py} (EM estimator, self-calibrated GRPO, learning-rate sweep and the filter calculation, results saved to \texttt{results/pilot\_results.json}) and \texttt{plots\_pilot.py}. Everything runs on a laptop with NumPy and Matplotlib: the completed experiments in about 20 seconds and the pilots in about 2 minutes.
+
+\bibliography{references}
+\bibliographystyle{apalike}
+
+\end{document}
