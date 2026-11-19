@@ -1,3 +1,6 @@
 .venv/
 __pycache__/
 .DS_Store
+nano/
+nlp-hipporag/
+s50/
