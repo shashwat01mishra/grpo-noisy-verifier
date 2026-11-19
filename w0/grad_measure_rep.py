@@ -12,6 +12,9 @@ Differences from grad_measure.py (everything else is the same code path):
   * outputs: w0/grads_rep/*.npy, w0/results_rep.md, w0/results_rep.json, w0/run_rep.log
 
 Run (offline):  caffeinate -i ../l1/.venv/bin/python -I grad_measure_rep.py
+Other batches via env (defaults above = batch 2):
+  batch 3:  W0_Q0=416 W0_K=96 W0_SEED=2 W0_TAG=rep2  -> grads_rep2/, results_rep2.md, results_rep2.json, run_rep2.log
+  (d uses the first min(128, k) prompts of the batch, i.e. all 96 for batch 3)
 """
 import json, math, os, random, re, time
 
@@ -28,18 +31,21 @@ ROOT = os.path.dirname(SRC_DIR)
 SAMPLES = os.path.join(ROOT, "l1", "l1_samples.jsonl")
 AUDIT_PER_RESPONSE = os.path.join(ROOT, "l1_audit", "per_response.jsonl")   # cross-check only
 HERE = os.environ.get("W0_OUT", SRC_DIR)
-GRADS = os.path.join(HERE, "grads_rep")
-LOG = os.path.join(HERE, "run_rep.log")
-RESULTS = os.path.join(HERE, "results_rep.md")
+# batch config via env; defaults = the first replication (questions 208-415, seed 1, tag "rep")
+TAG = os.environ.get("W0_TAG", "rep")
+GRADS = os.path.join(HERE, f"grads_{TAG}")
+LOG = os.path.join(HERE, f"run_{TAG}.log")
+RESULTS = os.path.join(HERE, f"results_{TAG}.md")
 
 MODEL = "Qwen/Qwen2.5-0.5B-Instruct"
 SYSTEM = "Solve the math problem step by step. End with the final numeric answer."  # = l1_sample.py
 K = 8
 CAP, TRUNC_MARGIN = 384, 5
-Q0 = 208
-KQ = int(os.environ.get("W0_FORCE_K", "208"))     # test mode can shrink it
+Q0 = int(os.environ.get("W0_Q0", "208"))
+KQ = int(os.environ.get("W0_FORCE_K") or os.environ.get("W0_K", "208"))   # W0_FORCE_K: test mode
 GROUPS = list(range(Q0, Q0 + KQ))
-SEED = 1
+assert GROUPS[-1] < 512
+SEED = int(os.environ.get("W0_SEED", "1"))
 OPENER_IDS = [1249, 11625, 419]
 N_OPENER_PROMPTS = 128
 METHODS = ["DrGRPO", "Neutral", "Penalise", "Oracle", "DrFlag"]
@@ -325,7 +331,7 @@ def f(x, d=4):
 
 n_resp = KQ * K
 L = []
-L.append("# W0 replication: held-out questions 208–415, fresh swap draw (seed 1)\n")
+L.append(f"# W0 replication: held-out questions {Q0}–{Q0+KQ-1}, fresh swap draw (seed {SEED})\n")
 L.append(f"Generated {time.strftime('%Y-%m-%d %H:%M')} by `w0/grad_measure_rep.py`. Measurement only, no update. "
          f"Original (questions 0–207, seed 0): `w0/results.md`.\n")
 L.append("## Setup\n")
@@ -341,7 +347,7 @@ L.append(f"- **Swap flags (fresh)**: audit rule, recomputed here: for every one 
          f"AND S1 accepts on both drawn problems. Draws for idx {Q0}–{Q0+KQ-1} used. ({raw_both_on_rejected} S1-rejected responses pass the "
          f"'both' test and are NOT flagged.)")
 L.append(f"- **Cross-check vs l1_audit/per_response.jsonl (same questions)**: S1 verdict mismatches {xc['acc_mismatch']}, V0 mismatches "
-         f"{xc['correct_mismatch']}, truncation mismatches {xc['trunc_mismatch']}. Flagged under seed 0: {xc['flag_seed0']}, under seed 1: "
+         f"{xc['correct_mismatch']}, truncation mismatches {xc['trunc_mismatch']}. Flagged under seed 0: {xc['flag_seed0']}, under seed {SEED}: "
          f"{xc['flag_seed1']}, under both: {xc['flag_both_seeds']}.")
 L.append(f"- **Opener** tokens {OPENER_IDS} = `{tok.decode(OPENER_IDS)}`; these are the first tokens of {match}/{tot} responses in this set "
          f"that start with that exact text. d = grad of mean over the first {len(op_prompts)} prompts of this set (idx {op_prompts[0]}–{op_prompts[-1]}) "
@@ -373,9 +379,9 @@ L.append("")
 L.append("## Caveats\n")
 L.append("- L1 was sampled with bf16 weights; gradients use fp32 weights.")
 L.append("- Responses are re-tokenized from decoded text (may differ by a few tokens from the generated ids).")
-L.append("- One batch and one swap draw per response: this file and results.md are two samples, not error bars.")
+L.append("- One batch and one swap draw per response: each results file is one sample, not an error bar.")
 open(RESULTS, "w").write("\n".join(L) + "\n")
 json.dump(dict(k=KQ, q0=Q0, seed=SEED, info=info, sanity=san, crosscheck=xc, norms=nrm, cos=cos, push=push,
                norm_check=norm_check, total_min=total_min),
-          open(os.path.join(HERE, "results_rep.json"), "w"), indent=1)
+          open(os.path.join(HERE, f"results_{TAG}.json"), "w"), indent=1)
 log("wrote", RESULTS)
