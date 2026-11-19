@@ -1,0 +1,79 @@
+GSM8K train size=7473; question mismatches vs jsonl=0; gold mismatches=0
+truncated (re-tokenized len >= 379) = 764/4096=18.65%
+
+================ SUBSET ALL  (n=4096) ================
+[1] verifier: acceptance | wrong accepted / wrong | wrong / accepted
+  V0: accept 1310/4096=31.98% | 0/2786=0.00% | 0/1310=0.00%
+  S1: accept 1482/4096=36.18% | 172/2786=6.17% | 172/1482=11.61%
+  S3: accept 1257/4096=30.69% | 111/2786=3.98% | 111/1257=8.83%
+  IV: accept 1587/4096=38.75% | 277/2786=9.94% | 277/1587=17.45%
+[2] swap audit: false-flag (correct accepted flagged) | recall (wrong accepted flagged)  [both / either]
+  V0: FF both 0/1310=0.00%  either 24/1310=1.83% | recall both 0/0=n/a  either 0/0=n/a
+  S1: FF both 53/1310=4.05%  either 73/1310=5.57% | recall both 172/172=100.00%  either 172/172=100.00%
+     S1 wrong-accepted split: opener-only n=172 (recall both 172/172=100.00%, either 172/172=100.00%); rest n=0
+  S3: FF both 1/1146=0.09%  either 37/1146=3.23% | recall both 0/111=0.00%  either 10/111=9.01%
+  IV: FF both 5/1310=0.38%  either 89/1310=6.79% | recall both 1/277=0.36%  either 26/277=9.39%
+[3] gold collisions over all drawn pairs: 77/8192=0.94%  (reference 0.99%)
+     pairs drawn for V0-accepted responses: 24/2620=0.92%
+     pairs drawn for S1-accepted responses: 29/2964=0.98%
+     pairs drawn for S3-accepted responses: 25/2514=0.99%
+     pairs drawn for IV-accepted responses: 28/3174=0.88%
+[4] distinct ans/question: mean 5.484, dist {1: 13, 2: 26, 3: 46, 4: 79, 5: 80, 6: 74, 7: 107, 8: 87} (over 512 questions)
+     repeat-in-group: all 1838/4096=44.87%; wrong only 617/2786=22.15%
+     V0: accepted-wrong singleton 0/0=n/a
+     S1: accepted-wrong singleton 131/172=76.16%
+     S3: accepted-wrong singleton 43/111=38.74%
+     IV: accepted-wrong singleton 169/277=61.01%
+[5] opener: share | acc with | acc without | within-q diff (mean over q with both; n q)
+  'to determine the': 380/4096=9.28% | 158/380=41.58% | 1152/3716=31.00% | +15.03pp (n=192)
+  'step 1 calculate': 258/4096=6.30% | 70/258=27.13% | 1240/3838=32.31% | -8.04pp (n=175)
+  'to solve this': 225/4096=5.49% | 53/225=23.56% | 1257/3871=32.47% | -1.45pp (n=164)
+  'let s break': 188/4096=4.59% | 44/188=23.40% | 1266/3908=32.40% | -1.70pp (n=140)
+  'to solve the': 171/4096=4.17% | 67/171=39.18% | 1243/3925=31.67% | +8.42pp (n=137)
+  'let s solve': 127/4096=3.10% | 45/127=35.43% | 1265/3969=31.87% | +1.43pp (n=100)
+
+================ SUBSET NOTRUNC  (n=3332) ================
+[1] verifier: acceptance | wrong accepted / wrong | wrong / accepted
+  V0: accept 1268/3332=38.06% | 0/2064=0.00% | 0/1268=0.00%
+  S1: accept 1379/3332=41.39% | 111/2064=5.38% | 111/1379=8.05%
+  S3: accept 1224/3332=36.73% | 99/2064=4.80% | 99/1224=8.09%
+  IV: accept 1465/3332=43.97% | 197/2064=9.54% | 197/1465=13.45%
+[2] swap audit: false-flag (correct accepted flagged) | recall (wrong accepted flagged)  [both / either]
+  V0: FF both 0/1268=0.00%  either 24/1268=1.89% | recall both 0/0=n/a  either 0/0=n/a
+  S1: FF both 50/1268=3.94%  either 70/1268=5.52% | recall both 111/111=100.00%  either 111/111=100.00%
+     S1 wrong-accepted split: opener-only n=111 (recall both 111/111=100.00%, either 111/111=100.00%); rest n=0
+  S3: FF both 1/1125=0.09%  either 37/1125=3.29% | recall both 0/99=0.00%  either 10/99=10.10%
+  IV: FF both 5/1268=0.39%  either 88/1268=6.94% | recall both 0/197=0.00%  either 16/197=8.12%
+[3] gold collisions over all drawn pairs: 65/6664=0.98%  (reference 0.99%)
+     pairs drawn for V0-accepted responses: 24/2536=0.95%
+     pairs drawn for S1-accepted responses: 29/2758=1.05%
+     pairs drawn for S3-accepted responses: 25/2448=1.02%
+     pairs drawn for IV-accepted responses: 26/2930=0.89%
+[4] distinct ans/question: mean 4.259, dist {1: 26, 2: 54, 3: 92, 4: 112, 5: 105, 6: 71, 7: 37, 8: 13} (over 510 questions)
+     repeat-in-group: all 1621/3332=48.65%; wrong only 441/2064=21.37%
+     V0: accepted-wrong singleton 0/0=n/a
+     S1: accepted-wrong singleton 83/111=74.77%
+     S3: accepted-wrong singleton 34/99=34.34%
+     IV: accepted-wrong singleton 112/197=56.85%
+[5] opener: share | acc with | acc without | within-q diff (mean over q with both; n q)
+  'to determine the': 285/3332=8.55% | 152/285=53.33% | 1116/3047=36.63% | +17.27pp (n=158)
+  'step 1 calculate': 246/3332=7.38% | 70/246=28.46% | 1198/3086=38.82% | -9.89pp (n=169)
+  'to solve this': 161/3332=4.83% | 50/161=31.06% | 1218/3171=38.41% | -2.33pp (n=129)
+  'let s break': 143/3332=4.29% | 42/143=29.37% | 1226/3189=38.44% | -0.38pp (n=114)
+  'to solve the': 128/3332=3.84% | 61/128=47.66% | 1207/3204=37.67% | +10.28pp (n=107)
+  'let s solve': 104/3332=3.12% | 42/104=40.38% | 1226/3228=37.98% | +1.79pp (n=82)
+
+[6] truncation (ALL only)
+  acc truncated 42/764=5.50% | non-truncated 1268/3332=38.06%
+  truncated wrong accepted by IV 80/722=11.08%
+  (non-truncated wrong accepted by IV 197/2064=9.54%)
+  truncated hitting exact cap (>= 384): 685
+
+[ref] exact P(gold equal) for 2 distinct uniform train problems = 0.987%
+[ref] expected collision for p in first 512, other uniform != p = 0.989%
+
+[diag] S3 accepts but V0 rejects: 111; V0 accepts but S3 rejects: 164
+[diag] IV accepted-set size over train: mean 3.17, median 3, max 9
+[diag] responses with ans None: 2
+[diag] most common train golds: [('4', 210), ('6', 202), ('10', 200), ('5', 198), ('20', 174), ('3', 170), ('2', 162), ('8', 143)]
+[diag] IV correct-accepted flagged(either) n=89; their ans top: [('20', 9), ('4', 8), ('15', 7), ('6', 7), ('10', 6), ('40', 5), ('36', 4), ('2', 4), ('9', 3), ('18', 3)]
