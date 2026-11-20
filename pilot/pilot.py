@@ -172,13 +172,21 @@ def write_stage1_md(o):
 
 
 # ------------------------------------------------------------------ phase 2
-def train(lr, deadline, root, logpath):
+def train(lr, deadline, root, logpath, methods=METHODS, seed=1):
+    C.configure(seed)
     model = C.build_model()
-    init = torch.load(os.path.join(C.HERE, "lora_init.pt"), map_location="cpu")
+    init_path = os.path.join(C.HERE, "lora_init.pt") if seed == 1 else os.path.join(os.path.dirname(logpath), "lora_init.pt")
+    if os.path.exists(init_path):
+        init = torch.load(init_path, map_location="cpu")
+    else:
+        init = C.lora_state(model)                       # fresh model: LoRA init from torch seed LORA_SEED
+        torch.save(init, init_path)
     log_line(logpath, dict(kind="info", msg="start", lr=lr, deadline=deadline.isoformat(), pid=os.getpid(),
+                           methods=list(methods), seed=seed, sample_base=C.SAMPLE_BASE, lora_seed=C.LORA_SEED,
+                           prompt_order_head=C.PROMPT_ORDER[:8],
                            time=time.strftime("%Y-%m-%d %H:%M:%S")))
     done_steps = {}
-    for m in METHODS:
+    for m in methods:
         p = os.path.join(root, m, "meta.json")
         done_steps[m] = json.load(open(p))["step"] if os.path.exists(p) else 0
     measured = set()
@@ -205,11 +213,11 @@ def train(lr, deadline, root, logpath):
 
     reason = None
     while True:
-        if all(done_steps[m] >= MAX_STEPS for m in METHODS):
+        if all(done_steps[m] >= MAX_STEPS for m in methods):
             reason = "max steps"; break
         if dt.datetime.now() >= deadline:
             reason = "deadline"; break
-        m = METHODS[0] if done_steps[METHODS[0]] <= done_steps[METHODS[1]] else METHODS[1]
+        m = min(methods, key=lambda x: (done_steps[x], methods.index(x)))   # fewest steps; ties -> listed order
         opt, s = C.load_ckpt(root, m, model, init, lr)
         assert s == done_steps[m]
         end = min(MAX_STEPS, (s // C.CHUNK + 1) * C.CHUNK)
@@ -237,9 +245,11 @@ if __name__ == "__main__":
     ap.add_argument("--deadline", default=None, help="local time YYYY-MM-DDTHH:MM")
     ap.add_argument("--root", default=os.path.join(C.HERE, "ckpt"))
     ap.add_argument("--log", default=os.path.join(C.HERE, "run.log"))
+    ap.add_argument("--methods", default=",".join(METHODS))
+    ap.add_argument("--seed", type=int, default=1)
     a = ap.parse_args()
     if a.mode == "stage1":
         stage1()
     else:
         dl = dt.datetime.fromisoformat(a.deadline) if a.deadline else dt.datetime.now().replace(hour=21, minute=0, second=0, microsecond=0)
-        train(a.lr, dl, a.root, a.log)
+        train(a.lr, dl, a.root, a.log, methods=a.methods.split(","), seed=a.seed)

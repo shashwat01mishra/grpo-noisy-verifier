@@ -11,3 +11,7 @@ w0/grads_rep2/
 pilot/ckpt/
 pilot/lora_init.pt
 pilot/*_stdout.txt
+pilot/*/ckpt/
+pilot/*/lora_init.pt
+pilot/*/run_stdout.txt
+pilot/queue.log

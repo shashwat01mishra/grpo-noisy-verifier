@@ -1,6 +1,6 @@
-# Pilot results: DrGRPO-LOO vs Neutral under S1
+# Pilot results: DrGRPO-LOO vs Neutral under S1 (seed 1)
 
-Built by `pilot/report.py` from `run.log`. lr = 1e-05. Steps completed: DrGRPO-LOO 250, Neutral 250. Last stop: max steps at 2026-11-20 10:57:48.
+Built by `pilot/report.py` from `run.log`. lr = 1e-05. Run seed 1 (sampling seed base 1000, LoRA init seed 0). Steps completed: DrGRPO-LOO 250, Neutral 250. Last stop: max steps at 2026-11-20 10:57:48.
 
 ## Criteria (fixed in advance)
 

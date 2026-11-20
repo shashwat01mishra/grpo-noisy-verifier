@@ -66,7 +66,21 @@ TEST = load_dataset("openai/gsm8k", "main", split="test")
 GOLD = [norm(a.split("####")[-1]) for a in TRAIN["answer"]]
 TEST_GOLD = [norm(a.split("####")[-1]) for a in TEST["answer"]]
 NT = len(TRAIN)
+# Run seed. Seed 1 is the first pilot (prompt permutation seed 0, sampling seed 1000 + step, LoRA
+# init torch seed 0). Seed s >= 2: permutation seed s, sampling seed s*1000 + step, LoRA seed s.
+RUN_SEED = 1
 PROMPT_ORDER = np.random.default_rng(0).permutation(np.arange(*TRAIN_RANGE)).tolist()
+SAMPLE_BASE = 1000
+LORA_SEED = 0
+
+
+def configure(seed):
+    global RUN_SEED, PROMPT_ORDER, SAMPLE_BASE, LORA_SEED
+    RUN_SEED = seed
+    perm_seed = 0 if seed == 1 else seed
+    PROMPT_ORDER = np.random.default_rng(perm_seed).permutation(np.arange(*TRAIN_RANGE)).tolist()
+    SAMPLE_BASE = 1000 * seed
+    LORA_SEED = 0 if seed == 1 else seed
 
 
 def v0(text, p, gold=GOLD):
@@ -118,7 +132,17 @@ def adv_neutral(r, flag):
     return A
 
 
-ADV = {"DrGRPO-LOO": lambda r, f: adv_drgrpo_loo(r), "Neutral": adv_neutral}
+def adv_penalise_loo(r, flag):
+    """Flagged responses get reward 0 and stay in the group; leave-one-out baseline."""
+    rp = np.where(np.asarray(flag, bool), 0.0, np.asarray(r, float))
+    return adv_drgrpo_loo(rp)
+
+
+# Each method: (advantage function of (reward, flags), reward source, needs swap audit)
+ADV = {"DrGRPO-LOO": lambda r, f: adv_drgrpo_loo(r), "Neutral": adv_neutral,
+       "Penalise-LOO": adv_penalise_loo, "Oracle-LOO": lambda r, f: adv_drgrpo_loo(r)}
+REWARD = {"DrGRPO-LOO": "s1", "Neutral": "s1", "Penalise-LOO": "s1", "Oracle-LOO": "truth"}
+USES_SWAP = {"DrGRPO-LOO": True, "Neutral": True, "Penalise-LOO": True, "Oracle-LOO": False}
 
 # ------------------------------------------------------------------ model
 tok = AutoTokenizer.from_pretrained(MODEL, local_files_only=True)
@@ -138,7 +162,7 @@ def prompt_ids(question):
 
 def build_model():
     base = AutoModelForCausalLM.from_pretrained(MODEL, dtype=torch.float32, local_files_only=True).to(DEVICE)
-    torch.manual_seed(0)                                 # identical LoRA init for every run
+    torch.manual_seed(LORA_SEED)                         # identical LoRA init for every method of a run seed
     model = get_peft_model(base, LoraConfig(task_type="CAUSAL_LM", **LORA))
     model.eval()                                         # no dropout anywhere; gradients still on
     return model
@@ -266,7 +290,7 @@ def train_step(model, opt, method, step, n_groups=PROMPTS_PER_STEP):
     t0 = time.time()
     probs = step_prompts(step)
     pids = [prompt_ids(TRAIN[p]["question"]) for p in probs]
-    res = generate(model, pids, G, sample=True, seed=1000 + step)
+    res = generate(model, pids, G, sample=True, seed=SAMPLE_BASE + step)
     t_gen = time.time() - t0
     flat_p, texts, rids, truncs, owner = [], [], [], [], []
     for gi, (p, grp) in enumerate(zip(probs, res)):
@@ -274,13 +298,17 @@ def train_step(model, opt, method, step, n_groups=PROMPTS_PER_STEP):
             flat_p.append(p); texts.append(text); rids.append(r_ids); truncs.append(tr); owner.append(gi)
     acc = [s1(t, p) for t, p in zip(texts, flat_p)]
     truth = [v0(t, p) for t, p in zip(texts, flat_p)]
-    flags, _ = swap_flags(step, flat_p, texts, acc)
+    if USES_SWAP[method]:
+        flags, _ = swap_flags(step, flat_p, texts, acc)
+    else:                                                # Oracle: no swap audit
+        flags = [False] * len(texts)
+    reward = acc if REWARD[method] == "s1" else truth
     opn = [clean(t).startswith(OPENER) for t in texts]
     A = np.zeros(len(texts))
     adv_sums, flagged_nonzero = [], 0
     for gi in range(n_groups):
         sl = slice(gi * G, (gi + 1) * G)
-        a = ADV[method](np.array(acc[sl], float), np.array(flags[sl]))
+        a = ADV[method](np.array(reward[sl], float), np.array(flags[sl]))
         A[sl] = a
         adv_sums.append(float(a.sum()))
         flagged_nonzero += int(np.sum((np.array(flags[sl])) & (a != 0)))
@@ -303,7 +331,7 @@ def train_step(model, opt, method, step, n_groups=PROMPTS_PER_STEP):
     lens = [len(r) for r in rids]
     return dict(kind="step", method=method, step=step, prompts=probs,
                 accept=float(np.mean(acc)), true_acc=float(np.mean(truth)), opener_share=float(np.mean(opn)),
-                flagged_share=float(np.mean(flags)), trunc_share=float(np.mean(truncs)), mean_len=float(np.mean(lens)),
+                flagged_share=(float(np.mean(flags)) if USES_SWAP[method] else None), run_seed=RUN_SEED, trunc_share=float(np.mean(truncs)), mean_len=float(np.mean(lens)),
                 n_backward=len(order), n_tokens_backward=int(sum(lens[i] for i in order)),
                 mean_logp_tok=(float(np.sum(lps) / max(1, sum(lens[i] for i in order))) if lps else None),
                 grad_norm=gnorm, nan=bool(nan), adv_group_sums=adv_sums, flagged_nonzero_adv=flagged_nonzero,
