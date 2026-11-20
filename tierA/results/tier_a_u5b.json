@@ -1,0 +1,102 @@
+{
+ "summary": {
+  "SGD": {
+   "lock_frac": 1.0,
+   "within005_frac": 0.085,
+   "share0_mean": 0.3096343865741823,
+   "share1_mean": 0.30405137483577277,
+   "extreme_frac": 0.9,
+   "min_acc_mass": 0.9900015956259516,
+   "updates": [
+    380,
+    404,
+    329,
+    359,
+    360,
+    399,
+    425,
+    370,
+    361,
+    399
+   ],
+   "converged_seeds": 10
+  },
+  "Adam-exact": {
+   "lock_frac": 1.0,
+   "within005_frac": 1.0,
+   "share0_mean": 0.3096343865741823,
+   "share1_mean": 0.30963432451602346,
+   "extreme_frac": 0.055,
+   "min_acc_mass": 0.9900204743646315,
+   "updates": [
+    133,
+    133,
+    133,
+    133,
+    133,
+    133,
+    133,
+    133,
+    133,
+    133
+   ],
+   "converged_seeds": 10
+  },
+  "Adam-G8": {
+   "lock_frac": 0.89,
+   "within005_frac": 0.11,
+   "share0_mean": 0.3096343865741823,
+   "share1_mean": 0.29374650745711456,
+   "extreme_frac": 0.425,
+   "min_acc_mass": 0.9900049483668232,
+   "updates": [
+    234,
+    250,
+    248,
+    277,
+    233,
+    252,
+    232,
+    226,
+    274,
+    256
+   ],
+   "converged_seeds": 10
+  },
+  "Adam-G64": {
+   "lock_frac": 0.905,
+   "within005_frac": 0.67,
+   "share0_mean": 0.3096343865741823,
+   "share1_mean": 0.2977607767951382,
+   "extreme_frac": 0.14,
+   "min_acc_mass": 0.9900170755070115,
+   "updates": [
+    147,
+    139,
+    158,
+    154,
+    160,
+    161,
+    155,
+    149,
+    154,
+    162
+   ],
+   "converged_seeds": 10
+  }
+ },
+ "rules": {
+  "R1": false,
+  "R2": true,
+  "R3": false
+ },
+ "passed": false,
+ "config": {
+  "max_updates": 20000,
+  "mass": 0.99,
+  "lr_sgd": 0.5,
+  "lr_adam": 0.05,
+  "p_false": 0.25
+ },
+ "runtime_s": 0.2260119915008545
+}
