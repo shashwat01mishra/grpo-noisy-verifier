@@ -33,7 +33,7 @@ Verdicts below are the recorded outcomes against criteria fixed before each run;
 | [`pilot`](experiments/pilot/results.md) (seed 1, 250 steps) | Does DrGRPO-LOO learn the opener shortcut, and does Neutral avoid it? | Gate passed (opener log-odds +9.68 for DrGRPO-LOO). Neutral **passes**: opener rise −5.88 nats; accept-vs-true-accuracy gap grew +46.3 points for DrGRPO-LOO and −3.4 for Neutral. |
 | [`pilot/seed2`](experiments/pilot/seed2/results.md) | Replication on a second seed | Gate passed (+9.71); Neutral **passes**. |
 | [`tier_a`](experiments/tier_a/results.md) U1 | Tabular testbed with a shared habit bit | **PASS** (exact: 10/10 seeds; sampled: 9/10) |
-| [`tier_a`](experiments/tier_a/results_i4_u5.md) I4 | Stochastic shortcut, s ∈ {1, 0.9, 0.7, 0.5} | **PASS** |
+| [`tier_a`](experiments/tier_a/results_i4_u5.md) I4 | Stochastic shortcut, s ∈ {1, 0.9, 0.7, 0.5} | **PASS after post-hoc fix** (per-problem m_0) |
 | [`tier_a`](experiments/tier_a/results_i4_u5.md) U5 / [U5b](experiments/tier_a/results_u5b.md) | Lock-in under deterministic false accepts | **FAIL** (both, recorded as-is) |
 | [`tier_a`](experiments/tier_a/results.md) U2 | Which method is best, by regime | **map** (no single winner under the rule as written) |
 | [`w0`](experiments/w0/results_openers.md) | Gradient direction at the starting weights: cosine of each method's gradient to the best one, per opener | **Neutral wins** (within 0.03 of the best under every opener; Penalise falls outside under at least one). |
