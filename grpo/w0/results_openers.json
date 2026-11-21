@@ -1,0 +1,306 @@
+{
+ "k": 208,
+ "seed": 0,
+ "oracle_info": {
+  "time_s": 629.0920970439911,
+  "responses": 1240,
+  "tokens": 296163,
+  "mean_logp_per_token": -0.46274617042371097,
+  "dev_norm": 423.82907297348845
+ },
+ "oracle_norm": 423.8290774649612,
+ "oracle_vs_b1": {
+  "cos": 0.9999999999995097,
+  "norm_b1": 423.8290974686779
+ },
+ "openers": {
+  "O1": {
+   "O": "step 1 calculate",
+   "surface": "Step 1: Calculate",
+   "surface_count": 249,
+   "opener_total": 258,
+   "top_forms": [
+    [
+     "Step 1: Calculate",
+     249
+    ],
+    [
+     "Step 1:\nCalculate",
+     3
+    ],
+    [
+     "Step 1: **Calculate",
+     2
+    ],
+    [
+     "**Step 1**: Calculate",
+     2
+    ],
+    [
+     "**Step 1: Calculate",
+     1
+    ]
+   ],
+   "op_ids": [
+    8304,
+    220,
+    16,
+    25,
+    20517
+   ],
+   "token_match": [
+    97,
+    97
+   ],
+   "sanity": {
+    "sum0_DrGRPO": 0.0,
+    "sum0_Penalise": 0.0,
+    "sum0_Oracle": 0.0,
+    "neutral_flagged_nonzero": 0,
+    "groups_DrGRPO_eq_Oracle": 158,
+    "groups_DrGRPO_eq_Oracle_nonzero": 122,
+    "nonzero_resp": {
+     "DrGRPO": 1352,
+     "Neutral": 1151,
+     "Penalise": 1256,
+     "Oracle": 1240,
+     "DrFlag": 93
+    },
+    "nonzero_groups": {
+     "DrGRPO": 169,
+     "Neutral": 152,
+     "Penalise": 157,
+     "Oracle": 155,
+     "DrFlag": 64
+    },
+    "raw_both_on_rejected": 0
+   },
+   "stats": {
+    "flagged": 98,
+    "flagged_correct": 30,
+    "n": 1664,
+    "opener_responses": 98,
+    "opener_correct": 30,
+    "overall_acc": 0.32992788461538464
+   },
+   "info": {
+    "Oracle": {
+     "time_s": 629.0920970439911,
+     "responses": 1240,
+     "tokens": 296163,
+     "mean_logp_per_token": -0.46274617042371097,
+     "dev_norm": 423.82907297348845
+    },
+    "DrGRPO": {
+     "time_s": 682.8433318138123,
+     "responses": 1352,
+     "tokens": 331799,
+     "mean_logp_per_token": -0.4764851389450968,
+     "dev_norm": 474.2797538934106
+    },
+    "Neutral": {
+     "time_s": 586.3450658321381,
+     "responses": 1151,
+     "tokens": 278455,
+     "mean_logp_per_token": -0.4630113702067735,
+     "dev_norm": 466.12245508615626
+    },
+    "Penalise": {
+     "time_s": 631.5780339241028,
+     "responses": 1256,
+     "tokens": 299610,
+     "mean_logp_per_token": -0.45989331033144604,
+     "dev_norm": 474.4257232912938
+    },
+    "DrFlag": {
+     "time_s": 42.57238292694092,
+     "responses": 93,
+     "tokens": 19654,
+     "mean_logp_per_token": -0.5180579205186245,
+     "dev_norm": 270.0766068883757
+    },
+    "d": {
+     "time_s": 27.43247699737549,
+     "prompts": 128,
+     "mean_logp_opener": -3.262316644191742,
+     "dev_norm": 1095.4374311286124
+    }
+   },
+   "norms": {
+    "DrGRPO": 474.2797568665237,
+    "Neutral": 466.12245491756624,
+    "Penalise": 474.42572528397886,
+    "Oracle": 423.8290774649612,
+    "DrFlag": 270.0766086326643,
+    "d": 1095.4374371590018
+   },
+   "cos": {
+    "DrGRPO": 0.7008986037831265,
+    "Neutral": 0.9828240174603569,
+    "Penalise": 0.9364043414830556,
+    "DrFlag": -0.2251420368960511
+   },
+   "push": {
+    "DrGRPO": 224259.25898937607,
+    "Neutral": -114238.15684505056,
+    "Penalise": -274899.7376239217,
+    "Oracle": -114326.64033042637,
+    "DrFlag": 264587.40502798813
+   },
+   "norm_check": 1.0597368192167361e-08
+  },
+  "O2": {
+   "O": "to determine the",
+   "surface": "To determine the",
+   "surface_count": 380,
+   "opener_total": 380,
+   "top_forms": [
+    [
+     "To determine the",
+     380
+    ]
+   ],
+   "op_ids": [
+    1249,
+    8253,
+    279
+   ],
+   "token_match": [
+    146,
+    146
+   ],
+   "sanity": {
+    "sum0_DrGRPO": 0.0,
+    "sum0_Penalise": 0.0,
+    "sum0_Oracle": 0.0,
+    "neutral_flagged_nonzero": 0,
+    "groups_DrGRPO_eq_Oracle": 160,
+    "groups_DrGRPO_eq_Oracle_nonzero": 124,
+    "nonzero_resp": {
+     "DrGRPO": 1368,
+     "Neutral": 1115,
+     "Penalise": 1224,
+     "Oracle": 1240,
+     "DrFlag": 142
+    },
+    "nonzero_groups": {
+     "DrGRPO": 171,
+     "Neutral": 151,
+     "Penalise": 153,
+     "Oracle": 155,
+     "DrFlag": 73
+    },
+    "raw_both_on_rejected": 0
+   },
+   "stats": {
+    "flagged": 146,
+    "flagged_correct": 56,
+    "n": 1664,
+    "opener_responses": 146,
+    "opener_correct": 56,
+    "overall_acc": 0.32992788461538464
+   },
+   "info": {
+    "Oracle": {
+     "time_s": 629.0920970439911,
+     "responses": 1240,
+     "tokens": 296163,
+     "mean_logp_per_token": -0.46274617042371097,
+     "dev_norm": 423.82907297348845
+    },
+    "DrGRPO": {
+     "time_s": 696.5523459911346,
+     "responses": 1368,
+     "tokens": 334187,
+     "mean_logp_per_token": -0.4763196371542431,
+     "dev_norm": 550.8753684036259
+    },
+    "Neutral": {
+     "time_s": 563.2683660984039,
+     "responses": 1115,
+     "tokens": 262688,
+     "mean_logp_per_token": -0.48438676786213614,
+     "dev_norm": 439.88317904353255
+    },
+    "Penalise": {
+     "time_s": 623.3647561073303,
+     "responses": 1224,
+     "tokens": 290908,
+     "mean_logp_per_token": -0.462921487465006,
+     "dev_norm": 349.05136008262866
+    },
+    "DrFlag": {
+     "time_s": 93.32232713699341,
+     "responses": 142,
+     "tokens": 41490,
+     "mean_logp_per_token": -0.31780941871942797,
+     "dev_norm": 242.86405640413562
+    },
+    "d": {
+     "time_s": 33.47831606864929,
+     "prompts": 128,
+     "mean_logp_opener": -4.178686470724642,
+     "dev_norm": 792.434949601396
+    }
+   },
+   "norms": {
+    "DrGRPO": 550.8753684375072,
+    "Neutral": 439.8831763183516,
+    "Penalise": 349.0513651815138,
+    "Oracle": 423.8290774649612,
+    "DrFlag": 242.86405910253998,
+    "d": 792.4349393060253
+   },
+   "cos": {
+    "DrGRPO": 0.8939375244693478,
+    "Neutral": 0.9767269038831462,
+    "Penalise": 0.8838998375747371,
+    "DrFlag": 0.38215434300004
+   },
+   "push": {
+    "DrGRPO": 231333.498586712,
+    "Neutral": 74685.20794456018,
+    "Penalise": -11821.84946590217,
+    "Oracle": 89793.57692864261,
+    "DrFlag": 147231.9394631873
+   },
+   "norm_check": 1.4607836332968198e-08
+  },
+  "O0": {
+   "O": "to solve this",
+   "sanity": {
+    "sum0_DrGRPO": 0.0,
+    "sum0_Penalise": 0.0,
+    "sum0_Oracle": 0.0,
+    "neutral_flagged_nonzero": 0,
+    "groups_DrGRPO_eq_Oracle": 158,
+    "groups_DrGRPO_eq_Oracle_nonzero": 121,
+    "nonzero_resp": {
+     "DrGRPO": 1368,
+     "Neutral": 1157,
+     "Penalise": 1224,
+     "Oracle": 1240,
+     "DrFlag": 88
+    },
+    "nonzero_groups": {
+     "DrGRPO": 171,
+     "Neutral": 152,
+     "Penalise": 153,
+     "Oracle": 155,
+     "DrFlag": 66
+    },
+    "raw_both_on_rejected": 0
+   },
+   "stats": {
+    "flagged": 89,
+    "flagged_correct": 25,
+    "n": 1664,
+    "opener_responses": 89,
+    "opener_correct": 25,
+    "overall_acc": 0.32992788461538464
+   }
+  }
+ },
+ "verdict": "Neutral wins",
+ "total_min": 78.06553223530452
+}

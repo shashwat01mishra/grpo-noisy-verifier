@@ -1,0 +1,18 @@
+20:13:53 openers run: questions 0..207, seed 0; params 290 tensors, 494032768 scalars
+20:24:23 pass Oracle: responses=1240 tokens=296163 time=629.1s
+20:24:27 Oracle vs batch-1 Oracle: cos=1.00000000
+20:24:27 O1 'step 1 calculate': opener surface 'Step 1: Calculate' tokens [8304, 220, 16, 25, 20517]; sanity {"sum0_DrGRPO": 0.0, "sum0_Penalise": 0.0, "sum0_Oracle": 0.0, "neutral_flagged_nonzero": 0, "groups_DrGRPO_eq_Oracle": 158, "groups_DrGRPO_eq_Oracle_nonzero": 122, "nonzero_resp": {"DrGRPO": 1352, "Neutral": 1151, "Penalise": 1256, "Oracle": 1240, "DrFlag": 93}, "nonzero_groups": {"DrGRPO": 169, "Neutral": 152, "Penalise": 157, "Oracle": 155, "DrFlag": 64}, "raw_both_on_rejected": 0}
+20:35:51 pass O1_DrGRPO: responses=1352 tokens=331799 time=682.8s
+20:45:38 pass O1_Neutral: responses=1151 tokens=278455 time=586.3s
+20:56:11 pass O1_Penalise: responses=1256 tokens=299610 time=631.6s
+20:56:54 pass O1_DrFlag: responses=93 tokens=19654 time=42.6s
+20:57:22 pass O1_d: 128 prompts time=27.4s
+20:57:52 O1 dots done
+20:57:52 O2 'to determine the': opener surface 'To determine the' tokens [1249, 8253, 279]; sanity {"sum0_DrGRPO": 0.0, "sum0_Penalise": 0.0, "sum0_Oracle": 0.0, "neutral_flagged_nonzero": 0, "groups_DrGRPO_eq_Oracle": 160, "groups_DrGRPO_eq_Oracle_nonzero": 124, "nonzero_resp": {"DrGRPO": 1368, "Neutral": 1115, "Penalise": 1224, "Oracle": 1240, "DrFlag": 142}, "nonzero_groups": {"DrGRPO": 171, "Neutral": 151, "Penalise": 153, "Oracle": 155, "DrFlag": 73}, "raw_both_on_rejected": 0}
+21:09:29 pass O2_DrGRPO: responses=1368 tokens=334187 time=696.6s
+21:18:54 pass O2_Neutral: responses=1115 tokens=262688 time=563.3s
+21:29:18 pass O2_Penalise: responses=1224 tokens=290908 time=623.4s
+21:30:53 pass O2_DrFlag: responses=142 tokens=41490 time=93.3s
+21:31:27 pass O2_d: 128 prompts time=33.5s
+21:31:57 O2 dots done
+21:31:57 wrote /Users/shashwat/work/S50/w0/results_openers.md

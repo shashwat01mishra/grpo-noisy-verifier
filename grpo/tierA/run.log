@@ -1,0 +1,13 @@
+sanity (exact vs Monte Carlo, max |diff| over common atoms)
+{'DrGRPO_aE-2': 0.004215430596306691, 'Neutral_aE-2': 0.000730499534721929, 'Penalise_aE-2': 0.0006544392179284389, 'Oracle_aE-2': 0.0008789773085938757, 'DrGRPO_aE+0': 0.001502426869424922, 'Neutral_aE+0': 0.0006434937997212217, 'Penalise_aE+0': 0.0003338163729702491, 'Oracle_aE+0': 0.0002833944441926403, 'DrGRPO_aE+2': 0.0017006983474325277, 'Neutral_aE+2': 0.0005419506795016939, 'Penalise_aE+2': 0.00028350426452256224, 'Oracle_aE+2': 0.0005183246462913405}
+exact aE=-4 done 14s
+exact aE=-3 done 19s
+exact aE=-2 done 25s
+exact aE=-1 done 31s
+exact aE=+0 done 37s
+exact aE=+1 done 42s
+exact aE=+2 done 48s
+sampled aE=-2 done 58s
+sampled aE=+0 done 70s
+sampled aE=+2 done 80s
+saved results/tier_a.json in 80s

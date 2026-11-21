@@ -1,0 +1,12 @@
+{'DrGRPO-LOO_aE-2': 0.004817634967209439, 'Neutral_aE-2': 0.000730499534721929, 'Penalise-LOO_aE-2': 0.0007479305347753568, 'Oracle-LOO_aE-2': 0.0010045454955356359, 'DrGRPO-LOO_aE+0': 0.001717059279355726, 'Neutral_aE+0': 0.0006434937997212217, 'Penalise-LOO_aE+0': 0.0003815044262535927, 'Oracle-LOO_aE+0': 0.0003238793647876541, 'DrGRPO-LOO_aE+2': 0.0019436552542184682, 'Neutral_aE+2': 0.0005419506795016939, 'Penalise-LOO_aE+2': 0.0003240048737379875, 'Oracle-LOO_aE+2': 0.0005923710243845443, 'max_abs_group_sum': np.float64(3.3306690738754696e-16)}
+exact aE=-4 14s
+exact aE=-3 21s
+exact aE=-2 27s
+exact aE=-1 34s
+exact aE=+0 41s
+exact aE=+1 48s
+exact aE=+2 54s
+sampled aE=-2 66s
+sampled aE=+0 78s
+sampled aE=+2 88s
+saved in 91s

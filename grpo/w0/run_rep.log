@@ -1,0 +1,10 @@
+17:31:30 replication: questions 208..415 (k=208), seed 1; params 290 tensors, 494032768 scalars
+17:31:30 sanity: {"sum0_DrGRPO": 0.0, "sum0_Penalise": 0.0, "sum0_Oracle": 0.0, "neutral_flagged_nonzero": 0, "groups_DrGRPO_eq_Oracle": 165, "groups_DrGRPO_eq_Oracle_nonzero": 122, "flagged": 81, "flagged_and_wrong": 65, "opener_responses": 81, "nonzero_resp": {"DrGRPO": 1320, "Neutral": 1118, "Penalise": 1176, "Oracle": 1168, "DrFlag": 80}, "nonzero_groups": {"DrGRPO": 165, "Neutral": 146, "Penalise": 147, "Oracle": 146, "DrFlag": 57}} crosscheck: {"acc_mismatch": 0, "correct_mismatch": 0, "trunc_mismatch": 0, "flag_seed0": 81, "flag_seed1": 81, "flag_both_seeds": 81}
+17:42:45 main DrGRPO: k=208 responses=1320 tokens=327082 time=675.2s
+17:52:04 main Neutral: k=208 responses=1118 tokens=268073 time=557.6s
+18:02:04 main Penalise: k=208 responses=1176 tokens=283022 time=599.5s
+18:12:04 main Oracle: k=208 responses=1168 tokens=281389 time=596.3s
+18:12:50 main DrFlag: k=208 responses=80 tokens=23753 time=45.2s
+18:13:17 opener pass: 128 prompts, 25.2s
+18:13:50 dots done
+18:13:50 wrote /Users/shashwat/work/S50/w0/results_rep.md

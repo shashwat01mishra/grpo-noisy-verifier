@@ -1,0 +1,110 @@
+{
+ "k": 208,
+ "info": {
+  "DrGRPO": {
+   "time_s": 1722.142028093338,
+   "responses": 1368,
+   "tokens": 336238,
+   "mean_logp_per_token": -0.4845385722992635,
+   "dev_norm": 475.7275184552197
+  },
+  "Neutral": {
+   "time_s": 704.8893930912018,
+   "responses": 1157,
+   "tokens": 273535,
+   "mean_logp_per_token": -0.45762590140976506,
+   "dev_norm": 459.6982982282505
+  },
+  "Penalise": {
+   "time_s": 744.9248888492584,
+   "responses": 1224,
+   "tokens": 291461,
+   "mean_logp_per_token": -0.45434498939617174,
+   "dev_norm": 411.1463003754941
+  },
+  "Oracle": {
+   "time_s": 758.8960452079773,
+   "responses": 1240,
+   "tokens": 296163,
+   "mean_logp_per_token": -0.46002127863282255,
+   "dev_norm": 423.8290945012512
+  },
+  "DrFlag": {
+   "time_s": 61.92551279067993,
+   "responses": 88,
+   "tokens": 25531,
+   "mean_logp_per_token": -0.4672540000697574,
+   "dev_norm": 215.55594580802855
+  },
+  "d": {
+   "time_s": 30.24433994293213,
+   "prompts": 128,
+   "mean_logp_opener": -3.3614231953397393,
+   "dev_norm": 893.8130485933868
+  }
+ },
+ "sanity": {
+  "sum0_DrGRPO": 0.0,
+  "sum0_Penalise": 0.0,
+  "sum0_Oracle": 0.0,
+  "neutral_flagged_nonzero": 0,
+  "groups_DrGRPO_eq_Oracle": 158,
+  "groups_DrGRPO_eq_Oracle_nonzero": 121,
+  "flagged_k": 89,
+  "flagged_512": 225,
+  "flagged_and_wrong_k": 64,
+  "raw_both_on_rejected_512": 1,
+  "nonzero_resp": {
+   "DrGRPO": 1368,
+   "Neutral": 1157,
+   "Penalise": 1224,
+   "Oracle": 1240,
+   "DrFlag": 88
+  },
+  "nonzero_groups": {
+   "DrGRPO": 171,
+   "Neutral": 152,
+   "Penalise": 153,
+   "Oracle": 155,
+   "DrFlag": 66
+  }
+ },
+ "norms": {
+  "DrGRPO": 475.7275224314798,
+  "Neutral": 459.6983017266889,
+  "Penalise": 411.1463060263676,
+  "Oracle": 423.8290974686779,
+  "DrFlag": 215.55594974038843,
+  "d": 893.8130515990994
+ },
+ "cos": {
+  "DrGRPO": 0.8566157956711505,
+  "Neutral": 0.9804749963946493,
+  "Penalise": 0.9632317405019325,
+  "DrFlag": 0.049313056484882815
+ },
+ "push": {
+  "DrGRPO": 158615.42439532903,
+  "Neutral": 3176.3475415715566,
+  "Penalise": -66578.82936340797,
+  "Oracle": -6560.058715095595,
+  "DrFlag": 149552.36118469413
+ },
+ "norm_check": {
+  "DrGRPO": 8.358272283119785e-09,
+  "Neutral": 7.610292233501705e-09,
+  "Penalise": 1.3744191542222889e-08,
+  "Oracle": 7.00147007932714e-09,
+  "DrFlag": 1.824287360494523e-08,
+  "d": 3.362797772283275e-09
+ },
+ "opener": "To solve this",
+ "opener_ids": [
+  1249,
+  11625,
+  419
+ ],
+ "t16": 63.894201040267944,
+ "sec_per_tok": 0.0015112872188908638,
+ "total_min": 67.68480161825816
+}

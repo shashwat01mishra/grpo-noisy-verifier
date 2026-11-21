@@ -1,0 +1,111 @@
+{
+ "k": 208,
+ "q0": 208,
+ "seed": 1,
+ "info": {
+  "DrGRPO": {
+   "time_s": 675.1692550182343,
+   "responses": 1320,
+   "tokens": 327082,
+   "mean_logp_per_token": -0.5122475619754652,
+   "dev_norm": 540.086116488891
+  },
+  "Neutral": {
+   "time_s": 557.621349811554,
+   "responses": 1118,
+   "tokens": 268073,
+   "mean_logp_per_token": -0.48102860622163596,
+   "dev_norm": 480.7614476597295
+  },
+  "Penalise": {
+   "time_s": 599.470358133316,
+   "responses": 1176,
+   "tokens": 283022,
+   "mean_logp_per_token": -0.4833436568911114,
+   "dev_norm": 417.897069256178
+  },
+  "Oracle": {
+   "time_s": 596.3460228443146,
+   "responses": 1168,
+   "tokens": 281389,
+   "mean_logp_per_token": -0.4839053494365742,
+   "dev_norm": 425.87438549835787
+  },
+  "DrFlag": {
+   "time_s": 45.175057888031006,
+   "responses": 80,
+   "tokens": 23753,
+   "mean_logp_per_token": -0.6136665379569961,
+   "dev_norm": 222.3033029172858
+  },
+  "d": {
+   "time_s": 25.20020580291748,
+   "prompts": 128,
+   "mean_logp_opener": -3.272601726464927,
+   "dev_norm": 885.6886808916271
+  }
+ },
+ "sanity": {
+  "sum0_DrGRPO": 0.0,
+  "sum0_Penalise": 0.0,
+  "sum0_Oracle": 0.0,
+  "neutral_flagged_nonzero": 0,
+  "groups_DrGRPO_eq_Oracle": 165,
+  "groups_DrGRPO_eq_Oracle_nonzero": 122,
+  "flagged": 81,
+  "flagged_and_wrong": 65,
+  "opener_responses": 81,
+  "nonzero_resp": {
+   "DrGRPO": 1320,
+   "Neutral": 1118,
+   "Penalise": 1176,
+   "Oracle": 1168,
+   "DrFlag": 80
+  },
+  "nonzero_groups": {
+   "DrGRPO": 165,
+   "Neutral": 146,
+   "Penalise": 147,
+   "Oracle": 146,
+   "DrFlag": 57
+  }
+ },
+ "crosscheck": {
+  "acc_mismatch": 0,
+  "correct_mismatch": 0,
+  "trunc_mismatch": 0,
+  "flag_seed0": 81,
+  "flag_seed1": 81,
+  "flag_both_seeds": 81
+ },
+ "norms": {
+  "DrGRPO": 540.0861196616124,
+  "Neutral": 480.76144438697753,
+  "Penalise": 417.8970699717172,
+  "Oracle": 425.8743877057393,
+  "DrFlag": 222.3033027228745,
+  "d": 885.6886802365057
+ },
+ "cos": {
+  "DrGRPO": 0.8917547428404577,
+  "Neutral": 0.9896219678752666,
+  "Penalise": 0.9763751187440719,
+  "DrFlag": 0.26563056493313403
+ },
+ "push": {
+  "DrGRPO": 231881.19337094147,
+  "Neutral": 76215.2921411604,
+  "Penalise": 16399.60878934941,
+  "Oracle": 69929.44845397034,
+  "DrFlag": 153647.03154547015
+ },
+ "norm_check": {
+  "DrGRPO": 5.874473259457797e-09,
+  "Neutral": 6.8074343574145894e-09,
+  "Penalise": 1.7122379362653742e-09,
+  "Oracle": 5.183174938998417e-09,
+  "DrFlag": 8.745318272961644e-10,
+  "d": 7.396746054074418e-10
+ },
+ "total_min": 42.327675120035806
+}

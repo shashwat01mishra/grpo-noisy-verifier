@@ -1,0 +1,15 @@
+07:52:51 params: 290 tensors, 494032768 scalars; tie_word_embeddings=True
+07:52:51 === timing pass: 16 questions, all 8 responses each, A = 1
+07:52:58 warmup _ALL: k=2 responses=16 tokens=2648 time=6.8s
+07:54:02 timing _ALL: k=16 responses=128 tokens=30566 time=63.9s
+07:54:02 timing: 63.9s for 16 questions x 8 = 128 responses, 42278 prompt+response tokens -> 1.511 ms/token
+07:54:02 projected total for k=512: 110.3 min; chosen k=208 (projected 51.0 min, budget 60.0 min x 0.85)
+07:54:02 sanity: {"sum0_DrGRPO": 0.0, "sum0_Penalise": 0.0, "sum0_Oracle": 0.0, "neutral_flagged_nonzero": 0, "groups_DrGRPO_eq_Oracle": 158, "groups_DrGRPO_eq_Oracle_nonzero": 121, "flagged_k": 89, "flagged_512": 225, "flagged_and_wrong_k": 64, "raw_both_on_rejected_512": 1, "nonzero_resp": {"DrGRPO": 1368, "Neutral": 1157, "Penalise": 1224, "Oracle": 1240, "DrFlag": 88}, "nonzero_groups": {"DrGRPO": 171, "Neutral": 152, "Penalise": 153, "Oracle": 155, "DrFlag": 66}}
+08:22:44 main DrGRPO: k=208 responses=1368 tokens=336238 time=1722.1s
+08:34:30 main Neutral: k=208 responses=1157 tokens=273535 time=704.9s
+08:46:56 main Penalise: k=208 responses=1224 tokens=291461 time=744.9s
+08:59:36 main Oracle: k=208 responses=1240 tokens=296163 time=758.9s
+09:00:39 main DrFlag: k=208 responses=88 tokens=25531 time=61.9s
+09:01:12 opener pass: 128 prompts, 30.2s
+09:01:43 dots done in 31.6s
+09:01:43 wrote /Users/shashwat/work/S50/w0/results.md
