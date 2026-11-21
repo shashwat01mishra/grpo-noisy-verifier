@@ -70,4 +70,15 @@ their own folder, for example `cd experiments/tier_a && ../l1/.venv/bin/python m
 The tabular experiments (`tier_a`, `reports/midsem/code`) are plain NumPy and need no GPU (the mid-sem code takes about 20 s and 2 min on a laptop). The model experiments
 (`l1`, `w0`, `pilot`) were run on Apple Silicon (MPS).
 
+## Tests
+
+Fast checks on the deterministic tabular code (toy-example advantages, zero-sum and Neutral leave-one-out identities,
+and the `tier_a` report scripts reproducing the recorded `results*.md` in a temp copy). About 7 s, no GPU:
+
+```bash
+uv pip install pytest --python experiments/l1/.venv/bin/python && experiments/l1/.venv/bin/python -m pytest
+```
+
+The model experiments (`l1`, `w0`, `pilot`) are not unit-testable; their recorded `results.md` files are the evidence.
+
 Not tracked in git: model checkpoints (`pilot/*/ckpt`), the LoRA init, and about 53 GB of gradient dumps under `w0/grads*`.
