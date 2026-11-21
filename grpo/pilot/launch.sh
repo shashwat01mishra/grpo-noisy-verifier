@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Phase 2 launcher. Start (or resume) with:
-#   cd ~/work/S50/pilot && nohup caffeinate -dimsu ./launch.sh [YYYY-MM-DDTHH:MM] > /dev/null 2>&1 &
+#   cd ~/work/S50/grpo/pilot && nohup caffeinate -dimsu ./launch.sh [YYYY-MM-DDTHH:MM] > /dev/null 2>&1 &
 # The optional argument is the deadline (default: 21:00 today, local time).
 # Progress: pilot/run.log (one JSON line per step / opener / held-out measurement).
 # When training stops (250 steps per method, or the deadline), it builds results.md + figures and

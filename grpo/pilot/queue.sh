@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Queue for items 2-4, one GPU job at a time, all resumable. Start (or resume) with:
-#   cd ~/work/S50/pilot && nohup caffeinate -dimsu ./queue.sh > /dev/null 2>&1 &
+#   cd ~/work/S50/grpo/pilot && nohup caffeinate -dimsu ./queue.sh > /dev/null 2>&1 &
 # Deadline: 2026-11-21 14:00 local (override with the first argument, YYYY-MM-DDTHH:MM).
 # Progress: pilot/queue.log (which item is running) and each run's own run.log.
 cd "$(dirname "$0")"

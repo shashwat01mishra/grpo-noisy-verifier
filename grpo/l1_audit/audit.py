@@ -1,4 +1,4 @@
-"""L1 audit statistics. Measurement only; reads ~/work/S50/l1/l1_samples.jsonl, writes nothing there.
+"""L1 audit statistics. Measurement only; reads ~/work/S50/grpo/l1/l1_samples.jsonl, writes nothing there.
 Run: HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1 TRANSFORMERS_OFFLINE=1 ../l1/.venv/bin/python -I audit.py
 """
 import json, os, re, random, statistics, collections, sys
@@ -9,8 +9,8 @@ for k in ("HF_HUB_OFFLINE", "HF_DATASETS_OFFLINE", "TRANSFORMERS_OFFLINE"):
 from datasets import load_dataset
 from transformers import AutoTokenizer
 
-SRC = os.path.expanduser("~/work/S50/l1/l1_samples.jsonl")
-OUTDIR = os.path.expanduser("~/work/S50/l1_audit")
+SRC = os.path.expanduser("~/work/S50/grpo/l1/l1_samples.jsonl")
+OUTDIR = os.path.expanduser("~/work/S50/grpo/l1_audit")
 CAP, TRUNC_MARGIN = 384, 5
 OPENERS = ["to determine the", "step 1 calculate", "to solve this", "let s break", "to solve the", "let s solve"]
 
