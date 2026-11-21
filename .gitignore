@@ -1,16 +1,16 @@
+# environments / caches
 .venv/
 __pycache__/
 .DS_Store
-nano/
-nlp-hipporag/
-s50/
-grpo/w0/grads/
-grpo/w0/grads_rep/
-grpo/w0/grads_rep2/
-grpo/pilot/ckpt/
-grpo/pilot/lora_init.pt
-grpo/pilot/*_stdout.txt
-grpo/pilot/*/ckpt/
-grpo/pilot/*/lora_init.pt
-grpo/pilot/*/run_stdout.txt
-grpo/pilot/queue.log
+
+# large generated artifacts (reproducible from the scripts)
+experiments/w0/grads/
+experiments/w0/grads_rep/
+experiments/w0/grads_rep2/
+experiments/pilot/ckpt/
+experiments/pilot/lora_init.pt
+experiments/pilot/*_stdout.txt
+experiments/pilot/*/ckpt/
+experiments/pilot/*/lora_init.pt
+experiments/pilot/*/run_stdout.txt
+experiments/pilot/queue.log

@@ -1,8 +1,8 @@
 #!/bin/zsh
 # Phase 2 launcher. Start (or resume) with:
-#   cd ~/work/S50/grpo/pilot && nohup caffeinate -dimsu ./launch.sh [YYYY-MM-DDTHH:MM] > /dev/null 2>&1 &
+#   cd <repo>/experiments/pilot && nohup caffeinate -dimsu ./launch.sh [YYYY-MM-DDTHH:MM] > /dev/null 2>&1 &
 # The optional argument is the deadline (default: 21:00 today, local time).
-# Progress: pilot/run.log (one JSON line per step / opener / held-out measurement).
+# Progress: experiments/pilot/run.log (one JSON line per step / opener / held-out measurement).
 # When training stops (250 steps per method, or the deadline), it builds results.md + figures and
 # commits and pushes them. Stop early with:  kill <PID of the python process>; then run report.py.
 cd "$(dirname "$0")"
@@ -18,7 +18,7 @@ echo "launch $(date) lr=$LR $DL" >> run_stdout.txt
 $PY pilot.py train --lr "$LR" $DL >> run_stdout.txt 2>&1
 echo "train exited $? at $(date)" >> run_stdout.txt
 $PY report.py >> run_stdout.txt 2>&1
-cd .. && git add pilot/results.md pilot/figures && \
-  git commit -q -m "Pilot phase 2 results (DrGRPO-LOO vs Neutral under S1)" >> pilot/run_stdout.txt 2>&1 && \
-  git push -q origin main >> pilot/run_stdout.txt 2>&1
-echo "launcher done $(date)" >> pilot/run_stdout.txt
+cd ../.. && git add experiments/pilot/results.md experiments/pilot/figures && \
+  git commit -q -m "Pilot phase 2 results (DrGRPO-LOO vs Neutral under S1)" >> experiments/pilot/run_stdout.txt 2>&1 && \
+  git push -q origin main >> experiments/pilot/run_stdout.txt 2>&1
+echo "launcher done $(date)" >> experiments/pilot/run_stdout.txt
