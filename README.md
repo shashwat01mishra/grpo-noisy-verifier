@@ -22,11 +22,15 @@ All four are group-relative advantage estimators over G sampled responses per qu
 | **Oracle** | uses ground truth, ignores the verifier (upper bound) |
 
 A worked toy example of all four is in [`docs/tier_a_walkthrough.md`](docs/tier_a_walkthrough.md).
-The pre-registered design and cell pass rules are in [`docs/end_sem_design.pdf`](docs/end_sem_design.pdf).
+The design (14 Nov) and its cell pass rules are in [`docs/end_sem_design.pdf`](docs/end_sem_design.pdf).
 
 ## Results so far
 
-Verdicts below are the recorded outcomes against criteria fixed before each run; each links to the full write-up.
+Verdicts below are the recorded outcomes under each experiment's pass rules; each links to the full write-up.
+Git history shows the rules preceding the run only for the pilot: the gate and pass criteria in `pilot/report.py`
+(commit `5e47fb6`) were committed before the seed-1 250-step runs started, after the smoke test and learning-rate
+calibration. For `tier_a` and `w0`, code and results were committed together, so the history cannot show when those
+rules were set. I4 passed only after a post-hoc fix to how its formula was evaluated.
 
 | Experiment | What it measures | Recorded outcome |
 |---|---|---|

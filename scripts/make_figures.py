@@ -87,7 +87,7 @@ def series(run, kind, key):
     return np.array([x for x, _ in d]), np.array([y for _, y in d], dtype=float)
 
 
-# ------------------------------------------------------------------ fig1: collapse
+# ------------------------------------------------------------------ fig1: shortcut takeover and stalled accuracy
 def fig1():
     fig, (a, b) = plt.subplots(2, 1, figsize=(W, 5.4), gridspec_kw=dict(height_ratios=[1.15, 1], hspace=0.5))
     for run in runs:
@@ -129,7 +129,8 @@ def fig1():
     ls = methods + ["seed 1", "seed 2 (hatched)", f"step 0: {p0:.3f}"]
     fig.legend(hs, ls, loc="lower center", ncol=2, frameon=False, bbox_to_anchor=(0.5, -0.155),
                handlelength=2.2, columnspacing=1.0)
-    save(fig, "fig1_pilot_collapse")
+    fig.suptitle("DrGRPO-LOO: shortcut takeover\nand stalled accuracy", fontsize=9, fontweight="bold", y=0.955)
+    save(fig, "fig1_shortcut_takeover_stalled_accuracy")
 
 
 # ------------------------------------------------------------------ fig2: opener log-odds
@@ -156,7 +157,7 @@ def fig3():
     z = np.load(os.path.join(EXP, "tier_a/results/u1_curves.npz"))
     seeds = range(10)
     fig = plt.figure(figsize=(W, 6.6))
-    gs = fig.add_gridspec(3, 1, height_ratios=[1, 1, 1.15], hspace=0.62)
+    gs = fig.add_gridspec(3, 1, height_ratios=[1, 1, 1.15], hspace=0.74)
     a1, a2, bb = fig.add_subplot(gs[0]), fig.add_subplot(gs[1], sharex=None), fig.add_subplot(gs[2])
     for m in ("DrGRPO", "Neutral"):
         for ax, key in ((a1, "bit"), (a2, "acc")):
@@ -169,6 +170,7 @@ def fig3():
     for ax in (a1, a2):
         ax.set_xlabel("update"); ax.set_xlim(0, 600)
     panel_label(a1, "A")
+    a1.set_title("Tabular U1. DrGRPO here uses the\ngroup-mean baseline, not LOO")
     # (B) first-update cosine to Oracle (w0): batch-1 for "to solve this", openers file for the others
     b1 = json.load(open(os.path.join(EXP, "w0/results.json")))["cos"]
     op = json.load(open(os.path.join(EXP, "w0/results_openers.json")))["openers"]
@@ -182,6 +184,7 @@ def fig3():
     bb.set_xticks(xt); bb.set_xticklabels(["to solve\nthis", "step 1\ncalculate", "to deter-\nmine the"])
     bb.set_ylim(0.5, 1.0); bb.set_ylabel("first-update cosine\nto Oracle"); bb.set_xlabel("opener")
     panel_label(bb, "B")
+    bb.set_title("w0. DrGRPO, Penalise and Oracle also\nuse group-mean baselines, not LOO")
     from matplotlib.patches import Patch
     hs = [Patch(facecolor=COL[m], edgecolor="0.2", hatch=["", "", "xx"][i]) for i, m in enumerate(meths)]
     fig.legend(hs, meths, loc="lower center", ncol=3, frameon=False, bbox_to_anchor=(0.5, -0.045),
