@@ -345,9 +345,9 @@ slide(s, "RQ2: ignore a flagged response, or call it wrong? No consistent winner
 
 The honest answer is that I can't separate them.
 
-In the tabular testbed, the rule I set gives a map, not a winner. With the original baselines Neutral looked about two points better, but that was the same step-size difference as on the previous slide. With a common leave-one-out baseline, Penalise is slightly ahead: by 0.011 at the comparison point and 0.0003 later.
+In the tabular testbed, the rule I set gives a map, not a winner. Neutral's apparent two-point lead there was the step-size effect from the previous slide. With a common leave-one-out baseline, Penalise is slightly ahead: by 0.011 at the comparison point and 0.0003 later.
 
-At the starting weights of the real model, Neutral's update points closer to the Oracle's under all three openers I tried, and the rule I fixed for w0 says Neutral wins. But that is one batch, with no error bars, and Penalise there used a group-mean baseline.
+At the starting weights of the real model, Neutral's update points closer to the Oracle's under all three openers I tried, and the rule I fixed for w0 says Neutral wins. But that is one batch, with no error bars. Penalise keeps all 8 responses, so its group-mean advantage is exactly 7/8 of its LOO advantage in every group: one global scale. Cosine similarity is scale-invariant, so the cosine-to-Oracle ranking is unaffected; only the absolute push-beyond-Oracle values shrink by 7/8.
 
 After training, Penalise scored 0.540 on one seed against Neutral's 0.485. Again one seed, no test.
 
@@ -484,18 +484,20 @@ On when rules were fixed: for the pilot, git shows the gate and pass criteria co
 s = begin("B6")
 slide(s, "B6 · Related work",
       f"""
+<p class="callout" style="margin:0 0 40px 0">In-loop re-verification exists (IPT); offline verifier audits exist (fuzzing, certified false positives); we did not find a cross-question probe inside GRPO's advantage.</p>
 <table class="wide rel">
-<tr><td>Moya</td><td>passive signals insufficient; labelled audits</td></tr>
-<tr><td>El Mansouri</td><td>estimated flip rates; R4 form</td></tr>
-<tr><td>Egashira</td><td>systematic false accepts: plateau or collapse</td></tr>
-<tr><td>Li</td><td>sharing amplifies widespread leaks</td></tr>
-<tr><td>Xin</td><td>offline verifier audits, no training</td></tr>
-<tr class="hi"><td>Helff (IPT)</td><td>isomorphic re-verification as reward</td></tr>
-</table>
-<p class="small">We did not find same-verifier swaps inside GRPO's advantage.</p>""",
-      dict(say="""If asked about prior work. The closest is IPT, Helff and co-authors: they check an output again on a logically isomorphic task, and when they train with that isomorphic verifier as the reward, the shortcut does not appear. The difference is that they replace the reward with a new verifier built from transformed tasks, while I keep the original verifier and change GRPO's advantage and baseline, using unrelated questions. Moya and co-authors prove that ordinary RLVR observations cannot identify accepted errors, and fix it with audits that know correctness; mine uses no labels. El Mansouri and Cai correct with estimated noise rates, which R4 says is one weight per group. Egashira shows systematic false accepts cause plateaus or collapse. Li, Pandey and Chen show shared parameters amplify wrong answers accepted on many prompts. Xin certifies verifier errors offline, with no training. I read the abstracts of these papers and searched the IPT and Xin texts; my novelty search did not cover OpenReview.""",
+<tr class="hi"><td>Helff (IPT)</td><td>isomorphic reward</td></tr>
+<tr><td>Xin</td><td>offline certification</td></tr>
+<tr><td>Moya</td><td>passive signals insufficient</td></tr>
+<tr><td>Egashira</td><td>false accepts stall training</td></tr>
+</table>""",
+      dict(say="""If asked about prior work. The closest is IPT, Helff and co-authors: they check an output again on a logically isomorphic task, and when they train with that isomorphic verifier as the reward, the shortcut does not appear. The difference is that they replace the reward with a new verifier built from transformed tasks, while I keep the original verifier and change GRPO's advantage and baseline, using unrelated questions. Xin certifies verifier false positives offline, with no training. Moya and co-authors prove that ordinary RLVR observations cannot identify accepted errors, and fix it with audits that know correctness; mine uses no labels. Egashira shows systematic false accepts cause plateaus or collapse. Two more are not on the slide: El Mansouri and Cai correct with estimated noise rates, which R4 says is one weight per group; Li, Pandey and Chen show shared parameters amplify wrong answers accepted on many prompts. I read the abstracts of these papers and searched the IPT and Xin texts; my novelty search did not cover OpenReview.""",
            avoid=["Any claim of priority. Say \"we did not find\".",
-                  "Details of these papers beyond their abstracts; I did not read most of them in full."]),
+                  "Details of these papers beyond their abstracts; I did not read most of them in full."],
+           qa=[("Isn't this IPT?",
+                "IPT re-verifies on equivalent versions of the task, where the answer should stay correct, and uses that "
+                "as the verifier or reward. I keep the original verifier and use a wrong-by-construction probe (unrelated "
+                "questions) to remove certified-uninformative ticks from GRPO's advantage.")]),
       tags="B, C (backup)", kicker="Backup")
 
 # ================================================================== checks
@@ -570,7 +572,8 @@ def banned_hits():
     hits = []
     for sl in SLIDES:
         texts = [("slide", visible(sl["title"] + " " + sl["body"]))]
-        texts.append(("notes", sl["notes"]["say"] + " " + " ".join(sl["notes"]["avoid"])))
+        texts.append(("notes", sl["notes"]["say"] + " " + " ".join(sl["notes"]["avoid"])
+                      + " " + " ".join(q + " " + a for q, a in sl["notes"].get("qa", []))))
         for where, t in texts:
             for pat in BANNED:
                 for mm in re.finditer(pat, t, flags=re.I):
@@ -655,6 +658,8 @@ def write_notes(measure):
         L += [f"## {sl['id']} · {visible(sl['title']).strip()}", "",
               f"**Grading tag: {sl['tags']}** · about {sec} s ({n} words)", "", say, "",
               "**Do not claim:**", ""] + [f"- {a}" for a in sl["notes"]["avoid"]] + [""]
+        for q, a in sl["notes"].get("qa", []):
+            L += [f"**If asked: \"{q}\"**", "", a, ""]
     L.insert(4, f"Estimated speaking time for slides 1–12: {tot // 60} min {tot % 60} s.\n")
     open(os.path.join(HERE, "speaker_notes.md"), "w").write("\n".join(L))
     return tot

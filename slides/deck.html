@@ -245,15 +245,13 @@ Rows derived, not run (I1, I2). DAPO question dropped: R4 covers it.</p></div><d
     <li><code>tier_a</code>, <code>w0</code>: committed with results</li>
     <li>I4: post-hoc fix</li></ul></div>
 </div></div><div class="footer"><span>GRPO under a noisy verifier · end-sem review</span><span class="pnum">B5</span></div></section><section class="slide " data-id="B6"><div class="kicker">Backup</div><h1 class="title">B6 · Related work</h1><div class="body">
+<p class="callout" style="margin:0 0 40px 0">In-loop re-verification exists (IPT); offline verifier audits exist (fuzzing, certified false positives); we did not find a cross-question probe inside GRPO's advantage.</p>
 <table class="wide rel">
-<tr><td>Moya</td><td>passive signals insufficient; labelled audits</td></tr>
-<tr><td>El Mansouri</td><td>estimated flip rates; R4 form</td></tr>
-<tr><td>Egashira</td><td>systematic false accepts: plateau or collapse</td></tr>
-<tr><td>Li</td><td>sharing amplifies widespread leaks</td></tr>
-<tr><td>Xin</td><td>offline verifier audits, no training</td></tr>
-<tr class="hi"><td>Helff (IPT)</td><td>isomorphic re-verification as reward</td></tr>
-</table>
-<p class="small">We did not find same-verifier swaps inside GRPO's advantage.</p></div><div class="footer"><span>GRPO under a noisy verifier · end-sem review</span><span class="pnum">B6</span></div></section><script>// Layout and word-count measurement. Runs only when the page is opened with ?check (build_deck.py does this);
+<tr class="hi"><td>Helff (IPT)</td><td>isomorphic reward</td></tr>
+<tr><td>Xin</td><td>offline certification</td></tr>
+<tr><td>Moya</td><td>passive signals insufficient</td></tr>
+<tr><td>Egashira</td><td>false accepts stall training</td></tr>
+</table></div><div class="footer"><span>GRPO under a noisy verifier · end-sem review</span><span class="pnum">B6</span></div></section><script>// Layout and word-count measurement. Runs only when the page is opened with ?check (build_deck.py does this);
 // it appends a JSON report in a pre element with id "check". The printed PDF does not run it.
 (function () {
   if (!location.search.includes("check")) return;
