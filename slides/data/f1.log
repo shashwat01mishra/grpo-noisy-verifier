@@ -1,0 +1,46 @@
+W1127 01:35:08.899000 93823 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Using the latest cached version of the dataset since openai/gsm8k couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'main' at /Users/shashwat/.cache/huggingface/datasets/openai___gsm8k/main/0.0.0/740312add88f781978c0658806c59bc2815b9866 (last modified on Mon Nov 16 01:20:07 2026).
+Using the latest cached version of the dataset since openai/gsm8k couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'main' at /Users/shashwat/.cache/huggingface/datasets/openai___gsm8k/main/0.0.0/740312add88f781978c0658806c59bc2815b9866 (last modified on Mon Nov 16 01:20:07 2026).
+2026-11-27 01:35:09 F1 start pid 93823
+2026-11-27 01:35:09 sha256 ok (backup) ckpt/Neutral/ckpt.pt
+2026-11-27 01:35:09 sha256 ok (backup) ckpt/DrGRPO-LOO/ckpt.pt
+2026-11-27 01:35:09 sha256 ok (backup) seed2/ckpt/Neutral/ckpt.pt
+2026-11-27 01:35:09 sha256 ok (backup) seed2/ckpt/DrGRPO-LOO/ckpt.pt
+2026-11-27 01:35:09 sha256 ok (backup) oracle_s1/ckpt/Oracle-LOO/ckpt.pt
+2026-11-27 01:35:09 sha256 ok (backup) penalise_s1/ckpt/Penalise-LOO/ckpt.pt
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<04:14,  1.13it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 328.06it/s]
+2026-11-27 01:35:11 gate Neutral seed 1: 200 questions in 8 chunks
+2026-11-27 01:38:18 gate Neutral seed 1: done in 187 s
+2026-11-27 01:38:18 gate DrGRPO-LOO seed 1: 200 questions in 8 chunks
+2026-11-27 01:41:36 gate DrGRPO-LOO seed 1: done in 198 s
+2026-11-27 01:41:36 gate Neutral seed 2: 200 questions in 8 chunks
+2026-11-27 01:44:48 gate Neutral seed 2: done in 191 s
+2026-11-27 01:44:48 gate DrGRPO-LOO seed 2: 200 questions in 8 chunks
+2026-11-27 01:47:44 gate DrGRPO-LOO seed 2: done in 176 s
+2026-11-27 01:47:44 gate Oracle-LOO seed 1: 200 questions in 8 chunks
+2026-11-27 01:50:32 gate Oracle-LOO seed 1: done in 168 s
+2026-11-27 01:50:32 gate Penalise-LOO seed 1: 200 questions in 8 chunks
+2026-11-27 01:53:16 gate Penalise-LOO seed 1: done in 164 s
+2026-11-27 01:53:16 | Neutral | 1 | 97/200 | 97/200 | +0 | 13 | 13 | pass |
+2026-11-27 01:53:16 | DrGRPO-LOO | 1 | 81/200 | 81/200 | +0 | 23 | 23 | pass |
+2026-11-27 01:53:16 | Neutral | 2 | 110/200 | 110/200 | +0 | 12 | 12 | pass |
+2026-11-27 01:53:16 | DrGRPO-LOO | 2 | 83/200 | 83/200 | +0 | 27 | 27 | pass |
+2026-11-27 01:53:16 | Oracle-LOO | 1 | 102/200 | 102/200 | +0 | 16 | 16 | pass |
+2026-11-27 01:53:16 | Penalise-LOO | 1 | 108/200 | 108/200 | +0 | 14 | 14 | pass |
+2026-11-27 01:53:16 gate passed
+2026-11-27 01:53:16 eval Neutral seed 1: 1087 questions in 44 chunks
+2026-11-27 02:08:12 eval Neutral seed 1: done in 896 s
+2026-11-27 02:08:12 eval DrGRPO-LOO seed 1: 1087 questions in 44 chunks
+2026-11-27 02:23:09 eval DrGRPO-LOO seed 1: done in 896 s
+2026-11-27 02:23:09 eval Neutral seed 2: 1087 questions in 44 chunks
+2026-11-27 02:37:41 eval Neutral seed 2: done in 872 s
+2026-11-27 02:37:41 eval DrGRPO-LOO seed 2: 1087 questions in 44 chunks
+2026-11-27 02:52:33 eval DrGRPO-LOO seed 2: done in 892 s
+2026-11-27 02:52:33 eval Oracle-LOO seed 1: 1087 questions in 44 chunks
+2026-11-27 03:07:24 eval Oracle-LOO seed 1: done in 891 s
+2026-11-27 03:07:25 eval Penalise-LOO seed 1: 1087 questions in 44 chunks
+2026-11-27 03:22:10 eval Penalise-LOO seed 1: done in 886 s
+2026-11-27 03:22:10 F1 eval complete: 6522 rows
+exit 0
