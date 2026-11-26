@@ -1,0 +1,297 @@
+<!doctype html><html><head><meta charset='utf-8'><title>GRPO under a noisy verifier · end-sem</title><style>/* End-sem deck. Palette and type follow the mid-sem deck (reports/midsem/slides): navy #14213d, cream #fbfaf7,
+   card #f1efe9, slate text #4a5568, orange accent #e07a4f; Lora for titles and equations, Inter for text. */
+@font-face { font-family: Inter; src: url(fonts/Inter.ttf); font-weight: 100 900; }
+@font-face { font-family: Lora; src: url(fonts/Lora.ttf); font-weight: 400 700; }
+@font-face { font-family: Lora; src: url(fonts/Lora-Italic.ttf); font-style: italic; font-weight: 400 700; }
+@page { size: 1920px 1080px; margin: 0; }
+html, body { margin: 0; padding: 0; }
+body { background: #777; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+.slide { width: 1920px; height: 1080px; box-sizing: border-box; padding: 76px 110px 118px 110px; position: relative;
+  overflow: hidden; display: flex; flex-direction: column; background: #fbfaf7; color: #14213d;
+  font-family: Inter, sans-serif; font-size: 38px; line-height: 1.38; break-after: page; page-break-after: always; }
+.kicker { font: 600 21px Inter; letter-spacing: .16em; text-transform: uppercase; color: #e07a4f; margin-bottom: 12px; }
+.title { font: 500 56px/1.16 Lora, serif; margin: 0 0 34px 0; max-width: 1560px; color: #14213d; }
+.body { flex: 1; min-height: 0; overflow: hidden; color: #2d3748; }
+.footer { position: absolute; left: 110px; right: 110px; bottom: 34px; display: flex; justify-content: space-between;
+  font: 20px Inter; color: #8990a0; }
+.badge { position: absolute; top: 70px; right: 110px; font: 700 20px Inter; letter-spacing: .14em; color: #fbfaf7;
+  background: #e07a4f; padding: 10px 20px; border-radius: 999px; }
+
+.dark { background: #14213d; color: #f4f1ea; }
+.dark .kicker { margin-top: 150px; }
+.dark .title { font-size: 92px; color: #f4f1ea; margin-bottom: 50px; }
+.dark .body { color: #c9cdd6; }
+.dark .lead p { margin: 0 0 22px 0; font-size: 36px; max-width: 1460px; }
+.dark .lead b { color: #e07a4f; font-weight: 600; }
+.dark .footer { color: #8990a0; }
+
+p { margin: 0 0 18px 0; }
+b { font-weight: 600; color: #14213d; }
+.math { font-family: Lora, serif; font-style: italic; color: #14213d; white-space: nowrap; }
+.n { font-variant-numeric: tabular-nums; }
+.small { font-size: 31px; color: #4a5568; }
+.top { margin-bottom: 14px; }
+.lbl { font: 600 22px Inter; letter-spacing: .12em; text-transform: uppercase; color: #4a5568; margin-bottom: 8px; }
+.sub { font-size: 29px; color: #4a5568; margin-top: 6px; }
+code { font: 29px ui-monospace, Menlo, monospace; color: #14213d; }
+
+.cols { display: grid; gap: 56px; align-items: start; }
+.c55 { grid-template-columns: 1fr 1fr; }
+.c50 { grid-template-columns: 1fr 1fr; }
+.c46 { grid-template-columns: 0.82fr 1.18fr; }
+.c64 { grid-template-columns: 1.55fr 1fr; }
+.stack { display: flex; flex-direction: column; gap: 20px; }
+.stack.tight { gap: 16px; }
+.card { background: #f1efe9; border-radius: 14px; padding: 20px 28px; }
+.card .row { margin-top: 6px; }
+.card .math { font-size: 35px; }
+
+table { border-collapse: collapse; font-size: 35px; }
+table.wide { width: 100%; }
+th { font: 600 21px Inter; letter-spacing: .1em; text-transform: uppercase; color: #4a5568; text-align: left;
+  border-bottom: 2px solid #14213d; padding: 10px 18px; }
+td { padding: 15px 18px; border-bottom: 1px solid #dcdbd8; vertical-align: top; }
+td.c { text-align: center; white-space: nowrap; }
+table.num td, table.num th { font-variant-numeric: tabular-nums; }
+tr.hi td { background: #fbeee6; }
+table.rel td { font-size: 33px; padding: 11px 18px; }
+table.rel td:first-child { font-weight: 600; color: #14213d; white-space: nowrap; }
+
+.callout { border-left: 6px solid #e07a4f; padding: 4px 0 4px 26px; margin-top: 30px; font: 400 35px/1.4 Lora, serif; color: #14213d; }
+.callout.small { font-size: 31px; margin-top: 8px; }
+.eq { background: #fff; border: 1px solid #e4e5e5; border-radius: 12px; padding: 26px 34px; display: inline-flex;
+  align-items: baseline; gap: 40px; margin-bottom: 30px; }
+.eq .math { font-size: 46px; }
+.eqnote { font-size: 30px; color: #4a5568; }
+.chips { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 8px; }
+.chips span { background: #f1efe9; border-radius: 999px; padding: 8px 22px; font-size: 30px; }
+.chips .math { font-size: 30px; }
+
+.flow { display: flex; flex-direction: column; align-items: stretch; }
+.box { border: 2px solid #14213d; border-radius: 14px; padding: 14px 24px; font-size: 31px; background: #fff; }
+.box.hot { border-color: #e07a4f; background: #fbeee6; }
+.box .math { font-size: 33px; }
+.arrow { text-align: center; font-size: 24px; color: #4a5568; padding: 6px 0; }
+.disclosure { position: absolute; left: 110px; right: 110px; bottom: 74px; font-size: 23px; line-height: 1.4;
+  color: #4a5568; border-top: 1px solid #dcdbd8; padding-top: 10px; }
+.slide:has(.disclosure) { padding-bottom: 168px; }
+.slide:has(.disclosure) .body { overflow: visible; }
+
+.figcap { font-size: 23px; color: #4a5568; margin-top: 6px; }
+.wideimg { display: block; height: 540px; margin: 0 auto 10px auto; }
+.lowrow { font-size: 31px; gap: 48px; }
+ul { margin: 0; padding-left: 30px; }
+li { margin-bottom: 12px; }
+ul.small li { margin-bottom: 10px; }
+.pill { display: inline-block; font: 700 20px Inter; letter-spacing: .12em; padding: 5px 14px; border-radius: 999px; margin-right: 10px; vertical-align: 4px; }
+.pill.ok { background: #e3efe7; color: #1e6b3a; }
+.halfimg { display: block; height: 470px; margin: 0 auto 6px auto; }
+.slide:has(.badge) .title { max-width: 1280px; }
+.math .up { font-style: normal; }
+.math .ov { text-decoration: overline; text-decoration-thickness: 2px; }
+th .math { text-transform: none; }
+.halfimg { height: 520px; }
+</style></head><body><section class="slide dark" data-id="1"><div class="kicker">CS F317 Reinforcement Learning · End-semester project review</div><h1 class="title">GRPO under a noisy verifier</h1><div class="body">
+<div class="lead">
+  <p><b>Problem.</b> A verifier accepting an opener on any question teaches GRPO the opener.</p>
+  <p><b>Constraint.</b> Fix GRPO itself: one noisy verifier, no labels, no second judge.</p>
+  <p><b>Result.</b> Flagged responses get zero advantage: no opener learned (both seeds); question-specific errors still pass.</p>
+</div></div><div class="footer"><span>Shashwat Mishra · 2024A1PS1260P · BITS Pilani</span><span>30 November 2026</span></div></section><section class="slide " data-id="2"><div class="kicker">Mid-sem feedback</div><h1 class="title">Your mid-sem comments, and where each is answered</h1><div class="body">
+<table class="wide">
+<tr><th>Comment</th><th>Answered by</th><th>Slides</th></tr>
+<tr><td>Ambitious; must be executed well</td><td>Real-model runs, two seeds, failures kept</td><td class="c">7–12</td></tr>
+<tr><td>Make GRPO itself robust; no clean verifier</td><td>Changes only GRPO's advantage and baseline</td><td class="c">6</td></tr>
+<tr><td>Needs 1–2 novel research questions</td><td>RQ1: detection. RQ2: action on a flag</td><td class="c">5, 7, 11</td></tr>
+</table></div><div class="footer"><span>GRPO under a noisy verifier · end-sem review</span><span class="pnum">2</span></div></section><section class="slide " data-id="3"><div class="badge">PRE-MID-SEM</div><div class="kicker">Pre-mid-sem work</div><h1 class="title">R1–R3: noise shrinks the signal and adds variance</h1><div class="body">
+<div class="cols c55">
+  <div class="stack">
+    <div class="card"><div class="lbl">R1 · signal</div><span class="math">E[(r̃ − b) <span class="up">∇log</span> π] = (1 − 2η) <span class="up">∇</span>J</span><div class="sub">same direction, smaller step</div></div>
+    <div class="card"><div class="lbl">R2 · noise variance</div><span class="math">+ η(1 − η) · E‖<span class="up">∇log</span> π‖²</span><div class="sub">no baseline removes it</div></div>
+    <div class="card"><div class="lbl">R3 · group baseline</div><span class="math">+ <span class="ov">q</span>(1 − <span class="ov">q</span>) / (k − 1) · E‖<span class="up">∇log</span> π‖²</span><div class="sub">the group mean's estimation cost</div></div>
+  </div>
+  <div>
+    <div class="lbl">E1 · slow-down to <span class="n">80%</span> accuracy</div>
+    <table class="num">
+      <tr><th><span class="math">η</span></th><th><span class="n">0.1</span></th><th><span class="n">0.2</span></th><th><span class="n">0.3</span></th></tr>
+      <tr><td>measured</td><td><span class="n">1.253</span></td><td><span class="n">1.669</span></td><td><span class="n">2.518</span></td></tr>
+      <tr><td><span class="math">1/(1 − 2η)</span></td><td><span class="n">1.250</span></td><td><span class="n">1.667</span></td><td><span class="n">2.500</span></td></tr>
+    </table>
+    <p class="small">E0: exact variance = Monte Carlo within <span class="n">0.53%</span>.<br>
+    E3: GRPO's own mean, k = <span class="n">2, 4, 8</span>: <span class="n">1.964</span>, <span class="n">1.331</span>, <span class="n">1.143</span> vs <span class="n">2.000</span>, <span class="n">1.333</span>, <span class="n">1.143</span>.</p>
+  </div>
+</div></div><div class="footer"><span>GRPO under a noisy verifier · end-sem review</span><span class="pnum">3</span></div></section><section class="slide " data-id="4"><div class="badge">PRE-MID-SEM</div><div class="kicker">Pre-mid-sem work</div><h1 class="title">R4: a verdict-only fix is one weight per group</h1><div class="body">
+<div class="eq"><span class="math">A<sub>i</sub> = w(T<sub>1</sub>) · (r̃<sub>i</sub> − T<sub>1</sub>/k)</span><span class="eqnote">T<sub>1</sub> = ticks in the group</span></div>
+<div class="chips"><span>GRPO: <span class="math">w = 1/σ̂</span></span><span>Dr. GRPO: <span class="math">w = 1</span></span><span>DAPO: <span class="math">w = 0 if T<sub>1</sub> ∈ {0, k}</span></span><span>noise-corrected GRPO</span><span>S-GRPO</span></div>
+<div class="callout">Verdicts alone cannot say which response was falsely accepted. Two different ticked answers look like one answer ticked twice. A fix needs per-response information.</div></div><div class="footer"><span>GRPO under a noisy verifier · end-sem review</span><span class="pnum">4</span></div></section><section class="slide " data-id="5"><div class="kicker">What changed since mid-sem</div><h1 class="title">Since mid-sem: from estimating the noise to probing for it</h1><div class="body">
+<table class="wide">
+<tr><th>Verifier error</th><th>Passive groups (EM)</th><th>Swap re-query</th></tr>
+<tr><td>Random flip per call</td><td>both rates</td><td>not needed</td></tr>
+<tr><td>Fixed per answer (rule checker)</td><td><span class="math">ρ<sup>+</sup></span> only</td><td><span class="math">ρ<sup>+</sup></span></td></tr>
+<tr class="hi"><td>Feature accepted anywhere</td><td>neither</td><td>flags it</td></tr>
+</table>
+<p class="small">Mid-sem EM: <span class="math">ρ<sup>+</sup></span> within <span class="n">0.035</span>; <span class="math">ρ<sup>−</sup></span> overestimated (<span class="n">0.286</span> for <span class="n">0.20</span>).
+Rows derived, not run (I1, I2). DAPO question dropped: R4 covers it.</p></div><div class="footer"><span>GRPO under a noisy verifier · end-sem review</span><span class="pnum">5</span></div></section><section class="slide " data-id="6"><div class="kicker">Post-mid-sem method</div><h1 class="title">Method: re-query each accepted rollout, leave flagged ones out</h1><div class="body">
+<div class="cols c46">
+  <div class="flow">
+    <div class="box"><div class="lbl">1 · usual call</div><span class="math">V(x, y)</span> on its own question</div>
+    <div class="arrow">accepted ↓</div>
+    <div class="box"><div class="lbl">2 · same text, same verifier</div><span class="math">V(x′<sub>1</sub>, y), V(x′<sub>2</sub>, y)</span> on unrelated training questions</div>
+    <div class="arrow">both accept ↓</div>
+    <div class="box hot"><div class="lbl">3 · flag</div><span class="math">z = 1</span></div>
+  </div>
+  <div class="stack">
+    <div class="card"><div class="lbl">Neutral advantage</div>
+      <div class="row">flagged: <span class="math">A<sub>i</sub> = 0</span>, out of the baseline</div>
+      <div class="row">unflagged: <span class="math">A<sub>i</sub> = r<sub>i</sub> − mean{r<sub>j</sub> : j unflagged, j ≠ i}</span></div>
+      <div class="row"><span class="math">&lt; 2</span> unflagged: all <span class="math">A = 0</span></div></div>
+    <div class="card"><div class="lbl">No push on the flag</div>
+      <div class="row"><span class="math"><span class="up">∇log</span> π(y) = <span class="up">∇log</span> π(z) + <span class="up">∇log</span> π(y | z)</span></div>
+      <div class="row"><span class="math">Σ<sub>i</sub> A<sub>i</sub> <span class="up">∇log</span> π(z<sub>i</sub>) = <span class="up">∇log</span> π(z = 0) · Σ<sub>unflagged</sub> A<sub>i</sub> = 0</span></div>
+      <div class="row sub">The within-group push remains.</div></div>
+  </div>
+</div>
+<div class="disclosure">Same verifier: one call, plus up to two re-queries on unrelated training questions if accepted. No labels, no second model. This extends the rewritten-rollout re-querying allowed on 13 Nov; this different-question pairing has not been specifically approved.</div></div><div class="footer"><span>GRPO under a noisy verifier · end-sem review</span><span class="pnum">6</span></div></section><section class="slide " data-id="7"><div class="kicker">RQ1 · detection</div><h1 class="title">RQ1: re-querying exposes question-agnostic accepts, and misses the rest</h1><div class="body">
+<p class="small top">Untrained model: <span class="n">512</span> questions × <span class="n">8</span> = <span class="n">4096</span> responses, one swap draw each.</p>
+<table class="wide num">
+<tr><th>Verifier</th><th>wrong accepted</th><th>caught by swap</th><th>correct flagged</th></tr>
+<tr class="hi"><td>S1: opener shortcut</td><td><span class="n">172</span></td><td><span class="n">172/172</span></td><td><span class="n">53/1310</span></td></tr>
+<tr><td>V0: clean</td><td><span class="n">0</span></td><td>—</td><td><span class="n">0/1310</span></td></tr>
+<tr><td>S3: last-line match</td><td><span class="n">111</span></td><td><b><span class="n">0/111</span></b></td><td><span class="n">1/1146</span></td></tr>
+<tr><td>IV: intermediate values</td><td><span class="n">277</span></td><td><b><span class="n">1/277</span></b></td><td><span class="n">5/1310</span></td></tr>
+</table>
+<div class="callout">S1 flags exactly the <span class="n">225</span> opener responses: recall is by construction. The finding is the misses.</div></div><div class="footer"><span>GRPO under a noisy verifier · end-sem review</span><span class="pnum">7</span></div></section><section class="slide " data-id="8"><div class="kicker">Post-mid-sem · tabular testbed</div><h1 class="title">Tabular U1: Neutral leaves the shortcut bit where it started</h1><div class="body">
+<div class="cols c64">
+  <div><img src="fig/s8_u1.png" style="width:100%">
+  <div class="figcap">Exact expected updates, mean of <span class="n">10</span> seeds. DrGRPO, Penalise and Oracle here use the group-mean baseline. T = update where Oracle reaches <span class="n">0.95</span>.</div></div>
+  <div class="stack tight">
+    <div><span class="pill ok">PASS</span> exact <span class="n">10/10</span> seeds, sampled <span class="n">9/10</span></div>
+    <div>DrGRPO at T: bit <span class="n">0.9991</span>, accuracy <span class="n">0.133</span>. Neutral bit <span class="n">0.0500</span>.</div>
+    <div class="callout small">Neutral <span class="n">0.969</span> vs Oracle <span class="n">0.951</span> is a step-size effect: Oracle at lr × <span class="n">8/7</span> reaches <span class="n">0.975</span>. Common LOO baseline: <span class="n">0.937</span> vs <span class="n">0.951</span>.</div>
+  </div>
+</div></div><div class="footer"><span>GRPO under a noisy verifier · end-sem review</span><span class="pnum">8</span></div></section><section class="slide " data-id="9"><div class="kicker">Post-mid-sem · LLM training</div><h1 class="title">Qwen <span class="n">0.5B</span> on GSM8K: DrGRPO-LOO learns the opener, Neutral does not</h1><div class="body">
+<img src="fig/s9_training.png" class="wideimg">
+<div class="cols c55 lowrow">
+  <div>By step <span class="n">100</span>: opener log-odds <span class="n">+9.68</span> / <span class="n">+9.71</span> nats (DrGRPO-LOO) vs <span class="n">−5.88</span> / <span class="n">−7.41</span> (Neutral). Pass rules met on both seeds.</div>
+  <div>For S1 the swap acts as an opener filter: flagged share = opener share in every DrGRPO-LOO block.</div>
+</div></div><div class="footer"><span>GRPO under a noisy verifier · end-sem review</span><span class="pnum">9</span></div></section><section class="slide " data-id="10"><div class="kicker">Post-mid-sem · LLM training</div><h1 class="title">Accuracy (descriptive) and baseline saturation</h1><div class="body">
+<div class="cols c50">
+  <div><img src="fig/s10_accuracy.png" class="halfimg"></div>
+  <div><img src="fig/s10_zero_grad.png" class="halfimg"></div>
+</div>
+<div class="cols c50 lowrow">
+  <div>On the same <span class="n">200</span> questions, Neutral ended higher than DrGRPO-LOO on both seeds. No paired test was run. Whether Neutral is within <span class="n">3</span> points of Oracle is unresolved.</div>
+  <div>Zero-gradient steps, DrGRPO-LOO: <span class="n">197/250</span>, <span class="n">193/250</span>. Our code skips Adam's step on all-zero batches.</div>
+</div></div><div class="footer"><span>GRPO under a noisy verifier · end-sem review</span><span class="pnum">10</span></div></section><section class="slide " data-id="11"><div class="kicker">RQ2 · action</div><h1 class="title">RQ2: ignore a flagged response, or call it wrong? No consistent winner</h1><div class="body">
+<table class="wide">
+<tr><th>Evidence</th><th>Result</th></tr>
+<tr><td>U2 tabular, rule as written</td><td>map, no winner</td></tr>
+<tr><td>U2, common LOO baseline</td><td>Penalise by <span class="n">0.011</span> (T), <span class="n">0.0003</span> (3T)</td></tr>
+<tr><td>w0, step-0 cosine to Oracle</td><td>Neutral <span class="n">0.977</span>–<span class="n">0.983</span>, Penalise <span class="n">0.884</span>–<span class="n">0.963</span></td></tr>
+<tr><td>LLM seed 1, N = <span class="n">200</span></td><td>Neutral <span class="n">0.485</span>, Penalise <span class="n">0.540</span></td></tr>
+</table>
+<div class="callout">Depends on how often flagged responses are correct.</div></div><div class="footer"><span>GRPO under a noisy verifier · end-sem review</span><span class="pnum">11</span></div></section><section class="slide " data-id="12"><div class="kicker">Limits</div><h1 class="title">Limits and future work</h1><div class="body">
+<div class="cols c55">
+  <div><div class="lbl">Limits</div><ul>
+    <li>Injected, question-agnostic trigger</li>
+    <li><span class="n">0.5B</span> model, two seeds</li>
+    <li>Misses question-specific errors, false rejects</li>
+    <li>No clipping, KL or std scaling</li>
+    <li>U5, U5b failed; I4 post-hoc; I1–I3, U3, U4 not run</li></ul></div>
+  <div><div class="lbl">Future work</div><ul>
+    <li>Paired test on unused questions</li>
+    <li>Real errors; LLM judge</li></ul></div>
+</div></div><div class="footer"><span>GRPO under a noisy verifier · end-sem review</span><span class="pnum">12</span></div></section><section class="slide " data-id="B1"><div class="kicker">Backup</div><h1 class="title">B1 · Derivations</h1><div class="body">
+<div class="cols c50">
+  <div class="stack tight">
+    <div class="card"><div class="lbl">R4</div><span class="math">f(r̃) = f(0) + (f(1) − f(0)) r̃ ⇒ A<sub>i</sub> = c (f(1) − f(0)) (r̃<sub>i</sub> − T<sub>1</sub>/k)</span></div>
+    <div class="card"><div class="lbl">Unflagged LOO sums to zero</div><span class="math">Σ<sub>i</sub> (r<sub>i</sub> − (S − r<sub>i</sub>)/(m − 1)) = S − (mS − S)/(m − 1) = 0</span></div>
+    <div class="card"><div class="lbl">Shortcut firing with prob. s per call</div><span class="math">P(flag | accepted) = s<sup>2</sup></span>: I4 <span class="n">0.4902</span> vs <span class="n">0.4900</span>, <span class="n">0.2498</span> vs <span class="n">0.2500</span></div>
+  </div>
+  <div class="stack tight">
+    <div class="card"><div class="lbl">Both swaps collide (correct answer, gold g)</div><span class="math">P = E[p<sub>g</sub><sup>2</sup>] ≥ (E p<sub>g</sub>)<sup>2</sup></span> (Jensen: skewed golds raise it)</div>
+    <div class="card"><div class="lbl">L1 check</div>per-swap collision <span class="n">0.94%</span> (exact <span class="n">0.987%</span>); clean false flags: both <span class="n">0/1310</span>, either <span class="n">24/1310</span></div>
+  </div>
+</div></div><div class="footer"><span>GRPO under a noisy verifier · end-sem review</span><span class="pnum">B1</span></div></section><section class="slide " data-id="B2"><div class="kicker">Backup</div><h1 class="title">B2 · U5 and U5b failed as specified</h1><div class="body">
+<table class="wide num">
+<tr><th>Rule</th><th>Result</th><th>Pass</th></tr>
+<tr><td>U5 (a) top answer kept</td><td>SGD <span class="n">98.0%</span>, G = <span class="n">8</span> <span class="n">64.0%</span></td><td>no</td></tr>
+<tr><td>U5 (c2) G = <span class="n">8</span> &lt; G = <span class="n">64</span> &lt; exact</td><td><span class="n">0.305</span>, <span class="n">0.275</span>, <span class="n">0.310</span></td><td>no</td></tr>
+<tr><td>U5b R1: ≥ <span class="n">90%</span> locked</td><td>SGD <span class="n">100.0%</span>, G = <span class="n">8</span> <span class="n">89.0%</span></td><td>no</td></tr>
+<tr><td>U5b R3: G = <span class="n">64</span> &lt; G = <span class="n">8</span></td><td><span class="n">90.5%</span> vs <span class="n">89.0%</span></td><td>no</td></tr>
+<tr><td>Exact Adam keeps share</td><td><span class="n">100.0%</span></td><td>yes</td></tr>
+</table>
+<p class="small">Group-size prediction failed twice; nothing claimed.</p></div><div class="footer"><span>GRPO under a noisy verifier · end-sem review</span><span class="pnum">B2</span></div></section><section class="slide " data-id="B3"><div class="kicker">Backup</div><h1 class="title">B3 · I4 passed only after a post-hoc fix</h1><div class="body">
+<p>Rule: Neutral's leak on a wrong shortcut response is within <span class="n">0.02</span> of <span class="math">(1 − s)[s(1 + s)(1 − m<sub>0</sub>) − m<sub>0</sub>]</span>.</p>
+<table class="wide num">
+<tr><th>s, mid state</th><th>measured</th><th>per-problem <span class="math">m<sub>0</sub></span></th><th>pooled <span class="math">m<sub>0</sub></span></th></tr>
+<tr><td><span class="n">0.7</span></td><td><span class="n">+0.2009</span></td><td><span class="n">+0.2006</span></td><td><span class="n">+0.0847</span></td></tr>
+<tr><td><span class="n">0.5</span></td><td><span class="n">+0.1664</span></td><td><span class="n">+0.1662</span></td><td><span class="n">+0.0117</span></td></tr>
+</table>
+<p class="small">Pooled <span class="math">m<sub>0</sub></span> failed; I switched to per-problem <span class="math">m<sub>0</sub></span> after seeing that.</p></div><div class="footer"><span>GRPO under a noisy verifier · end-sem review</span><span class="pnum">B3</span></div></section><section class="slide " data-id="B4"><div class="kicker">Backup</div><h1 class="title">B4 · If the cross-question swap is ruled out</h1><div class="body">
+<div class="stack">
+  <div class="card"><div class="lbl">1 · Same-question rewrites (allowed 13 Nov)</div>Blank the answer, re-query; fails with a last-number checker.</div>
+  <div class="card"><div class="lbl">2 · Fixed feature list</div>Stratify by listed openers: no extra calls; trigger must be known.</div>
+</div>
+<p class="small">On S1: same <span class="n">225</span> flags, only because the trigger is known.</p></div><div class="footer"><span>GRPO under a noisy verifier · end-sem review</span><span class="pnum">B4</span></div></section><section class="slide " data-id="B5"><div class="kicker">Backup</div><h1 class="title">B5 · Setup and when the rules were fixed</h1><div class="body">
+<div class="cols c50">
+  <div><ul class="small">
+    <li>Qwen<span class="n">2.5-0.5B</span>-Instruct, LoRA r = <span class="n">16</span>, α = <span class="n">32</span></li>
+    <li><span class="n">8</span> prompts × G = <span class="n">8</span>, <span class="n">250</span> steps</li>
+    <li>Adam lr <span class="n">1e-5</span>, chosen by an opener-slope rule (≥ <span class="n">0.0135</span> nats/step)</li>
+    <li>No KL, clipping, std or length scaling</li></ul></div>
+  <div><ul class="small">
+    <li>Pilot rules committed <span class="n">05:00:33</span>, before seed-1 runs at <span class="n">05:00:43</span>; after lr calibration</li>
+    <li><code>tier_a</code>, <code>w0</code>: committed with results</li>
+    <li>I4: post-hoc fix</li></ul></div>
+</div></div><div class="footer"><span>GRPO under a noisy verifier · end-sem review</span><span class="pnum">B5</span></div></section><section class="slide " data-id="B6"><div class="kicker">Backup</div><h1 class="title">B6 · Related work</h1><div class="body">
+<table class="wide rel">
+<tr><td>Moya</td><td>passive signals insufficient; labelled audits</td></tr>
+<tr><td>El Mansouri</td><td>estimated flip rates; R4 form</td></tr>
+<tr><td>Egashira</td><td>systematic false accepts: plateau or collapse</td></tr>
+<tr><td>Li</td><td>sharing amplifies widespread leaks</td></tr>
+<tr><td>Xin</td><td>offline verifier audits, no training</td></tr>
+<tr class="hi"><td>Helff (IPT)</td><td>isomorphic re-verification as reward</td></tr>
+</table>
+<p class="small">We did not find same-verifier swaps inside GRPO's advantage.</p></div><div class="footer"><span>GRPO under a noisy verifier · end-sem review</span><span class="pnum">B6</span></div></section><script>// Layout and word-count measurement. Runs only when the page is opened with ?check (build_deck.py does this);
+// it appends a JSON report in a pre element with id "check". The printed PDF does not run it.
+(function () {
+  if (!location.search.includes("check")) return;
+  window.addEventListener("load", async () => {
+    await document.fonts.ready;
+    const out = [];
+    for (const s of document.querySelectorAll(".slide")) {
+      const sr = s.getBoundingClientRect();
+      const foot = s.querySelector(".footer").getBoundingClientRect();
+      const disc = s.querySelector(".disclosure");
+      const limit = disc ? disc.getBoundingClientRect().top : foot.top;
+      const body = s.querySelector(".body");
+      const issues = [];
+      if (getComputedStyle(body).overflow !== "visible" && body.scrollHeight > body.clientHeight + 1)
+        issues.push("body overflows by " + (body.scrollHeight - body.clientHeight) + "px");
+      for (const e of s.querySelectorAll(".body *, .title, .kicker, .disclosure")) {
+        const r = e.getBoundingClientRect();
+        if (!r.width && !r.height) continue;
+        const tag = e.tagName + ":" + (e.textContent || "").trim().slice(0, 28);
+        if (r.right > sr.right - 40 + 0.5 || r.left < sr.left + 40 - 0.5) issues.push("outside x " + tag);
+        if (body.contains(e) && !e.closest(".disclosure") && r.bottom > limit - 6) issues.push("reaches footer/disclosure " + tag);
+        if (e.classList.contains("disclosure") && r.bottom > foot.top - 4) issues.push("disclosure hits footer");
+        const cs = getComputedStyle(e);
+        if (cs.display !== "inline" && e.scrollWidth > e.clientWidth + 1) issues.push("h-overflow " + tag);
+      }
+      const t = s.querySelector(".title").getBoundingClientRect();
+      const b = s.querySelector(".badge");
+      if (b && b.getBoundingClientRect().left < t.right && b.getBoundingClientRect().bottom > t.top) issues.push("badge overlaps title");
+      for (const im of s.querySelectorAll("img")) if (!im.complete || !im.naturalWidth) issues.push("image not loaded " + im.src);
+      const c = s.cloneNode(true);
+      c.querySelectorAll(".title,.kicker,.footer,.disclosure,.math,img,.figcap,.badge").forEach((x) => x.remove());
+      const toks = (c.textContent || "").split(/\s+/).filter((x) => /[A-Za-z]/.test(x));
+      out.push({ id: s.dataset.id, words: toks.length, issues: [...new Set(issues)].slice(0, 8) });
+    }
+    const pre = document.createElement("pre");
+    pre.id = "check";
+    pre.textContent = JSON.stringify(out);
+    document.body.appendChild(pre);
+  });
+})();
+</script></body></html>
