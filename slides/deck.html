@@ -92,6 +92,14 @@ ul.small li { margin-bottom: 10px; }
 .math .ov { text-decoration: overline; text-decoration-thickness: 2px; }
 th .math { text-transform: none; }
 .halfimg { height: 520px; }
+table.f1 { font-size: 31px; font-variant-numeric: tabular-nums; }
+table.f1 td { padding: 14px 12px; white-space: nowrap; }
+table.f1 th { padding: 10px 12px; white-space: nowrap; }
+.c10 { grid-template-columns: 1.12fr 0.88fr; gap: 48px; }
+table.f1 td:first-child { font-weight: 600; color: #14213d; }
+.f1note { font-size: 31px; margin-top: 26px; }
+.halfimg.z { height: 430px; }
+.fnote { margin-top: 30px; font-size: 24px; line-height: 1.4; color: #4a5568; border-top: 1px solid #dcdbd8; padding-top: 10px; }
 </style></head><body><section class="slide dark" data-id="1"><div class="kicker">CS F317 Reinforcement Learning · End-semester project review</div><h1 class="title">GRPO under a noisy verifier</h1><div class="body">
 <div class="lead">
   <p><b>Problem.</b> A verifier accepting an opener on any question teaches GRPO the opener.</p>
@@ -174,21 +182,28 @@ Rows derived, not run (I1, I2). DAPO question dropped: R4 covers it.</p></div><d
 <div class="cols c55 lowrow">
   <div>By step <span class="n">100</span>: opener log-odds <span class="n">+9.68</span> / <span class="n">+9.71</span> nats (DrGRPO-LOO) vs <span class="n">−5.88</span> / <span class="n">−7.41</span> (Neutral). Pass rules met on both seeds.</div>
   <div>For S1 the swap acts as an opener filter: flagged share = opener share in every DrGRPO-LOO block.</div>
-</div></div><div class="footer"><span>GRPO under a noisy verifier · end-sem review</span><span class="pnum">9</span></div></section><section class="slide " data-id="10"><div class="kicker">Post-mid-sem · LLM training</div><h1 class="title">Accuracy (descriptive) and baseline saturation</h1><div class="body">
-<div class="cols c50">
-  <div><img src="fig/s10_accuracy.png" class="halfimg"></div>
-  <div><img src="fig/s10_zero_grad.png" class="halfimg"></div>
+</div></div><div class="footer"><span>GRPO under a noisy verifier · end-sem review</span><span class="pnum">9</span></div></section><section class="slide " data-id="10"><div class="kicker">Post-mid-sem · LLM training</div><h1 class="title">Accuracy on <span class="n">1,087</span> unseen questions (paired)</h1><div class="body">
+<div class="cols c10">
+  <div>
+    <table class="wide f1">
+    <tr><th>Neutral −</th><th>Δ pts</th><th>95% CI</th><th>Exact McNemar p</th></tr>
+    <tr><td>DrGRPO-LOO s1</td><td><span class="n">+8.6</span></td><td>[<span class="n">5.6</span>, <span class="n">11.7</span>]</td><td><span class="n">&lt; 10<sup>−6</sup></span></td></tr>
+    <tr><td>DrGRPO-LOO s2</td><td><span class="n">+7.9</span></td><td>[<span class="n">5.0</span>, <span class="n">10.9</span>]</td><td><span class="n">&lt; 10<sup>−6</sup></span></td></tr>
+    <tr><td>Oracle-LOO s1</td><td><span class="n">+0.5</span></td><td>[<span class="n">−2.3</span>, <span class="n">+3.2</span>]</td><td><span class="n">0.79</span></td></tr>
+    </table>
+    <p class="f1note"><span class="n">+0.5</span>: within the pre-set <span class="n">3</span>-point margin.</p>
+  </div>
+  <div><img src="fig/s10_zero_grad.png" class="halfimg z">
+    <div class="lowrow">Zero-gradient steps, DrGRPO-LOO: <span class="n">197/250</span>, <span class="n">193/250</span>. All-zero batches skip Adam's step.</div></div>
 </div>
-<div class="cols c50 lowrow">
-  <div>On the same <span class="n">200</span> questions, Neutral ended higher than DrGRPO-LOO on both seeds. No paired test was run. Whether Neutral is within <span class="n">3</span> points of Oracle is unresolved.</div>
-  <div>Zero-gradient steps, DrGRPO-LOO: <span class="n">197/250</span>, <span class="n">193/250</span>. Our code skips Adam's step on all-zero batches.</div>
-</div></div><div class="footer"><span>GRPO under a noisy verifier · end-sem review</span><span class="pnum">10</span></div></section><section class="slide " data-id="11"><div class="kicker">RQ2 · action</div><h1 class="title">RQ2: ignore a flagged response, or call it wrong? No consistent winner</h1><div class="body">
+<div class="fnote">Test chosen after seeing <span class="n">200</span>-question results; rules committed before evaluation (<span class="n">aa01afa</span>); one seed for Oracle.</div></div><div class="footer"><span>GRPO under a noisy verifier · end-sem review</span><span class="pnum">10</span></div></section><section class="slide " data-id="11"><div class="kicker">RQ2 · action</div><h1 class="title">RQ2: ignore a flagged response, or call it wrong? No consistent winner</h1><div class="body">
 <table class="wide">
 <tr><th>Evidence</th><th>Result</th></tr>
 <tr><td>U2 tabular, rule as written</td><td>map, no winner</td></tr>
 <tr><td>U2, common LOO baseline</td><td>Penalise by <span class="n">0.011</span> (T), <span class="n">0.0003</span> (3T)</td></tr>
 <tr><td>w0, step-0 cosine to Oracle</td><td>Neutral <span class="n">0.977</span>–<span class="n">0.983</span>, Penalise <span class="n">0.884</span>–<span class="n">0.963</span></td></tr>
 <tr><td>LLM seed 1, N = <span class="n">200</span></td><td>Neutral <span class="n">0.485</span>, Penalise <span class="n">0.540</span></td></tr>
+<tr><td>LLM seed 1, paired N = <span class="n">1,087</span></td><td>Neutral − Penalise <span class="n">−0.8</span> [<span class="n">−3.5</span>, <span class="n">+1.8</span>]</td></tr>
 </table>
 <div class="callout">Depends on how often flagged responses are correct.</div></div><div class="footer"><span>GRPO under a noisy verifier · end-sem review</span><span class="pnum">11</span></div></section><section class="slide " data-id="12"><div class="kicker">Limits</div><h1 class="title">Limits and future work</h1><div class="body">
 <div class="cols c55">
@@ -199,7 +214,7 @@ Rows derived, not run (I1, I2). DAPO question dropped: R4 covers it.</p></div><d
     <li>No clipping, KL or std scaling</li>
     <li>U5, U5b failed; I4 post-hoc; I1–I3, U3, U4 not run</li></ul></div>
   <div><div class="lbl">Future work</div><ul>
-    <li>Paired test on unused questions</li>
+    <li>More seeds, Oracle and Penalise</li>
     <li>Real errors; LLM judge</li></ul></div>
 </div></div><div class="footer"><span>GRPO under a noisy verifier · end-sem review</span><span class="pnum">12</span></div></section><section class="slide " data-id="B1"><div class="kicker">Backup</div><h1 class="title">B1 · Derivations</h1><div class="body">
 <div class="cols c50">
@@ -245,9 +260,10 @@ Rows derived, not run (I1, I2). DAPO question dropped: R4 covers it.</p></div><d
     <li><code>tier_a</code>, <code>w0</code>: committed with results</li>
     <li>I4: post-hoc fix</li></ul></div>
 </div></div><div class="footer"><span>GRPO under a noisy verifier · end-sem review</span><span class="pnum">B5</span></div></section><section class="slide " data-id="B6"><div class="kicker">Backup</div><h1 class="title">B6 · Related work</h1><div class="body">
-<p class="callout" style="margin:0 0 40px 0">In-loop re-verification exists (IPT); offline verifier audits exist (fuzzing, certified false positives); we did not find a cross-question probe inside GRPO's advantage.</p>
+<p class="callout" style="margin:0 0 40px 0">In-loop re-verification exists (IPT); offline verifier audits exist (fuzzing, Ray; metamorphic tests, Xin); we did not find a cross-question probe inside GRPO's advantage.</p>
 <table class="wide rel">
 <tr class="hi"><td>Helff (IPT)</td><td>isomorphic reward</td></tr>
+<tr><td>Ray</td><td>offline fuzzing</td></tr>
 <tr><td>Xin</td><td>offline certification</td></tr>
 <tr><td>Moya</td><td>passive signals insufficient</td></tr>
 <tr><td>Egashira</td><td>false accepts stall training</td></tr>

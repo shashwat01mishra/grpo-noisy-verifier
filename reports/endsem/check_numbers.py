@@ -68,15 +68,29 @@ def main():
     tex = body_text()
     regs = [dict(shown=m.group(1), src=m.group(2), match=m.group(3), line=tex[:m.start()].count("\n"))
             for m in re.finditer(r"\\V\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}\{([^{}]*)\}\{([^{}]*)\}", tex)]
+    regs += [dict(shown=m.group(1), src=m.group(2), match=m.group(3), below=float(m.group(4)))
+             for m in re.finditer(r"\\VB\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}\{([^{}]*)\}\{([^{}]*)\}\{([^{}]*)\}", tex)]
     bad, rows = [], []
     for r in regs:
         text, label = source_text(r["src"])
         hay, m = norm(text), norm(r["match"])
         shown = clean_shown(r["shown"])
         i = hay.find(m)
+        sci = re.fullmatch(r"([0-9.]+)\\times\s*10\^(-?[0-9]+)", shown)
         if i < 0:
             bad.append(f"'{r['match']}' not found in {label}")
             check = "NOT FOUND"
+        elif "below" in r:
+            ok = float(m) < r["below"]
+            check = f"{m} < {r['below']:g}" if ok else "BOUND FAILS"
+            if not ok:
+                bad.append(f"{m} is not below {r['below']:g} ({label})")
+        elif sci:
+            d = len(sci.group(1).split(".")[1]) if "." in sci.group(1) else 0
+            ok = abs(round(float(m) / 10 ** int(sci.group(2)), d) - float(sci.group(1))) < 1e-9
+            check = f"scientific, rounded to {d} dp" if ok else "ROUNDING MISMATCH"
+            if not ok:
+                bad.append(f"shown {shown} is not {r['match']} rounded ({label})")
         elif norm(shown) == m:
             check = "exact"
         else:
@@ -95,7 +109,8 @@ def main():
         ex = hay[max(0, i - 40): i + len(m) + 40].strip().replace("|", "¦") if i >= 0 else ""
         rows.append(f"| {shown} | {label} | {ex} | {check} |")
 
-    plain = re.sub(r"\\V\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}\{[^{}]*\}\{[^{}]*\}", " ", tex)
+    plain = re.sub(r"\\VB\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}\{[^{}]*\}\{[^{}]*\}\{[^{}]*\}", " ", tex)
+    plain = re.sub(r"\\V\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}\{[^{}]*\}\{[^{}]*\}", " ", plain)
     plain = re.sub(r"\\(label|ref|eqref|cite|citep|citet|includegraphics|bibliography|bibliographystyle)(\[[^\]]*\])?\{[^}]*\}", " ", plain)
     hits = []
     prose = re.sub(r"\\[a-zA-Z]+", " ", plain)

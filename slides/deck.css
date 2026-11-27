@@ -92,3 +92,11 @@ ul.small li { margin-bottom: 10px; }
 .math .ov { text-decoration: overline; text-decoration-thickness: 2px; }
 th .math { text-transform: none; }
 .halfimg { height: 520px; }
+table.f1 { font-size: 31px; font-variant-numeric: tabular-nums; }
+table.f1 td { padding: 14px 12px; white-space: nowrap; }
+table.f1 th { padding: 10px 12px; white-space: nowrap; }
+.c10 { grid-template-columns: 1.12fr 0.88fr; gap: 48px; }
+table.f1 td:first-child { font-weight: 600; color: #14213d; }
+.f1note { font-size: 31px; margin-top: 26px; }
+.halfimg.z { height: 430px; }
+.fnote { margin-top: 30px; font-size: 24px; line-height: 1.4; color: #4a5568; border-top: 1px solid #dcdbd8; padding-top: 10px; }

@@ -34,6 +34,12 @@ def N(shown, src, match=None):
     return f'<span class="n">{shown}</span>'
 
 
+def B(shown, src, match, below):
+    """A bound such as 'p < 10⁻⁶': the build checks that `match` is on the cited line and is below `below`."""
+    REG.append(dict(slide=CUR["id"], shown=shown, src=src, match=match, below=below))
+    return f'<span class="n">{shown}</span>'
+
+
 def M(t):
     """Equation text (not counted as words). The gradient operator and 'log' are set upright."""
     t = t.replace("∇log", '<span class="up">∇log</span>').replace("∇J", '<span class="up">∇</span>J').replace("q̄", '<span class="ov">q</span>')
@@ -56,6 +62,8 @@ W0 = "experiments/w0/results_openers.md"
 ZG = "slides/data/zero_grad_steps.md"
 RUN1 = "experiments/pilot/run.log"
 DESIGN = "pdf:docs/end_sem_design.pdf"
+F1R = "slides/F1_RESULTS.md"
+F1RULES = "slides/F1_RULES.md"
 
 DISCLOSURE = ("Same verifier: one call, plus up to two re-queries on unrelated training questions if accepted. "
               "No labels, no second model. This extends the rewritten-rollout re-querying allowed on 13 Nov; "
@@ -92,7 +100,7 @@ What I did: every accepted response is shown to the same verifier again, as an a
 
 On Qwen with LoRA, plain GRPO learned the opener on both seeds and this version did not. I will also show where it fails: it does not catch errors that depend on the question.""",
            avoid=["That the method fixes verifier noise in general. It targets accepts that ignore the question.",
-                  "That accuracy improved because of the method. Accuracy is descriptive only (slide 10)."]),
+                  "That accuracy improves in general. Slide 10's paired test covers two seeds against DrGRPO-LOO and one against Oracle."]),
       tags="B", kicker="CS F317 Reinforcement Learning · End-semester project review", cls="dark")
 
 # ================================================================== 2
@@ -307,25 +315,34 @@ Two honest notes. For S1 the swap acts as an opener filter: the flagged share eq
 
 # ================================================================== 10
 s = begin("10")
-slide(s, "Accuracy (descriptive) and baseline saturation",
+slide(s, f"Accuracy on {N('1,087', F1R + ':1', '1,087')} unseen questions (paired)",
       f"""
-<div class="cols c50">
-  <div><img src="fig/s10_accuracy.png" class="halfimg"></div>
-  <div><img src="fig/s10_zero_grad.png" class="halfimg"></div>
+<div class="cols c10">
+  <div>
+    <table class="wide f1">
+    <tr><th>Neutral −</th><th>Δ pts</th><th>95% CI</th><th>Exact McNemar p</th></tr>
+    <tr><td>DrGRPO-LOO s1</td><td>{N("+8.6", F1R + ":35")}</td><td>[{N("5.6", F1R + ":35", "+5.6")}, {N("11.7", F1R + ":35", "+11.7")}]</td><td>{B("&lt; 10<sup>−6</sup>", F1R + ":35", "4.52e-08", 1e-6)}</td></tr>
+    <tr><td>DrGRPO-LOO s2</td><td>{N("+7.9", F1R + ":36")}</td><td>[{N("5.0", F1R + ":36", "+5.0")}, {N("10.9", F1R + ":36", "+10.9")}]</td><td>{B("&lt; 10<sup>−6</sup>", F1R + ":36", "2.51e-07", 1e-6)}</td></tr>
+    <tr><td>Oracle-LOO s1</td><td>{N("+0.5", F1R + ":44")}</td><td>[{N("−2.3", F1R + ":44", "-2.3")}, {N("+3.2", F1R + ":44")}]</td><td>{N("0.79", F1R + ":44", "0.793")}</td></tr>
+    </table>
+    <p class="f1note">{N("+0.5", F1R + ":44")}: within the pre-set {N("3", F1RULES + ":59", "3.0")}-point margin.</p>
+  </div>
+  <div><img src="fig/s10_zero_grad.png" class="halfimg z">
+    <div class="lowrow">Zero-gradient steps, DrGRPO-LOO: {N("197/250", ZG + ":7", "| 250 | 197 |")}, {N("193/250", ZG + ":9", "| 250 | 193 |")}. All-zero batches skip Adam's step.</div></div>
 </div>
-<div class="cols c50 lowrow">
-  <div>On the same {N("200", RUN1 + ":555", '"n": 200')} questions, Neutral ended higher than DrGRPO-LOO on both seeds. No paired test was run. Whether Neutral is within {N("3", DESIGN, "ends over 3 points below")} points of Oracle is unresolved.</div>
-  <div>Zero-gradient steps, DrGRPO-LOO: {N("197/250", ZG + ":7", "| 250 | 197 |")}, {N("193/250", ZG + ":9", "| 250 | 193 |")}. Our code skips Adam's step on all-zero batches.</div>
-</div>""",
-      dict(say="""Accuracy, which I can only report descriptively.
+<div class="fnote">Test chosen after seeing {N("200", RUN1 + ":555", '"n": 200')}-question results; rules committed before evaluation ({N("aa01afa", "git:aa01afa")}); one seed for Oracle.</div>""",
+      dict(say="""Accuracy, now with a paired test.
 
-On the left is held-out accuracy at step 250 on the same 200 GSM8K test questions, greedy decoding. The sentence on the slide is the whole claim: Neutral ended higher than the baseline on both seeds, no paired test was run, and whether Neutral is within 3 points of Oracle is unresolved. On seed 1 it is 2.5 points below, and there is only one Oracle seed. With 200 questions, the 8-point gap on seed 1 is not significant on its own.
+After the 200-question results, I wrote rules for a paired re-evaluation and committed them before running it. The test set is GSM8K test questions 232 to 1318: 1,087 questions, disjoint from the held-out set and the opener probe. Same greedy decoding, token cap and strict checker. Before evaluating, every checkpoint reproduced its recorded 200-question score exactly.
 
-On the right is why the baseline stops improving. Once almost every response starts with the opener, every response in a group is accepted, every reward is 1, and every leave-one-out advantage is zero. That gives zero gradient on 197 of 250 steps for seed 1 and 193 for seed 2, nearly every step after step 100. So the baseline's accuracy stalls; it does not collapse.
+Neutral minus DrGRPO-LOO is plus 8.6 points on seed 1 and plus 7.9 on seed 2. Exact McNemar p is below one in a million on both. Neutral minus Oracle is plus 0.5 points, with an interval from minus 2.3 to plus 3.2: within the 3-point margin set in advance. That is one Oracle seed, and I chose this test after seeing the 200-question results, so it removes question-sampling noise, not seed-to-seed noise.
 
-One implementation detail I have to disclose: when the whole batch has zero advantage, my code skips the Adam step entirely, so momentum does not carry the model on. A standard trainer would still take a step on momentum.""",
-           avoid=["That Neutral improves accuracy, or that the difference is significant.",
-                  "That Neutral is as good as Oracle.",
+On the right is why the baseline stalls. Once almost every response starts with the opener, every reward in a group is 1 and every leave-one-out advantage is zero: zero gradient on 197 of 250 steps for seed 1 and 193 for seed 2.
+
+One disclosure: when the whole batch has zero advantage, my code skips the Adam step, so momentum does not carry the model on.""",
+           avoid=["That Neutral equals Oracle. The claim is only that the difference is within a 3-point margin, on one Oracle seed.",
+                  "That this test was planned from the start: it was chosen after the 200-question results; its rules preceded the evaluation.",
+                  "That the gap over DrGRPO-LOO holds for seeds in general: there are two.",
                   "That the baseline's accuracy collapsed: it stalled."]),
       tags="B", kicker="Post-mid-sem · LLM training")
 
@@ -339,20 +356,22 @@ slide(s, "RQ2: ignore a flagged response, or call it wrong? No consistent winner
 <tr><td>U2, common LOO baseline</td><td>Penalise by {N("0.011", LOO + ":93", "-0.0113")} (T), {N("0.0003", LOO + ":93", "-0.0003")} (3T)</td></tr>
 <tr><td>w0, step-0 cosine to Oracle</td><td>Neutral {N("0.977", W0 + ":80", "0.9767")}–{N("0.983", W0 + ":79", "0.9828")}, Penalise {N("0.884", W0 + ":80", "0.8839")}–{N("0.963", W0 + ":78", "0.9632")}</td></tr>
 <tr><td>LLM seed 1, N = {N("200", RUN1 + ":585", '"n": 200')}</td><td>Neutral {N("0.485", P1 + ":68")}, Penalise {N("0.540", PEN + ":79")}</td></tr>
+<tr><td>LLM seed 1, paired N = {N("1,087", F1R + ":1", "1,087")}</td><td>Neutral − Penalise {N("−0.8", F1R + ":52", "-0.8")} [{N("−3.5", F1R + ":52", "-3.5")}, {N("+1.8", F1R + ":52")}]</td></tr>
 </table>
 <div class="callout">Depends on how often flagged responses are correct.</div>""",
       dict(say="""RQ2: once a verdict is flagged as uninformative, should the update ignore that response, which is Neutral, or treat it as wrong, which is Penalise?
 
-The honest answer is that I can't separate them.
+I can't separate them.
 
 In the tabular testbed, the rule I set gives a map, not a winner. Neutral's apparent two-point lead there was the step-size effect from the previous slide. With a common leave-one-out baseline, Penalise is slightly ahead: by 0.011 at the comparison point and 0.0003 later.
 
-At the starting weights of the real model, Neutral's update points closer to the Oracle's under all three openers I tried, and the rule I fixed for w0 says Neutral wins. But that is one batch, with no error bars. Penalise keeps all 8 responses, so its group-mean advantage is exactly 7/8 of its LOO advantage in every group: one global scale. Cosine similarity is scale-invariant, so the cosine-to-Oracle ranking is unaffected; only the absolute push-beyond-Oracle values shrink by 7/8.
+At the starting weights of the real model, Neutral's update points closer to the Oracle's under all three openers I tried, and the rule I fixed for w0 says Neutral wins. But that is one batch, with no error bars. Penalise used the group mean there, which is exactly 7/8 of its leave-one-out advantage in every group; cosine ignores that scale, so Penalise's cosine is unaffected.
 
-After training, Penalise scored 0.540 on one seed against Neutral's 0.485. Again one seed, no test.
+After training, Penalise led 0.540 to 0.485 on 200 questions, but on the 1,087 paired questions Neutral minus Penalise is minus 0.8 points, interval minus 3.5 to plus 1.8, one seed: no detectable difference.
 
 Where the choice matters most is when flagged responses are often correct: Neutral throws that signal away and Penalise punishes it. In the tabular testbed both fall well short of Oracle in that regime.""",
            avoid=["That Neutral is better than Penalise.",
+                  "That Neutral and Penalise are equal: the paired interval is wide, and there is one seed.",
                   "That the w0 cosine result is a training result: it is one gradient at the starting weights."]),
       tags="B, C", kicker="RQ2 · action")
 
@@ -368,7 +387,7 @@ slide(s, "Limits and future work",
     <li>No clipping, KL or std scaling</li>
     <li>U5, U5b failed; I4 post-hoc; I1–I3, U3, U4 not run</li></ul></div>
   <div><div class="lbl">Future work</div><ul>
-    <li>Paired test on unused questions</li>
+    <li>More seeds, Oracle and Penalise</li>
     <li>Real errors; LLM judge</li></ul></div>
 </div>""",
       dict(say="""Limits, in order of how much they matter.
@@ -383,7 +402,7 @@ The GRPO here is simplified. There is one gradient step per batch, so there is n
 
 Two Tier A tests failed: U5 and U5b, which tested how deterministic false accepts and group size shape where training ends up. I report them as failed and claim nothing from them. I4 passed only after I changed how its formula was evaluated, after seeing a failure. Several planned cells were not run: I1 to I3, U3, U4 and the pooling arm.
 
-Future work: a paired re-evaluation of the saved checkpoints on test questions never used, which would settle the accuracy question; real verifier errors instead of an injected one; and an LLM judge, where the swap would need several re-queries and a vote.
+Future work: more seeds, because the paired test removed question-sampling noise but not seed-to-seed noise, and Oracle and Penalise have one seed each; real verifier errors instead of an injected one; and an LLM judge, where the swap would need several re-queries and a vote.
 
 Thank you.""",
            avoid=["Any result from U5 or U5b.",
@@ -484,14 +503,15 @@ On when rules were fixed: for the pilot, git shows the gate and pass criteria co
 s = begin("B6")
 slide(s, "B6 · Related work",
       f"""
-<p class="callout" style="margin:0 0 40px 0">In-loop re-verification exists (IPT); offline verifier audits exist (fuzzing, certified false positives); we did not find a cross-question probe inside GRPO's advantage.</p>
+<p class="callout" style="margin:0 0 40px 0">In-loop re-verification exists (IPT); offline verifier audits exist (fuzzing, Ray; metamorphic tests, Xin); we did not find a cross-question probe inside GRPO's advantage.</p>
 <table class="wide rel">
 <tr class="hi"><td>Helff (IPT)</td><td>isomorphic reward</td></tr>
+<tr><td>Ray</td><td>offline fuzzing</td></tr>
 <tr><td>Xin</td><td>offline certification</td></tr>
 <tr><td>Moya</td><td>passive signals insufficient</td></tr>
 <tr><td>Egashira</td><td>false accepts stall training</td></tr>
 </table>""",
-      dict(say="""If asked about prior work. The closest is IPT, Helff and co-authors: they check an output again on a logically isomorphic task, and when they train with that isomorphic verifier as the reward, the shortcut does not appear. The difference is that they replace the reward with a new verifier built from transformed tasks, while I keep the original verifier and change GRPO's advantage and baseline, using unrelated questions. Xin certifies verifier false positives offline, with no training. Moya and co-authors prove that ordinary RLVR observations cannot identify accepted errors, and fix it with audits that know correctness; mine uses no labels. Egashira shows systematic false accepts cause plateaus or collapse. Two more are not on the slide: El Mansouri and Cai correct with estimated noise rates, which R4 says is one weight per group; Li, Pandey and Chen show shared parameters amplify wrong answers accepted on many prompts. I read the abstracts of these papers and searched the IPT and Xin texts; my novelty search did not cover OpenReview.""",
+      dict(say="""If asked about prior work. The closest is IPT, Helff and co-authors: they check an output again on a logically isomorphic task, and when they train with that isomorphic verifier as the reward, the shortcut does not appear. The difference is that they replace the reward with a new verifier built from transformed tasks, while I keep the original verifier and change GRPO's advantage and baseline, using unrelated questions. Ray fuzzes RLVR verifiers offline: generated adversarial completions, scored by the verifier and by a stricter reference verifier. Xin audits verifiers offline with certified metamorphic tests, meaning-preserving answer variants; that mainly exposes false rejects, and it also finds wrong off-by-one answers accepted. Neither trains a model. Moya and co-authors prove that ordinary RLVR observations cannot identify accepted errors, and fix it with audits that know correctness; mine uses no labels. Egashira shows systematic false accepts cause plateaus or collapse. Two more are not on the slide: El Mansouri and Cai correct with estimated noise rates, which R4 says is one weight per group; Li, Pandey and Chen show shared parameters amplify wrong answers accepted on many prompts. I read the abstracts of these papers and searched the IPT and Xin texts; my novelty search did not cover OpenReview.""",
            avoid=["Any claim of priority. Say \"we did not find\".",
                   "Details of these papers beyond their abstracts; I did not read most of them in full."],
            qa=[("Isn't this IPT?",
@@ -546,6 +566,12 @@ def verify():
             r["check"] = "NOT FOUND"
             continue
         r["excerpt"] = hay[max(0, i - 50): i + len(m) + 50].strip()
+        if "below" in r:
+            ok = float(m) < r["below"]
+            r["check"] = f"{m} < {r['below']:g}" if ok else "BOUND FAILS"
+            if not ok:
+                bad.append(f"slide {r['slide']}: {m} is not below {r['below']:g}")
+            continue
         if norm(r["shown"]) == m:
             r["check"] = "exact"
             continue
@@ -623,6 +649,9 @@ def write_numbers():
         ZG: "derived by `scripts/make_slide_figures.py` from the `n_backward` field of the run.log step records (no results file held this count)",
         DESIGN: "criterion (the C2 falsifier threshold) from the 14 Nov design doc, not a result",
         "git:5e47fb6": "git commit metadata, not a results file",
+        "git:aa01afa": "git commit metadata (F1 rules commit), not a results file",
+        F1R: "F1 paired evaluation, written by `slides/f1_report.py` from `slides/data/f1_per_question.csv` (commit 9089fd0)",
+        F1RULES: "rule (R2 margin) from the F1 rules, committed before the evaluation; not a result",
     }
     for r in REG:
         src = r["src"]
@@ -632,13 +661,16 @@ def write_numbers():
           "| Slide | Figure | Data source |", "|---|---|---|",
           "| 8 | `slides/fig/s8_u1.png` | `experiments/tier_a/results/u1_curves.npz`, keys `exact_{DrGRPO,Neutral,Penalise,Oracle}_{bit,acc}_{0..9}`, mean over seeds 0–9; \"(starts at 5%)\" in the panel title is `experiments/tier_a/results.md:8` |",
           "| 9 | `slides/fig/s9_training.png` | `opener` records (`logodds`, minus the step-0 value) and `step` records (`accept` − `true_acc`, trailing 10-step mean) of `experiments/pilot/{run.log,seed2/run.log,penalise_s1/run.log,oracle_s1/run.log}`; \"test 200–231\" in the panel title is `experiments/pilot/stage1.md:15` |",
-          "| 10 | `slides/fig/s10_accuracy.png` | `heldout` records at steps 0 and 250 (`acc`, `n`) of the same four run.log files; bar labels are the logged `acc` values |",
           "| 10 | `slides/fig/s10_zero_grad.png` | `step` records (`n_backward` = 0) of the same run.log files; table in `slides/data/zero_grad_steps.md` |", "",
           "Figure code: `scripts/make_slide_figures.py`. Nothing is interpolated or substituted.", "",
           "## Identifiers that are not results", "",
           "- B6 cites papers by author only. Their arXiv IDs (in `docs/end_sem_design.pdf`): Moya 2609.35677, El Mansouri 2510.18924, "
           "Cai 2510.00915, Egashira 2605.02909, Li 2611.13218, Xin 2609.01354, Helff (IPT) 2604.15149. Titles and abstracts were "
-          "checked against the arXiv API on 26 Nov 2026; IPT and Xin full texts were searched for training use.",
+          "checked against the arXiv API on 26 Nov 2026; IPT and Xin full texts were searched for training use. Ray 2606.01066 "
+          "(\"Before the Model Learns the Bug: Fuzzing RLVR Verifiers\", Jaideep Ray, 31 May 2026) is not in the design doc; its "
+          "title and abstract were checked against the arXiv API on 27 Nov 2026.",
+          "- Slide 10's \"< 10⁻⁶\" entries are bounds: the build checks that the exact McNemar p on the cited line (4.52e-08, 2.51e-07) "
+          "is below 1e-6.",
           "- Labels such as R1–R4, E0–E4, U1–U5b, I1–I4, S1, S3, V0, IV, RQ1/RQ2, slide numbers and the date 13 Nov are names, not results.", ""]
     open(os.path.join(HERE, "NUMBERS.md"), "w").write("\n".join(L))
 

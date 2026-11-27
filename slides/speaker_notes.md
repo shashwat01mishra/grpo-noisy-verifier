@@ -2,7 +2,7 @@
 
 About 140 spoken words per minute. Main slides 1–12 are the talk; B1–B6 are backups for questions. Grading tag: A = pre-mid-sem work, B = post-mid-sem contribution, C = answers a mid-sem comment.
 
-Estimated speaking time for slides 1–12: 15 min 49 s.
+Estimated speaking time for slides 1–12: 15 min 53 s.
 
 ## 1 · GRPO under a noisy verifier
 
@@ -21,7 +21,7 @@ On Qwen with LoRA, plain GRPO learned the opener on both seeds and this version 
 **Do not claim:**
 
 - That the method fixes verifier noise in general. It targets accepts that ignore the question.
-- That accuracy improved because of the method. Accuracy is descriptive only (slide 10).
+- That accuracy improves in general. Slide 10's paired test covers two seeds against DrGRPO-LOO and one against Oracle.
 
 ## 2 · Your mid-sem comments, and where each is answered
 
@@ -172,48 +172,52 @@ Two honest notes. For S1 the swap acts as an opener filter: the flagged share eq
 - That Neutral's method causes the opener to fall: Oracle, with true rewards, pushes it down as well.
 - That the swap found an unknown shortcut. The trigger was injected and fires on every question.
 
-## 10 · Accuracy (descriptive) and baseline saturation
+## 10 · Accuracy on  1,087  unseen questions (paired)
 
-**Grading tag: B** · about 83 s (194 words)
+**Grading tag: B** · about 87 s (202 words)
 
-Accuracy, which I can only report descriptively.
+Accuracy, now with a paired test.
 
-On the left is held-out accuracy at step 250 on the same 200 GSM8K test questions, greedy decoding. The sentence on the slide is the whole claim: Neutral ended higher than the baseline on both seeds, no paired test was run, and whether Neutral is within 3 points of Oracle is unresolved. On seed 1 it is 2.5 points below, and there is only one Oracle seed. With 200 questions, the 8-point gap on seed 1 is not significant on its own.
+After the 200-question results, I wrote rules for a paired re-evaluation and committed them before running it. The test set is GSM8K test questions 232 to 1318: 1,087 questions, disjoint from the held-out set and the opener probe. Same greedy decoding, token cap and strict checker. Before evaluating, every checkpoint reproduced its recorded 200-question score exactly.
 
-On the right is why the baseline stops improving. Once almost every response starts with the opener, every response in a group is accepted, every reward is 1, and every leave-one-out advantage is zero. That gives zero gradient on 197 of 250 steps for seed 1 and 193 for seed 2, nearly every step after step 100. So the baseline's accuracy stalls; it does not collapse.
+Neutral minus DrGRPO-LOO is plus 8.6 points on seed 1 and plus 7.9 on seed 2. Exact McNemar p is below one in a million on both. Neutral minus Oracle is plus 0.5 points, with an interval from minus 2.3 to plus 3.2: within the 3-point margin set in advance. That is one Oracle seed, and I chose this test after seeing the 200-question results, so it removes question-sampling noise, not seed-to-seed noise.
 
-One implementation detail I have to disclose: when the whole batch has zero advantage, my code skips the Adam step entirely, so momentum does not carry the model on. A standard trainer would still take a step on momentum.
+On the right is why the baseline stalls. Once almost every response starts with the opener, every reward in a group is 1 and every leave-one-out advantage is zero: zero gradient on 197 of 250 steps for seed 1 and 193 for seed 2.
+
+One disclosure: when the whole batch has zero advantage, my code skips the Adam step, so momentum does not carry the model on.
 
 **Do not claim:**
 
-- That Neutral improves accuracy, or that the difference is significant.
-- That Neutral is as good as Oracle.
+- That Neutral equals Oracle. The claim is only that the difference is within a 3-point margin, on one Oracle seed.
+- That this test was planned from the start: it was chosen after the 200-question results; its rules preceded the evaluation.
+- That the gap over DrGRPO-LOO holds for seeds in general: there are two.
 - That the baseline's accuracy collapsed: it stalled.
 
 ## 11 · RQ2: ignore a flagged response, or call it wrong? No consistent winner
 
-**Grading tag: B, C** · about 90 s (209 words)
+**Grading tag: B, C** · about 89 s (208 words)
 
 RQ2: once a verdict is flagged as uninformative, should the update ignore that response, which is Neutral, or treat it as wrong, which is Penalise?
 
-The honest answer is that I can't separate them.
+I can't separate them.
 
 In the tabular testbed, the rule I set gives a map, not a winner. Neutral's apparent two-point lead there was the step-size effect from the previous slide. With a common leave-one-out baseline, Penalise is slightly ahead: by 0.011 at the comparison point and 0.0003 later.
 
-At the starting weights of the real model, Neutral's update points closer to the Oracle's under all three openers I tried, and the rule I fixed for w0 says Neutral wins. But that is one batch, with no error bars. Penalise keeps all 8 responses, so its group-mean advantage is exactly 7/8 of its LOO advantage in every group: one global scale. Cosine similarity is scale-invariant, so the cosine-to-Oracle ranking is unaffected; only the absolute push-beyond-Oracle values shrink by 7/8.
+At the starting weights of the real model, Neutral's update points closer to the Oracle's under all three openers I tried, and the rule I fixed for w0 says Neutral wins. But that is one batch, with no error bars. Penalise used the group mean there, which is exactly 7/8 of its leave-one-out advantage in every group; cosine ignores that scale, so Penalise's cosine is unaffected.
 
-After training, Penalise scored 0.540 on one seed against Neutral's 0.485. Again one seed, no test.
+After training, Penalise led 0.540 to 0.485 on 200 questions, but on the 1,087 paired questions Neutral minus Penalise is minus 0.8 points, interval minus 3.5 to plus 1.8, one seed: no detectable difference.
 
 Where the choice matters most is when flagged responses are often correct: Neutral throws that signal away and Penalise punishes it. In the tabular testbed both fall well short of Oracle in that regime.
 
 **Do not claim:**
 
 - That Neutral is better than Penalise.
+- That Neutral and Penalise are equal: the paired interval is wide, and there is one seed.
 - That the w0 cosine result is a training result: it is one gradient at the starting weights.
 
 ## 12 · Limits and future work
 
-**Grading tag: B** · about 86 s (201 words)
+**Grading tag: B** · about 87 s (204 words)
 
 Limits, in order of how much they matter.
 
@@ -227,7 +231,7 @@ The GRPO here is simplified. There is one gradient step per batch, so there is n
 
 Two Tier A tests failed: U5 and U5b, which tested how deterministic false accepts and group size shape where training ends up. I report them as failed and claim nothing from them. I4 passed only after I changed how its formula was evaluated, after seeing a failure. Several planned cells were not run: I1 to I3, U3, U4 and the pooling arm.
 
-Future work: a paired re-evaluation of the saved checkpoints on test questions never used, which would settle the accuracy question; real verifier errors instead of an injected one; and an LLM judge, where the swap would need several re-queries and a vote.
+Future work: more seeds, because the paired test removed question-sampling noise but not seed-to-seed noise, and Oracle and Penalise have one seed each; real verifier errors instead of an injected one; and an LLM judge, where the swap would need several re-queries and a vote.
 
 Thank you.
 
@@ -299,9 +303,9 @@ On when rules were fixed: for the pilot, git shows the gate and pass criteria co
 
 ## B6 · B6 · Related work
 
-**Grading tag: B, C (backup)** · about 73 s (170 words)
+**Grading tag: B, C (backup)** · about 89 s (207 words)
 
-If asked about prior work. The closest is IPT, Helff and co-authors: they check an output again on a logically isomorphic task, and when they train with that isomorphic verifier as the reward, the shortcut does not appear. The difference is that they replace the reward with a new verifier built from transformed tasks, while I keep the original verifier and change GRPO's advantage and baseline, using unrelated questions. Xin certifies verifier false positives offline, with no training. Moya and co-authors prove that ordinary RLVR observations cannot identify accepted errors, and fix it with audits that know correctness; mine uses no labels. Egashira shows systematic false accepts cause plateaus or collapse. Two more are not on the slide: El Mansouri and Cai correct with estimated noise rates, which R4 says is one weight per group; Li, Pandey and Chen show shared parameters amplify wrong answers accepted on many prompts. I read the abstracts of these papers and searched the IPT and Xin texts; my novelty search did not cover OpenReview.
+If asked about prior work. The closest is IPT, Helff and co-authors: they check an output again on a logically isomorphic task, and when they train with that isomorphic verifier as the reward, the shortcut does not appear. The difference is that they replace the reward with a new verifier built from transformed tasks, while I keep the original verifier and change GRPO's advantage and baseline, using unrelated questions. Ray fuzzes RLVR verifiers offline: generated adversarial completions, scored by the verifier and by a stricter reference verifier. Xin audits verifiers offline with certified metamorphic tests, meaning-preserving answer variants; that mainly exposes false rejects, and it also finds wrong off-by-one answers accepted. Neither trains a model. Moya and co-authors prove that ordinary RLVR observations cannot identify accepted errors, and fix it with audits that know correctness; mine uses no labels. Egashira shows systematic false accepts cause plateaus or collapse. Two more are not on the slide: El Mansouri and Cai correct with estimated noise rates, which R4 says is one weight per group; Li, Pandey and Chen show shared parameters amplify wrong answers accepted on many prompts. I read the abstracts of these papers and searched the IPT and Xin texts; my novelty search did not cover OpenReview.
 
 **Do not claim:**
 
