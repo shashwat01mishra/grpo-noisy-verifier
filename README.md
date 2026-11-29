@@ -86,3 +86,24 @@ uv pip install pytest --python experiments/l1/.venv/bin/python && experiments/l1
 The model experiments (`l1`, `w0`, `pilot`) are not unit-testable; their recorded `results.md` files are the evidence.
 
 Not tracked in git: model checkpoints (`pilot/*/ckpt`), the LoRA init, and about 53 GB of gradient dumps under `w0/grads*`.
+
+## Stack
+
+Python · PyTorch · Hugging Face Transformers, PEFT (LoRA) and Datasets · NumPy · Matplotlib · pytest.
+Exact versions are pinned in `requirements.txt`.
+
+## What's open
+
+Taken from the recorded outcomes above:
+
+- **Lock-in under deterministic false accepts (U5, U5b) fails.** No method tested escapes
+  it in the tabular testbed, and both failures are recorded as-is.
+- **No single method wins every regime (U2).** The rule as written produces a map of
+  regimes rather than a winner.
+- **The stochastic-shortcut cell (I4) passed only after a post-hoc fix** (a per-problem m_0).
+  It needs a fresh pre-registered run before the pass counts.
+- **The model-scale evidence is two pilot seeds** of 250 steps on a 0.5B model.
+
+## License
+
+MIT. See `LICENSE`.
