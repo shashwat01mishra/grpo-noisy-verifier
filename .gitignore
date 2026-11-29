@@ -1,7 +1,26 @@
 # environments / caches
 .venv/
+venv/
 __pycache__/
+*.pyc
+.pytest_cache/
 .DS_Store
+
+# secrets
+.env
+.env.*
+*.pem
+*.key
+
+# model weights, checkpoints, adapters, large arrays (any location)
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.ckpt
+*.npy
+adapters/
+checkpoints/
 
 # large generated artifacts (reproducible from the scripts)
 experiments/w0/grads/
