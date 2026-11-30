@@ -34,5 +34,6 @@ Run each script from its own folder; each script's header gives its exact run co
 
 - Per-experiment results: `experiments/*/results*.md`
 - Figures: `figures/` (fig1–fig3, PNG + PDF), `reports/endsem/figures/`
-- End-sem report: `reports/endsem/main.pdf`; slides: `slides/endsem_deck.pdf`
+- End-sem report: `reports/endsem/main.pdf` (every number checked: `python reports/endsem/check_numbers.py`)
+- Final slides: `slides/final_deck.pdf` (`slides/endsem_deck.pdf` is the earlier build from `deck.html`)
 - Not tracked (size): checkpoints, LoRA init, gradient dumps under `experiments/w0/grads*`.
