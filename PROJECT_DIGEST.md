@@ -67,10 +67,9 @@ slides/
   f1_eval.py, f1_report.py     F1 evaluation (resumable) and results writer
   F1_RESULTS.md                F1 results
   data/f1_*.{csv,md,log,jsonl} F1 per-question results, gate, log, raw responses; zero_grad_steps.md
-  MORNING_REPORT.md            overnight-run report of 27 Nov (historical; some lines now outdated, see §5)
 reports/
   midsem/                      frozen mid-sem submission: code/ (testbed, E0–E4, P1–P3), report/, slides/
-  endsem/main.tex, main.pdf    end-sem report DRAFT ("DRAFT, not submitted"), 10 pages
+  endsem/main.tex, main.pdf    end-sem report (final), 10 pages
   endsem/check_numbers.py      checks every \V{shown}{source}{match} number and banned wording; writes endsem/NUMBERS.md
 ```
 
@@ -221,9 +220,6 @@ U5b FAIL (`tier_a/results*.md`).
     predictions, which is not the same claim.
 - **NUMBERS_LOCK.md, PITCH_FACTS.md and CODE_WALKTHROUGH.md** date from 21 Nov, are marked PRELIMINARY, and contain
   nothing from F1.
-- **The end-sem report** (`reports/endsem/main.pdf`) is a **DRAFT, not submitted**.
-- **`slides/MORNING_REPORT.md`** is a 27 Nov record. Its lines "F1 … on no slide" and "Slide 10 is untouched" are no
-  longer true.
 - **Seed-1 `run.log`** has no `seed` / `sample_base` / `lora_seed` fields (older code). The configuration was
   confirmed from its step-0 prompts.
 - **Seed independence and pairing.**
