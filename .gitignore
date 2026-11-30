@@ -36,3 +36,6 @@ experiments/pilot/queue.log
 
 # deck build scratch (headless Chrome profile)
 slides/.build/
+
+# experiment tracking
+wandb/
