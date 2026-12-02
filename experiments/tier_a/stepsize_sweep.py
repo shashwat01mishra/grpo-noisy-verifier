@@ -202,8 +202,7 @@ def write_md(o, D):
           f"and {max(c['unresolved_frac'] for c in cs):.3f}. So panel B is about −(mean start share) in every cell by construction: it "
           "measures how far the race has got when false accepts reach 0.99 of the mass, not who wins it.",
           f"- Runs that hit the {c0['cap']:,} cap: at most {max(c['cap_frac'] for c in cs):.0%} in any cell (per-cell values in the tables).",
-          "- Panel C is informative under this stop rule: it is the share of problems whose correct answer has already been driven out "
-          "of the accepted mass by the time the false accepts dominate.", "",
+          panel_c_text(o, D), "",
           ""]
     L += drift_md(D)
     L += ["## Classification at the 0.99 stop (panels B, C)", ""]
@@ -313,6 +312,24 @@ def plot_hist(pp):
         for ext in ("png", "pdf"):
             fig.savefig(os.path.join(OUT, f"stepsize_sweep_hist_{mode}.{ext}"), dpi=160)
         plt.close(fig)
+
+
+def panel_c_text(o, D):
+    """Panel C measures how far the drift has gone, not bias. Numbers are computed, not typed."""
+    pp = dict(np.load(os.path.join(OUT, "per_problem.npz")))
+    s0 = pp["share0"]
+    rho = {(r["mode"], r["G"], r["lr"]): r["rho"] for r in D["rows"]}
+    xs = [(c["locked_wrong"][0], rho[(c["mode"], c["G"], c["lr"])]) for c in o["cells"]]
+    corr = float(np.corrcoef(np.array(xs).T)[0, 1])
+    lw = {G: [c["locked_wrong"][0] for c in o["cells"] if c["G"] == G] for G in GS}
+    return ("- **Panel C measures the rate of drift, not bias.** P(locked-wrong) counts problems whose correct share has already reached "
+            "the boundary at 0. Most problems start near that boundary: the mean start share is "
+            f"{s0.mean():.2f}, and {np.mean(s0 < 0.2):.0%} of problems start below 0.2. So even unbiased (neutral) drift sends problems to 0 "
+            "first, and the faster the shares spread, the more of them get there by the stop. That is why C falls with G "
+            f"(range over lr and mode: G = 4 {min(lw[4]):.3f}–{max(lw[4]):.3f}, G = 8 {min(lw[8]):.3f}–{max(lw[8]):.3f}, "
+            f"G = 16 {min(lw[16]):.3f}–{max(lw[16]):.3f}). It tracks the spread ρ from the main analysis: the Pearson correlation "
+            f"across the {len(xs)} cells is {corr:.2f}. "
+            "Whether the drift is biased is answered by the slope test in the main analysis, not by panel C.")
 
 
 def drift_md(D):
