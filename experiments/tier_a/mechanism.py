@@ -141,6 +141,7 @@ def load(name):
 
 
 _NULLS = {}
+SECTION = {}
 
 
 def nulls():
@@ -251,6 +252,159 @@ def plot_step1(o):
     plt.close(fig)
 
 
+# ----------------------------------------------------------------------------- step 2
+LR2 = 0.05
+SHARE_BINS = np.linspace(0, 1, 11)
+
+
+def run_logged(lr, Gs, seed, cap=20000, mass=0.99):
+    """stepsize_sweep.run (step mode), logging per step the policy that produced the batch and Adam's
+    m-hat and sqrt(v-hat) after that batch's update."""
+    theta, correct, r = U.u5_env(seed)
+    th = theta.copy()
+    rng = np.random.default_rng(50_000 + seed)
+    opt = U.Adam(th.shape, lr=lr)
+    pis, mh, sv = [], [], []
+    n = 0
+    while n < cap:
+        pi = U.softmax(th)
+        if ((pi * r).sum(1) >= mass).all():
+            break
+        g = U.sampled_grad(th, r, Gs, rng)
+        n += 1
+        th += opt.step(g)
+        pis.append(pi)
+        mh.append(opt.m / (1 - opt.b1 ** opt.t))
+        sv.append(np.sqrt(opt.v / (1 - opt.b2 ** opt.t)))
+    share1 = correct_share(th, r, correct)
+    return dict(pi=np.array(pis), mh=np.array(mh), sv=np.array(sv), r=r, correct=correct, n=n, share1=share1)
+
+
+def step2():
+    t0 = time.time()
+    pp = np.load(os.path.join(SWEEP, "per_problem.npz"))
+    eps = 1e-8
+    W = boot_weights(np.random.default_rng(2025), True)
+    res, logs = [], {}
+    for Gs in GS:
+        S = {k: np.zeros(N) for k in ("qmaj", "nmaj", "qmin", "nmin", "smaj", "smin")}
+        bins_q = np.zeros(len(SHARE_BINS) - 1); bins_n = np.zeros_like(bins_q)
+        cq = {k: np.zeros(len(SHARE_BINS) - 1) for k in ("cor", "fp", "ncor", "nfp")}
+        repro = 0.0
+        steps = []
+        for si, seed in enumerate(SEEDS):
+            d = run_logged(LR2, Gs, seed)
+            ref = pp["share1"][MODES.index("step"), GS.index(Gs), LRS.index(LR2), si]
+            repro = max(repro, float(np.abs(d["share1"] - ref).max()))
+            steps.append(d["n"])
+            acc = d["r"] > 0                                            # (20, 8)
+            q = np.abs(d["mh"]) / (d["sv"] + eps)                        # (T, 20, 8)
+            qs = d["mh"] / (d["sv"] + eps)
+            ash = d["pi"] * acc / (d["pi"] * acc).sum(-1, keepdims=True)  # share within accepted mass
+            top = np.argmax(np.where(acc, d["pi"], -1), -1)              # (T, 20) majority accepted answer
+            maj = np.zeros_like(acc[None].repeat(len(q), 0)); np.put_along_axis(maj, top[..., None], True, -1)
+            mino = acc[None] & ~maj
+            sl = slice(si * P, (si + 1) * P)
+            S["qmaj"][sl] += (q * maj).sum((0, 2)); S["nmaj"][sl] += maj.sum((0, 2))
+            S["qmin"][sl] += (q * mino).sum((0, 2)); S["nmin"][sl] += mino.sum((0, 2))
+            S["smaj"][sl] += (qs * maj).sum((0, 2)); S["smin"][sl] += (qs * mino).sum((0, 2))
+            b = np.clip(np.digitize(ash, SHARE_BINS) - 1, 0, len(SHARE_BINS) - 2)
+            accT = np.broadcast_to(acc, q.shape)
+            np.add.at(bins_q, b[accT], q[accT]); np.add.at(bins_n, b[accT], 1)
+            cor = np.zeros_like(acc); cor[np.arange(P), d["correct"]] = True
+            fp = acc & ~cor
+            cs = ash[:, np.arange(P), d["correct"]]                      # (T, 20) correct share
+            cb = np.clip(np.digitize(cs, SHARE_BINS) - 1, 0, len(SHARE_BINS) - 2)
+            qc = q[:, np.arange(P), d["correct"]]
+            qf = (q * fp).sum(-1) / fp.sum(-1)                           # mean over FP coordinates
+            np.add.at(cq["cor"], cb, qc); np.add.at(cq["ncor"], cb, 1)
+            np.add.at(cq["fp"], cb, qf); np.add.at(cq["nfp"], cb, 1)
+        has2 = S["nmin"] > 0                                             # problems with >= 2 accepted answers
+        Wm = W * has2
+        maj_b = (Wm @ S["qmaj"]) / (Wm @ S["nmaj"])
+        min_b = (Wm @ S["qmin"]) / (Wm @ S["nmin"])
+        res.append(dict(
+            G=Gs, lr=LR2, mode="step", steps_median=float(np.median(steps)), steps_min=int(min(steps)),
+            steps_max=int(max(steps)), repro_max_abs_share_diff=repro, n_problems_2plus_accepted=int(has2.sum()),
+            q_majority=ci(maj_b), q_minority=ci(min_b), gap=ci(maj_b - min_b), ratio=ci(maj_b / min_b),
+            signed_majority=ci((Wm @ S["smaj"]) / (Wm @ S["nmaj"])),
+            signed_minority=ci((Wm @ S["smin"]) / (Wm @ S["nmin"])),
+            q_by_own_share=[None if n_ == 0 else float(a / n_) for a, n_ in zip(bins_q, bins_n)],
+            n_by_own_share=bins_n.astype(int).tolist(),
+            q_correct_by_correct_share=[None if n_ == 0 else float(a / n_) for a, n_ in zip(cq["cor"], cq["ncor"])],
+            q_fp_by_correct_share=[None if n_ == 0 else float(a / n_) for a, n_ in zip(cq["fp"], cq["nfp"])],
+            n_by_correct_share=cq["ncor"].astype(int).tolist()))
+        x = res[-1]
+        print(f"G={Gs}: maj {x['q_majority'][0]:.3f} min {x['q_minority'][0]:.3f} gap {fci(x['gap'])} repro {repro}", flush=True)
+    gaps = [x["gap"] for x in res]
+    ok_ci = all(g[1] > 0 for g in gaps)
+    ok_order = gaps[0][0] > gaps[1][0] > gaps[2][0]
+    out = dict(description="Step 2: Adam |m-hat|/(sqrt(v-hat)+eps) for majority vs minority accepted answers, "
+                           "sampled Adam lr 0.05, step mode, seeds 0-9, to the 0.99 stop.",
+               config=dict(lr=LR2, mode="step", eps=eps, n_boot=B, boot_seed=2025, share_bins=SHARE_BINS.tolist()),
+               cells=res, P2=dict(gap_ci_gt0_all_G=ok_ci, gap_decreasing=ok_order,
+                                   result="PASS" if ok_ci and ok_order else "FAIL"),
+               seconds=time.time() - t0)
+    save("step2_snr.json", out)
+    plot_step2(out)
+    print(f"step2: P2 {out['P2']} {out['seconds']:.0f}s")
+
+
+def plot_step2(o):
+    plt = _mpl()
+    fig, ax = plt.subplots(1, 3, figsize=(13, 3.8))
+    mids = (SHARE_BINS[:-1] + SHARE_BINS[1:]) / 2
+    for c in o["cells"]:
+        g = c["G"]
+        kw = dict(color=COLORS[g], marker=MARKERS[g], ms=5, lw=2)
+        y = [np.nan if v is None else v for v in c["q_by_own_share"]]
+        ax[0].plot(mids, y, label=f"G = {g}", **kw)
+        yc = [np.nan if v is None else v for v in c["q_correct_by_correct_share"]]
+        yf = [np.nan if v is None else v for v in c["q_fp_by_correct_share"]]
+        ax[1].plot(mids, yc, label=f"G = {g} correct", **kw)
+        ax[1].plot(mids, yf, ls="--", color=COLORS[g], lw=1.5, marker=MARKERS[g], ms=4, mfc="white",
+                   label=f"G = {g} false positives")
+    Gx = [c["G"] for c in o["cells"]]
+    for key, ls, lab in (("q_majority", "-", "majority"), ("q_minority", "--", "minority")):
+        y = [c[key] for c in o["cells"]]
+        ax[2].errorbar(Gx, [v[0] for v in y], yerr=[[v[0] - v[1] for v in y], [v[2] - v[0] for v in y]],
+                       ls=ls, color="#333333", marker="o", ms=5, capsize=3, label=lab)
+    r = [c["ratio"] for c in o["cells"]]
+    a2 = ax[2].twinx() if False else None
+    ax[2].set_xscale("log", base=2); ax[2].set_xticks(Gx); ax[2].set_xticklabels(Gx)
+    ax[2].set_title("mean |m̂|/√v̂ by G (95% CI)\nratio maj/min: " +
+                    ", ".join(f"G={g}: {v[0]:.2f}" for g, v in zip(Gx, r)), loc="left", fontsize=8)
+    ax[0].set_title("|m̂|/√v̂ vs the answer's own share of accepted mass", loc="left", fontsize=8)
+    ax[1].set_title("|m̂|/√v̂: correct vs false-positive coordinates,\nby correct share", loc="left", fontsize=8)
+    ax[0].set_xlabel("own share of accepted mass"); ax[1].set_xlabel("correct share"); ax[2].set_xlabel("G")
+    for a in ax:
+        a.legend(fontsize=7, frameon=False)
+    fig.suptitle("Step 2: Adam normalised step size, lr 0.05, step mode (source: step2_snr.json)", x=0.01, ha="left", y=1.04)
+    _savefig(fig, "step2_snr")
+    plt.close(fig)
+
+
+def sec_p2(o):
+    c = o["cells"]
+    L = [f"**{o['P2']['result']}.** Rule: gap (majority − minority mean |m̂|/(√v̂+ε)) CI > 0 at every G, and gap_4 > gap_8 > gap_16. "
+         f"CI > 0 at every G: {'yes' if o['P2']['gap_ci_gt0_all_G'] else 'no'}; decreasing in G: "
+         f"{'yes' if o['P2']['gap_decreasing'] else 'no'}. Source: `step2_snr.json`.", "",
+         "![step 2](step2_snr.png)", "",
+         "| G | batches to 0.99 (median, min–max) | majority | minority | gap [95% CI] | ratio maj/min [95% CI] | signed m̂/√v̂ majority | signed minority |",
+         "|---|---|---|---|---|---|---|---|"]
+    for x in c:
+        L.append(f"| {x['G']} | {x['steps_median']:.0f} ({x['steps_min']}–{x['steps_max']}) | {x['q_majority'][0]:.3f} | "
+                 f"{x['q_minority'][0]:.3f} | {fci(x['gap'])} | {x['ratio'][0]:.3f} [{x['ratio'][1]:.3f}, {x['ratio'][2]:.3f}] | "
+                 f"{x['signed_majority'][0]:+.3f} | {x['signed_minority'][0]:+.3f} |")
+    L += ["", f"Reproduction check (source: `step2_snr.json` → `repro_max_abs_share_diff`): largest |final share − "
+          f"`per_problem.npz`| over the three G = {max(x['repro_max_abs_share_diff'] for x in c)}. Problems with ≥ 2 accepted "
+          f"answers (the only ones with a minority): {c[0]['n_problems_2plus_accepted']}/200."]
+    return L
+
+
+SECTION["P2"] = sec_p2
+
+
 # ----------------------------------------------------------------------------- README
 def f3(x):
     return f"{x:+.3f}"
@@ -315,9 +469,9 @@ def write_readme():
         f.write("\n".join(L) + "\n")
 
 
-SECTION = {}
+
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "readme"
-    {"step1": step1, "readme": lambda: None}[cmd]()
+    {"step1": step1, "step2": step2, "readme": lambda: None}[cmd]()
     write_readme()

@@ -105,7 +105,17 @@ Old: resample the 10 seeds (all 20 problems of each drawn seed). New: resample t
 
 ## P2 (SNR, direct): |m̂|/√v̂ larger for the majority accepted answer, gap shrinks with G
 
-**NOT RUN.**
+**PASS.** Rule: gap (majority − minority mean |m̂|/(√v̂+ε)) CI > 0 at every G, and gap_4 > gap_8 > gap_16. CI > 0 at every G: yes; decreasing in G: yes. Source: `step2_snr.json`.
+
+![step 2](step2_snr.png)
+
+| G | batches to 0.99 (median, min–max) | majority | minority | gap [95% CI] | ratio maj/min [95% CI] | signed m̂/√v̂ majority | signed minority |
+|---|---|---|---|---|---|---|---|
+| 4 | 338 (279–442) | 0.228 | 0.105 | +0.123 [+0.111, +0.135] | 2.167 [2.023, 2.319] | +0.228 | +0.105 |
+| 8 | 249 (226–277) | 0.295 | 0.176 | +0.119 [+0.108, +0.130] | 1.672 [1.598, 1.749] | +0.295 | +0.176 |
+| 16 | 197 (173–223) | 0.339 | 0.243 | +0.096 [+0.085, +0.106] | 1.394 [1.339, 1.448] | +0.339 | +0.243 |
+
+Reproduction check (source: `step2_snr.json` → `repro_max_abs_share_diff`): largest |final share − `per_problem.npz`| over the three G = 0.0. Problems with ≥ 2 accepted answers (the only ones with a minority): 200/200.
 
 ## P3 (SGD): sampled SGD slope above null, at least as large as sampled Adam's at matched speed
 
