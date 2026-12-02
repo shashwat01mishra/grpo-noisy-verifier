@@ -70,6 +70,10 @@ else's baseline.
 | `experiments/w0/grad_measure.py`, `grad_measure_rep.py`, `grad_measure_openers.py` | `adv` | Neutral branch only (the others use the full mean) |
 | `reports/midsem/code/noisy_grpo.py` | `advantages` | Arm `"group_loo"` (mid-sem baseline comparison) |
 
+The step-size sweep (`experiments/tier_a/stepsize_sweep.py`) uses U5's full-mean baseline, not LOO. Under Adam this
+barely matters: for a fixed G, LOO only multiplies every gradient by the constant G/(G−1). Adam's update cancels
+that scale, apart from its ε term.
+
 ## Testbeds
 
 **Tabular** (`experiments/tier_a/`, NumPy, CPU, seconds per run)
@@ -84,7 +88,7 @@ else's baseline.
     - The swap audit flags b = 1 always. It flags a correct b = 0 response with probability 0.0099² (a gold collision
       on both swaps).
     - Updates are plain gradient ascent at lr 0.5, either as the exact expected update or with sampled groups of 8.
-  - **Fixed false accepts** (`tier_a_i4_u5.py`, `tier_a_u5b.py`): no bit.
+  - **Fixed false accepts** (`tier_a_i4_u5.py`, `tier_a_u5b.py`, `stepsize_sweep.py`): no bit.
     - Each wrong answer is a fixed false accept with probability 0.25, drawn once per seed with at least one per
       problem.
     - Reward = verdict; full-mean baseline.
@@ -113,6 +117,7 @@ Run each script from its own folder. Each script's header gives its exact run co
 | U2 rerun with every method on LOO | `experiments/tier_a/tier_a_loo.py`, then `make_report_loo.py` | `tier_a/results_loo.md`, `results/tier_a_loo.json`, `figures/loo_*.png`, `figures/u1_loo_*.png` |
 | I4: stochastic shortcut (s ∈ {1, 0.9, 0.7, 0.5}); U5: lock-in grid, fixed step budget | `experiments/tier_a/tier_a_i4_u5.py`, then `make_report_i4_u5.py` | `tier_a/results_i4_u5.md`, `results/tier_a_i4_u5.json` |
 | U5b: U5's arms run to convergence | `experiments/tier_a/tier_a_u5b.py` | `tier_a/results_u5b.md`, `results/tier_a_u5b.json` |
+| Step-size sweep: sampled Adam, lr × G ∈ {4, 8, 16}, Adam stepping vs skipping on all-zero batches | `experiments/tier_a/stepsize_sweep.py` | `results/stepsize_sweep/` (top-level `results/`) |
 | Mid-sem E0–E4 (symmetric verdict flips, baselines), P1–P3 (EM noise estimate, self-calibrated GRPO, DAPO filter) | `reports/midsem/code/experiments.py`, `pilot_robust_grpo.py`, `plots*.py` | `reports/midsem/code/results/`, `figures/` (frozen; see `reports/midsem/code/README.md`) |
 
 **LLM**
@@ -167,7 +172,7 @@ These are copied from the results files named. See those files for the full tabl
   start policy, evaluation sets and swap-partner stream. Penalise and Oracle reuse seed 1's prompts and sampling
   seeds, so they are paired with seed 1 rather than independent.
 - **Skipping Adam on all-zero batches** stalls DrGRPO-LOO instead of letting it drift on momentum. This affects the
-  accuracy comparison.
+  accuracy comparison. The step-size sweep runs the tabular analogue both ways.
 - **Seed 1's `run.log` lacks `seed` / `sample_base` / `lora_seed` fields** because it was written by older code. Its
   configuration was confirmed from its step-0 prompts.
 - **Large files are not tracked:**
