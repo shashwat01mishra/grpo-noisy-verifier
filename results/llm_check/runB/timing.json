@@ -1,0 +1,22 @@
+{
+ "pool_pass_s": 448.3963232040405,
+ "step_s": [
+  50.161166191101074,
+  49.1658980846405,
+  49.42271614074707
+ ],
+ "mean_step_s": 49.58326013882955,
+ "ckpt_s": 0.29170799255371094,
+ "opener_s": 1.5566380023956299,
+ "n_pool_passes": 4,
+ "n_steps": 250,
+ "n_ckpts": 12,
+ "projected_total_s": 14233.373411496481,
+ "limit_s": 14400,
+ "go": true,
+ "pool_pass_trigger_rate": 0.06640625,
+ "pool_pass_correct_rate": 0.267578125,
+ "peak_mps_gb": 6.263865344,
+ "time": "2026-12-02 12:58:20",
+ "note": "timing run from the shared init; its samples are discarded (the real run draws its own step-0 sample)"
+}
