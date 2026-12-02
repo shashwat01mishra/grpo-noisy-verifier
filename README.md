@@ -118,6 +118,7 @@ Run each script from its own folder. Each script's header gives its exact run co
 | I4: stochastic shortcut (s ∈ {1, 0.9, 0.7, 0.5}); U5: lock-in grid, fixed step budget | `experiments/tier_a/tier_a_i4_u5.py`, then `make_report_i4_u5.py` | `tier_a/results_i4_u5.md`, `results/tier_a_i4_u5.json` |
 | U5b: U5's arms run to convergence | `experiments/tier_a/tier_a_u5b.py` | `tier_a/results_u5b.md`, `results/tier_a_u5b.json` |
 | Step-size sweep: sampled Adam, lr × G ∈ {4, 8, 16}, Adam stepping vs skipping on all-zero batches; drift of the correct share at the 0.99 accepted-mass stop vs neutral drift | `experiments/tier_a/stepsize_sweep.py` (`--report` rebuilds outputs without simulating) | `results/stepsize_sweep/` (top-level `results/`) |
+| Step-size sweep, secondary: run until every correct share is > 0.99 or < 0.01 (cap 200k batches), modes step / skip / per-problem skip | `experiments/tier_a/stepsize_resolve.py` | `results/stepsize_sweep/RESOLVE.md`, `resolve.json`, `resolve.png` |
 | Mid-sem E0–E4 (symmetric verdict flips, baselines), P1–P3 (EM noise estimate, self-calibrated GRPO, DAPO filter) | `reports/midsem/code/experiments.py`, `pilot_robust_grpo.py`, `plots*.py` | `reports/midsem/code/results/`, `figures/` (frozen; see `reports/midsem/code/README.md`) |
 
 **LLM**
