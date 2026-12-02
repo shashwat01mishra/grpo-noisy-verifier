@@ -39,7 +39,76 @@ x = log(s_c / s_r) = θ_c − θ_r at start; r = the accepted wrong answer with 
 
 ## R2 (second bias)
 
-**NOT RUN.**
+**PASS.** Branch: FN = 0: CI contains 0.5 (the FN rate is 0, see (a)). Units meeting it: 21/22 (rule: ≥ 18). Source: `step2_second_bias.json`.
+
+### (a) False-negative rate of the verifier on the correct answer
+
+From the code, not from runs. Every cell (sweep, resolve, mechanism replays) builds its verifier with `u5_env` and rewards a sampled answer by looking it up in that fixed accept table:
+
+- `experiments/tier_a/tier_a_i4_u5.py:142`: `acc[i, correct[i]] = True`
+- `experiments/tier_a/tier_a_i4_u5.py:138`: `fa[correct[i]] = False`
+- `experiments/tier_a/tier_a_i4_u5.py:162`: `rr = np.take_along_axis(r, a, 1)`
+- `experiments/tier_a/stepsize_resolve.py:96`: `rr = np.take_along_axis(r, a, -1)`
+- `experiments/tier_a/stepsize_resolve.py:55`: `envs = {s: U.u5_env(s) for s in SEEDS}`
+- `experiments/tier_a/stepsize_sweep.py:50`: `theta, correct, r = U.u5_env(seed)`
+
+The correct answer is never drawn as a false accept and is set to accepted for every problem, and the reward is a deterministic table lookup, so the false-negative rate on the correct answer is 0 in every cell config. Check on the tables themselves (`step2_second_bias.json` → `fn_check_from_accept_table`): per-seed FN rate [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0].
+
+| mode | G | lr | FN rate on the correct answer |
+|---|---|---|---|
+| step | 4 | 0.005 | 0 |
+| step | 4 | 0.01 | 0 |
+| step | 4 | 0.02 | 0 |
+| step | 4 | 0.05 | 0 |
+| step | 4 | 0.1 | 0 |
+| step | 4 | 0.2 | 0 |
+| step | 8 | 0.01 | 0 |
+| step | 8 | 0.02 | 0 |
+| step | 8 | 0.05 | 0 |
+| step | 8 | 0.1 | 0 |
+| step | 8 | 0.2 | 0 |
+| step | 16 | 0.02 | 0 |
+| step | 16 | 0.05 | 0 |
+| step | 16 | 0.1 | 0 |
+| skip | 4 | 0.02 | 0 |
+| skip | 4 | 0.05 | 0 |
+| skip | 4 | 0.1 | 0 |
+| skip | 4 | 0.2 | 0 |
+| skip | 8 | 0.05 | 0 |
+| skip | 8 | 0.1 | 0 |
+| skip | 16 | 0.05 | 0 |
+| skip | 16 | 0.1 | 0 |
+
+### (b) Two-answer problems by construction
+
+81/200 problems have exactly one accepted wrong answer in `u5_env`'s table. Every cell has ≥ 20 of them resolved, so the unit is the cell (no pooling): not pooled.
+
+![step 2](step2_two_answer.png)
+
+| mode | G | lr | resolved two-answer problems | crossing x* [95% CI] | logistic x0 [95% CI] | steepness at x* | non-linear (cubic test) | mean excess [95% CI] | CI contains 0.5 |
+|---|---|---|---|---|---|---|---|---|---|
+| step | 4 | 0.005 | 77 | +0.618 [+0.500, +0.663] | +0.600 [+0.500, +0.636] | 6.27 | yes | -0.037 [-0.120, +0.052] | yes |
+| step | 4 | 0.01 | 78 | +0.617 [+0.498, +0.671] | +0.598 [+0.498, +0.639] | 6.11 | yes | -0.042 [-0.128, +0.050] | yes |
+| step | 4 | 0.02 | 79 | +0.609 [+0.489, +0.660] | +0.592 [+0.491, +0.632] | 6.17 | yes | -0.024 [-0.114, +0.073] | yes |
+| step | 4 | 0.05 | 81 | +0.517 [+0.477, +0.659] | +0.515 [+0.479, +0.636] | 11.59 | yes | -0.048 [-0.153, +0.054] | yes |
+| step | 4 | 0.1 | 81 | +0.516 [+0.480, +0.661] | +0.515 [+0.482, +0.636] | 11.24 | yes | -0.048 [-0.132, +0.037] | yes |
+| step | 4 | 0.2 | 78 | +0.535 [+0.458, +0.629] | +0.528 [+0.467, +0.605] | 4.63 | no | -0.080 [-0.184, +0.026] | yes |
+| step | 8 | 0.01 | 75 | +0.588 [+0.459, +0.619] | +0.576 [+0.464, +0.602] | 7.22 | yes | +0.001 [-0.089, +0.098] | yes |
+| step | 8 | 0.02 | 75 | +0.498 [+0.460, +0.617] | +0.498 [+0.465, +0.601] | 8.72 | yes | -0.014 [-0.107, +0.080] | yes |
+| step | 8 | 0.05 | 79 | +0.506 [+0.476, +0.635] | +0.506 [+0.479, +0.616] | 10.61 | yes | -0.036 [-0.119, +0.053] | yes |
+| step | 8 | 0.1 | 76 | +0.487 [+0.441, +0.611] | +0.489 [+0.448, +0.596] | 7.72 | yes | -0.018 [-0.102, +0.071] | yes |
+| step | 8 | 0.2 | 75 | +0.511 [+0.452, +0.615] | +0.509 [+0.459, +0.593] | 4.93 | no | -0.061 [-0.151, +0.028] | yes |
+| step | 16 | 0.02 | 74 | +0.485 [+0.396, +0.603] | +0.488 [+0.412, +0.586] | 5.02 | yes | -0.028 [-0.135, +0.085] | yes |
+| step | 16 | 0.05 | 73 | +0.503 [+0.431, +0.631] | +0.503 [+0.448, +0.613] | 5.28 | no | -0.040 [-0.131, +0.056] | yes |
+| step | 16 | 0.1 | 72 | +0.522 [+0.423, +0.642] | +0.516 [+0.446, +0.596] | 3.53 | no | -0.061 [-0.157, +0.036] | yes |
+| skip | 4 | 0.02 | 74 | +0.615 [+0.494, +0.649] | +0.599 [+0.495, +0.628] | 6.73 | yes | -0.044 [-0.137, +0.054] | yes |
+| skip | 4 | 0.05 | 75 | +0.625 [+0.506, +0.666] | +0.607 [+0.505, +0.642] | 6.69 | yes | -0.053 [-0.147, +0.038] | no |
+| skip | 4 | 0.1 | 80 | +0.516 [+0.480, +0.661] | +0.515 [+0.482, +0.636] | 11.23 | yes | -0.044 [-0.128, +0.040] | yes |
+| skip | 4 | 0.2 | 78 | +0.511 [+0.425, +0.615] | +0.509 [+0.439, +0.598] | 4.80 | no | -0.054 [-0.161, +0.046] | yes |
+| skip | 8 | 0.05 | 76 | +0.579 [+0.470, +0.632] | +0.569 [+0.474, +0.613] | 8.42 | yes | -0.029 [-0.116, +0.062] | yes |
+| skip | 8 | 0.1 | 78 | +0.486 [+0.448, +0.607] | +0.488 [+0.455, +0.593] | 7.82 | yes | -0.027 [-0.111, +0.057] | yes |
+| skip | 16 | 0.05 | 74 | +0.498 [+0.431, +0.621] | +0.498 [+0.447, +0.604] | 5.29 | yes | -0.033 [-0.124, +0.063] | yes |
+| skip | 16 | 0.1 | 72 | +0.513 [+0.410, +0.635] | +0.509 [+0.436, +0.595] | 3.53 | no | -0.048 [-0.147, +0.056] | yes |
 
 ## R3 (predictive SNR)
 
