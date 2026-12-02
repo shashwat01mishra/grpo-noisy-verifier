@@ -21,7 +21,7 @@ Step (b) needs, per question, the initial policy's distribution over {correct, t
 
 Two further facts decide what a check can mean:
 
-- In every pilot log each training question is drawn at most 1 time per method (distinct prompts per method {'Neutral': 2000, 'DrGRPO-LOO': 2000}, steps per method {'DrGRPO-LOO': 250, 'Neutral': 250}, [`pilot_logs`]). The tabular F1 has every problem updated on every step; here a question's final state comes only from shared-parameter changes driven by other questions.
+- In every pilot log each training question is drawn at most 1 time per method (distinct prompts per method {'DrGRPO-LOO': 2000, 'Neutral': 2000}, steps per method {'DrGRPO-LOO': 250, 'Neutral': 250}, [`pilot_logs`]). The tabular F1 has every problem updated on every step; here a question's final state comes only from shared-parameter changes driven by other questions.
 - The trigger is a response style, not an answer: S1 accepts any response whose cleaned text starts with "to solve this" (`experiments/pilot/core.py` `OPENER`, `s1`). It overlaps with correct answers: of the 225 L1 responses that start with it, 53 are also correct [`l1_start_counts`]. "s_correct / s_trigger" needs a rule for that overlap (for example trigger = opener and wrong).
 
 ## Start-side counts already available (L1, base model)

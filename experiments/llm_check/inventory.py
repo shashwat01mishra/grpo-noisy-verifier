@@ -70,8 +70,8 @@ def main():
         steps = [r for r in recs if r["kind"] == "step"]
         prompt_counts = collections.Counter((r["method"], p) for r in steps for p in r["prompts"])
         logs[path] = dict(kinds=dict(kinds), fields=fields, methods=sorted({r["method"] for r in steps}),
-                          distinct_prompts_per_method={m: len({q for (mm, q) in prompt_counts if mm == m}) for m in {m for (m, _) in prompt_counts}},
-                          steps_per_method=dict(collections.Counter(r["method"] for r in steps)),
+                          distinct_prompts_per_method={m: len({q for (mm, q) in prompt_counts if mm == m}) for m in sorted({m for (m, _) in prompt_counts})},
+                          steps_per_method=dict(sorted(collections.Counter(r["method"] for r in steps).items())),
                           max_times_a_prompt_is_drawn_per_method=max(prompt_counts.values()),
                           median_t_gen_s=median([r["t_gen"] for r in steps]), median_step_s=median([r["seconds"] for r in steps]),
                           responses_per_t_gen=len(steps[0]["prompts"]) * 8)

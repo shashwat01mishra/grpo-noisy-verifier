@@ -115,8 +115,8 @@
     "Neutral"
    ],
    "distinct_prompts_per_method": {
-    "Neutral": 2000,
-    "DrGRPO-LOO": 2000
+    "DrGRPO-LOO": 2000,
+    "Neutral": 2000
    },
    "steps_per_method": {
     "DrGRPO-LOO": 250,
@@ -198,8 +198,8 @@
     "Neutral"
    ],
    "distinct_prompts_per_method": {
-    "Neutral": 2000,
-    "DrGRPO-LOO": 2000
+    "DrGRPO-LOO": 2000,
+    "Neutral": 2000
    },
    "steps_per_method": {
     "DrGRPO-LOO": 250,
