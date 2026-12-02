@@ -153,7 +153,11 @@ def sec_r1(o):
          f"{o['n_contains0']}/{o['n']}. Point estimates of x50 range from {o['x50_point_range'][0]:+.3f} to {o['x50_point_range'][1]:+.3f}. "
          "Source: `step1_plurality.json`.", "", "![overlay](step1_overlay.png)", "", "![per cell](step1_cells.png)", "",
          "x = log(s_c / s_r) = θ_c − θ_r at start; r = the accepted wrong answer with the largest start share. All resolved "
-         "problems are used, whatever their number of accepted answers.", "",
+         "problems are used, whatever their number of accepted answers. The fits are steep (slope b in the table), so P(lock correct) "
+         "at exactly x = 0 swings between near 0 and near 1 for x50 offsets of a few hundredths; x50 is the statistic to read. "
+         "Where b is very large the data are close to separated and x50 is only located within the gap between the last "
+         "locked-wrong and first locked-correct problem, so its bootstrap CI is unreliable there (e.g. step G = 8 lr 0.01, "
+         "the one cell whose CI excludes 0).", "",
          "| mode | G | lr | resolved (unresolved) | slope b [95% CI] | x50 [95% CI] | P(lock correct) at x = 0 [95% CI] | CI contains 0 |",
          "|---|---|---|---|---|---|---|---|"]
     for c in o["cells"]:
@@ -564,6 +568,66 @@ def sec_r4(o):
 
 
 SECTION["R4"] = ("R4 (knee, right statistic)", "step4_knee_stats.json", sec_r4)
+
+
+# ----------------------------------------------------------------------------- claim status
+def claims():
+    r1, r2, r3, r4 = (load(f) for f in ("step1_plurality.json", "step2_second_bias.json", "step3_snr.json", "step4_knee_stats.json"))
+    m_p3 = load("step3_optim.json", M.OUT)
+    m_p2 = load("step2_snr.json", M.OUT)
+    m_p1 = load("step1_null.json", M.OUT)
+    n2 = load("step5_revised.json", M2.OUT)
+    q2 = load("step2_crossing.json", M2.OUT)
+    gaps = ", ".join(f"G = {c['G']}: {c['gap'][0]:+.3f}" for c in m_p2["cells"])
+    eps = "; ".join(f"{c['mode']} lr {c['lr']}: {c['slopes'][0]:.3f} → {c['slopes'][-1]:.3f}" for c in m_p3["P4"]["curves"])
+    r3f = ", ".join(f"G = {f['G']}: R² {f['r2']:.3f}, slope {f['slope']:.2f}" for f in r3["fits"])
+    r3p = ", ".join(f"G = {p['G']}: {p['r2_kp_ge3']:.3f}" for p in r3.get("post_hoc", []))
+    sa = [c["stat_a"] for c in r4["curves"]]
+    kn = sorted({c["knee"] for c in r4["curves"]})
+    ex = [c["mean_excess"][0] for c in q2["cells"]]
+    xr = [c["crossing"][0] for c in q2["cells"]]
+    m_ex = load("step4_resolve_exact.json", M.OUT)["P5"]
+    L = ["Judgments made after seeing all results (not preregistered). Each cites the files its evidence comes from.", "",
+         "**S1 \"Under sampled Adam, GRPO amplifies whichever accepted answer starts with the largest share.\" SUPPORTED.**", "",
+         f"- P(lock correct) against x = log(s_c / s_r) crosses 0.5 at x = 0: x50 CI contains 0 in {r1['n_contains0']}/{r1['n']} resolved cells, "
+         f"point estimates {r1['x50_point_range'][0]:+.3f} to {r1['x50_point_range'][1]:+.3f}, and the curve is close to a step "
+         "(`mechanism3/step1_plurality.json`). Whichever of the two leading accepted answers starts ahead almost always wins.",
+         f"- This is plurality, not majority: in share coordinates the crossing sat at {min(xr):.3f}–{max(xr):.3f} because of problems with three "
+         "or more accepted answers (`mechanism2/step2_crossing.json`), and on two-answer problems its CI contains 0.5 "
+         f"in {r2['n_meeting']}/{r2['n_units']} cells (`mechanism3/step2_second_bias.json`).",
+         "- Scope: the 22 RESOLVE cells with ≥ 90% of problems resolved (lr 0.005–0.2).",
+         f"- Qualifier: it is not specific to Adam. Sampled SGD at matched speed amplifies too (observed − null CI > 0 in "
+         f"{m_p3['P3']['n_sgd_ci_gt0']}/18 cells, `mechanism/step3_optim.json`; {n2['P3_under_new_null']['sgd_ci_gt0_new']}/"
+         f"{n2['P3_under_new_null']['n_estimable']} estimable cells under the recalibrated null, `mechanism2/step5_revised.json`).", "",
+         "**S2 \"The amplification is caused by a gap in per-coordinate gradient SNR that shrinks with G.\" REFUTED as worded; a narrower version is OPEN.**", "",
+         "- Against \"caused by\": the amplification does not need Adam's per-coordinate normalisation. Sampled SGD, which has no "
+         "per-coordinate SNR normalisation, amplifies too, with observed − null at least Adam's in "
+         f"{m_p3['P3']['n_sgd_ge_adam']}/18 matched cells (`mechanism/step3_optim.json`), and raising Adam's ε toward SGD raises the slope "
+         f"({eps}; `mechanism/step3_optim.json`). Exact Adam (U5b) leaves every correct share where it started: largest |final − start| "
+         f"{float(m_ex['max_abs_final_minus_start']):.1e} over 200 problems (`mechanism/step4_resolve_exact.json` → `P5`). So the base "
+         "effect is the gradient's own rich-get-richer (each logit's gradient scales with its probability), which Adam's normalisation cancels "
+         "when gradients are exact and only partly cancels when they are sampled.",
+         f"- For the narrower version (\"what Adam leaves uncancelled tracks an SNR gap that shrinks with G\"): the majority's |m̂|/√v̂ "
+         f"exceeds the minority's and the gap shrinks with G ({gaps}; `mechanism/step2_snr.json`), and observed − null falls with G in "
+         f"{m_p1['P1']['n_decreasing']}/18 (lr, mode) pairs (`mechanism/step1_null.json`; "
+         f"{n2['P1_under_new_null']['n_decreasing_new']}/18 under the recalibrated null, `mechanism2/step5_revised.json`).",
+         f"- But the quantitative test failed: the stationary SNR table predicts each problem's early drift with the right slope but "
+         f"R² below 0.5 ({r3f}; R3 FAIL, `mechanism3/step3_snr.json`; post hoc, without problems moved within 2 batches: {r3p}). "
+         f"And the ε knee does not track the minority's √v̂: statistic (a) is {min(sa):.3f}–{max(sa):.3f} in every curve while the "
+         f"knee ranges over {', '.join(f'{k:g}' for k in kn)} (R4 FAIL, `mechanism3/step4_knee_stats.json`). OPEN until a predictor of the "
+         "drift that does not rely on stationary Adam statistics passes.", "",
+         "**S3 \"There is an additional bias against the correct answer beyond plurality amplification.\" REFUTED in this testbed.**", "",
+         "- The verifier never rejects the correct answer (FN rate 0, from the code: `mechanism3/step2_second_bias.json` → `code_lines`), and "
+         "the update never sees which accepted answer is correct, so in this testbed no such bias can exist. The data agree: on two-answer "
+         f"problems the crossing CI contains 0.5 in {r2['n_meeting']}/{r2['n_units']} cells (`mechanism3/step2_second_bias.json`), and the "
+         f"mean excess P(lock correct) − start ({min(ex):+.3f} to {max(ex):+.3f}, `mechanism2/step2_crossing.json`) is what plurality "
+         "amplification gives when the correct answer usually starts behind.",
+         "- Outside this testbed it is untested: every cell here has FN rate 0, so a verifier that sometimes rejects the correct answer "
+         "could still add a bias. That needs a testbed with FN > 0."]
+    return L
+
+
+SECTION["CLAIMS"] = claims
 
 
 # ----------------------------------------------------------------------------- README
