@@ -1,0 +1,43 @@
+{
+ "description": "Step 3: predicted change of theta_c - theta_w from logged Adam m-hat, sqrt(v-hat) vs actual (lr 0.05, step mode, the mechanism/ step-2 cells, replayed).",
+ "cells": [
+  {
+   "G": 4,
+   "lr": 0.05,
+   "mode": "step",
+   "r2": 1.0,
+   "fit_slope": 1.0000000000000007,
+   "fit_intercept": 7.53644380168212e-16,
+   "max_abs_pred_minus_actual": 9.880984919163893e-15,
+   "actual_sd": 2.1341488712951207,
+   "repro_max_abs_share_diff": 0.0
+  },
+  {
+   "G": 8,
+   "lr": 0.05,
+   "mode": "step",
+   "r2": 1.0,
+   "fit_slope": 1.0000000000000002,
+   "fit_intercept": 1.25607396694702e-16,
+   "max_abs_pred_minus_actual": 9.325873406851315e-15,
+   "actual_sd": 1.5492011776938865,
+   "repro_max_abs_share_diff": 0.0
+  },
+  {
+   "G": 16,
+   "lr": 0.05,
+   "mode": "step",
+   "r2": 1.0,
+   "fit_slope": 1.0,
+   "fit_intercept": 0.0,
+   "max_abs_pred_minus_actual": 6.994405055138486e-15,
+   "actual_sd": 1.0637762390064007,
+   "repro_max_abs_share_diff": 0.0
+  }
+ ],
+ "Q3": {
+  "result": "PASS"
+ },
+ "decomposition": "not needed (R2 >= 0.8 at every G)",
+ "seconds": 0.34293103218078613
+}

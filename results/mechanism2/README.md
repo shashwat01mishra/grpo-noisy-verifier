@@ -197,7 +197,17 @@ Re-run check against `stepsize_sweep/resolve.json` (resolved fraction, resolved 
 
 ## Q3 (closed loop)
 
-**NOT RUN.**
+**PASS.** Rule: R² ≥ 0.8 at every G. Source: `step3_closed_loop.json` → `cells`.
+
+As stated in `PREDICTIONS.md` before running: in step mode Adam moves θ by exactly lr·m̂/(√v̂+ε) on every batch, so the prediction is the actual change up to floating-point rounding. This PASS checks the bookkeeping (the logged m̂ and √v̂ are the ones used), not a mechanism. The split into mean-step and noise parts was only to be done if R² < 0.8.
+
+![step 3](step3_closed_loop.png)
+
+| G | R² | fit slope | fit intercept | largest |predicted − actual| | sd of actual | replay check (largest |share − per_problem.npz|) |
+|---|---|---|---|---|---|---|
+| 4 | 1.0 | 1.0000000000000007 | 7.54e-16 | 9.88e-15 | 2.134 | 0.0 |
+| 8 | 1.0 | 1.0000000000000002 | 1.26e-16 | 9.33e-15 | 1.549 | 0.0 |
+| 16 | 1.0 | 1.0 | 0 | 6.99e-15 | 1.064 | 0.0 |
 
 ## Q4 (knee)
 
