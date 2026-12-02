@@ -112,7 +112,55 @@ The correct answer is never drawn as a false accept and is set to accepted for e
 
 ## R3 (predictive SNR)
 
-**NOT RUN.**
+**FAIL.** Rule: R² ≥ 0.5 and slope ∈ [0.5, 2] at every G. Source: `step3_snr.json` → `fits`.
+
+![step 3](step3_snr.png)
+
+| G | problems used | excluded (k_p = 0) | median K | R² | slope | intercept | meets rule | replay check |
+|---|---|---|---|---|---|---|---|---|
+| 4 | 200 | 0 | 10 | 0.379 | 1.375 | -8.82e-05 | no | 0.0 |
+| 8 | 200 | 0 | 11 | 0.368 | 1.322 | 3.20e-04 | no | 0.0 |
+| 16 | 200 | 0 | 22 | 0.440 | 1.240 | -2.91e-04 | no | 0.0 |
+
+Monte Carlo (`step3_snr.json` → `mc`): 800 chains per grid point, 8,000 steps each, the first 4,000 discarded, so 3,200,000 (correlated) samples per point. Two seeds: largest relative difference 0.0069 over the 450 entries with |r| ≥ 0.01 (converged at < 1%: yes); the 0 entries with |r| < 0.01 differ by at most 0.00e+00 in absolute terms. Full table r(p, q, G) in `step3_r_table.npz`.
+
+r(p, G) at q = 0.3 (the grid point nearest the median start accepted mass, 0.330):
+
+| p | G = 4 | G = 8 | G = 16 |
+|---|---|---|---|
+| 0.02 | 0.1421 | 0.2077 | 0.2931 |
+| 0.06 | 0.2468 | 0.3515 | 0.4756 |
+| 0.10 | 0.3164 | 0.4419 | 0.5787 |
+| 0.14 | 0.3718 | 0.5094 | 0.6490 |
+| 0.18 | 0.4184 | 0.5639 | 0.7013 |
+| 0.22 | 0.4593 | 0.6086 | 0.7416 |
+| 0.26 | 0.4956 | 0.6467 | 0.7748 |
+| 0.30 | 0.5277 | 0.6800 | 0.8018 |
+| 0.34 | 0.5581 | 0.7085 | 0.8241 |
+| 0.38 | 0.5858 | 0.7347 | 0.8434 |
+| 0.42 | 0.6115 | 0.7578 | 0.8600 |
+| 0.46 | 0.6352 | 0.7782 | 0.8743 |
+| 0.50 | 0.6577 | 0.7973 | 0.8872 |
+| 0.54 | 0.6790 | 0.8143 | 0.8987 |
+| 0.58 | 0.6986 | 0.8300 | 0.9087 |
+| 0.62 | 0.7177 | 0.8444 | 0.9179 |
+| 0.66 | 0.7353 | 0.8578 | 0.9258 |
+| 0.70 | 0.7524 | 0.8703 | 0.9335 |
+| 0.74 | 0.7687 | 0.8816 | 0.9402 |
+| 0.78 | 0.7843 | 0.8925 | 0.9463 |
+| 0.82 | 0.7989 | 0.9023 | 0.9523 |
+| 0.86 | 0.8127 | 0.9116 | 0.9576 |
+| 0.90 | 0.8266 | 0.9204 | 0.9623 |
+| 0.94 | 0.8396 | 0.9288 | 0.9668 |
+| 0.98 | 0.8520 | 0.9366 | 0.9712 |
+
+Post-hoc diagnostic (chosen after seeing the scatter; does not change the verdict; `step3_snr.json` → `post_hoc`). The points at exactly ±lr are problems whose share moved by > 0.02 within one batch: Adam's first step is ±lr whatever the SNR, so a stationary r cannot predict them. Without problems with k_p ≤ 2:
+
+| G | problems with k_p ≤ 2 | of which k_p = 1 with actual = ±lr | problems with k_p ≥ 3 | R² (k_p ≥ 3) | slope (k_p ≥ 3) |
+|---|---|---|---|---|---|
+| 4 | 27 | 14 | 173 | 0.529 | 1.172 |
+| 8 | 25 | 11 | 175 | 0.586 | 1.231 |
+| 16 | 9 | 3 | 191 | 0.546 | 1.138 |
 
 ## R4 (knee, right statistic)
 

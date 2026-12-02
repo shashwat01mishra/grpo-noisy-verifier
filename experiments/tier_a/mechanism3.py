@@ -379,12 +379,12 @@ def step3():
 
 def plot_step3(o, R, store):
     plt = M._mpl()
-    fig, ax = plt.subplots(1, 4, figsize=(16, 3.8), gridspec_kw=dict(width_ratios=[1.1, 1, 1, 1]))
+    fig, ax = plt.subplots(1, 4, figsize=(17, 3.8), gridspec_kw=dict(width_ratios=[1.1, 1, 1, 1], wspace=0.55))
     T = np.array(o["r_table_at_q"])
     im = ax[0].imshow(T, aspect="auto", origin="lower", cmap="Blues", extent=[-0.5, len(GS) - 0.5, PGRID[0] - 0.02, PGRID[-1] + 0.02])
     ax[0].set_xticks(range(len(GS))); ax[0].set_xticklabels([f"G={g}" for g in GS]); ax[0].set_ylabel("p (share of accepted mass)")
     ax[0].set_title(f"r(p, G) at q = {o['q_table']}", loc="left", fontsize=8)
-    fig.colorbar(im, ax=ax[0], fraction=0.05)
+    fig.colorbar(im, ax=ax[0], fraction=0.08, pad=0.04)
     for a, f in zip(ax[1:], o["fits"]):
         g = f["G"]
         x, y = store[f"G{g}_pred"], store[f"G{g}_act"]
@@ -419,7 +419,37 @@ def sec_r3(o):
           "| p | " + " | ".join(f"G = {g}" for g in GS) + " |", "|---|" + "---|" * len(GS)]
     for p, row in zip(mc["p_grid"], o["r_table_at_q"]):
         L.append(f"| {p:.2f} | " + " | ".join(f"{v:.4f}" for v in row) + " |")
+    if "post_hoc" in o:
+        L += ["", "Post-hoc diagnostic (chosen after seeing the scatter; does not change the verdict; `step3_snr.json` → `post_hoc`). The "
+              "points at exactly ±lr are problems whose share moved by > 0.02 within one batch: Adam's first step is ±lr whatever "
+              "the SNR, so a stationary r cannot predict them. Without problems with k_p ≤ 2:", "",
+              "| G | problems with k_p ≤ 2 | of which k_p = 1 with actual = ±lr | problems with k_p ≥ 3 | R² (k_p ≥ 3) | slope (k_p ≥ 3) |",
+              "|---|---|---|---|---|---|"]
+        for p_ in o["post_hoc"]:
+            L.append(f"| {p_['G']} | {p_['n_kp_le2']} | {p_['n_first_step_is_pm_lr']} | {p_['n_kp_ge3']} | {p_['r2_kp_ge3']:.3f} | {p_['slope_kp_ge3']:.3f} |")
     return L
+
+
+def step3_post():
+    """Post-hoc (not preregistered, does not decide R3): R² without problems whose share moved by > 0.02 within 2 batches,
+    where the actual drift is dominated by Adam's first steps (the first step is +-lr whatever the SNR). Redraws the figure."""
+    o = load("step3_snr.json")
+    z = np.load(os.path.join(OUT, "step3_drift.npz"))
+    R = np.load(os.path.join(OUT, "step3_r_table.npz"))["r"]
+    store = {k: z[k] for k in z}
+    post = []
+    for f in o["fits"]:
+        g = f["G"]
+        pred, act, kp = store[f"G{g}_pred"], store[f"G{g}_act"], store[f"G{g}_kp"]
+        k1 = kp <= 2
+        m = kp >= 3
+        r2, slope, _ = M2.r2_fit(pred[m], act[m])
+        post.append(dict(G=g, n_kp_le2=int((k1 & (kp > 0)).sum()), n_first_step_is_pm_lr=int(np.isclose(np.abs(act[kp == 1]), f["lr"]).sum()),
+                         n_kp_ge3=int(m.sum()), r2_kp_ge3=r2, slope_kp_ge3=slope))
+    o["post_hoc"] = post
+    save("step3_snr.json", o)
+    plot_step3(o, R, store)
+    print(post)
 
 
 SECTION["R3"] = ("R3 (predictive SNR)", "step3_snr.json", sec_r3)
@@ -555,5 +585,5 @@ def write_readme():
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "readme"
     if cmd != "readme":
-        {"step1": step1, "step2": step2, "step3": step3, "step3time": step3_time, "step4": step4}[cmd]()
+        {"step1": step1, "step2": step2, "step3": step3, "step3time": step3_time, "step3post": step3_post, "step4": step4}[cmd]()
     write_readme()
