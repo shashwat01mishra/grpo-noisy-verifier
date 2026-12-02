@@ -720,6 +720,11 @@ SECTION["Q4"] = ("Q4 (knee)", "step4_knee.json", sec_q4)
 
 
 # ----------------------------------------------------------------------------- step 5
+def nci(x):
+    """ci() ignoring bootstrap rows where sigma^2 is undefined (no resampled problem with an early window >= 2)."""
+    return [float(x[0]), float(np.nanpercentile(x[1:], 2.5)), float(np.nanpercentile(x[1:], 97.5))]
+
+
 def step5():
     t0 = time.time()
     pp = np.load(os.path.join(SWEEP, "per_problem.npz"))
@@ -735,9 +740,12 @@ def step5():
         st = new_null(s0, tr["s1"], tr, W, n1.mu)
         oldslope = c["slope"]
         repro_sgd = max(repro_sgd, abs(float(st["slope"][0]) - oldslope[0]))
+        und = float(np.isnan(st["sig2"][1:]).mean())
+        npb = int((tr["df"] > 0).sum())
         sgd.append(dict(mode=c["mode"], G=c["G"], adam_lr=c["adam_lr"], sgd_lr=c["sgd_lr"], slope=ci(st["slope"]),
-                        null_old=c["null"][0], null_new=ci(st["null"]), diff_old=c["diff"], diff_new=ci(st["diff"]),
-                        K_median=float(np.median(tr["kp"]))))
+                        null_old=c["null"][0], null_new=nci(st["null"]), diff_old=c["diff"], diff_new=nci(st["diff"]),
+                        K_median=float(np.median(tr["kp"])), n_problems_in_sigma2=npb, undefined_boot_frac=und,
+                        estimable=bool(npb >= 20 and und == 0)))
     # eps cells (mechanism/ step 3b)
     z = eps_traj()
     eps_rows = []
@@ -759,15 +767,16 @@ def step5():
     p3 = []
     for c in sgd:
         ad = new1[(c["mode"], c["G"], c["adam_lr"])]
-        p3.append(dict(mode=c["mode"], G=c["G"], adam_lr=c["adam_lr"], sgd_ci_gt0_new=bool(c["diff_new"][1] > 0),
-                       sgd_ge_adam_new=bool(c["diff_new"][0] >= ad["diff_new"][0]),
+        p3.append(dict(mode=c["mode"], G=c["G"], adam_lr=c["adam_lr"], estimable=c["estimable"],
+                       sgd_ci_gt0_new=bool(c["estimable"] and c["diff_new"][1] > 0),
+                       sgd_ge_adam_new=bool(c["estimable"] and c["diff_new"][0] >= ad["diff_new"][0]),
                        sgd_ci_gt0_old=bool(c["diff_old"][1] > 0), sgd_ge_adam_old=bool(c["diff_old"][0] >= ad["diff_old"][0])))
     out = dict(description="Step 5: every observed - null magnitude from mechanism/README.md, old (spread-matched) vs new "
                            "(early-noise) null.",
                sgd_cells=sgd, eps_cells=eps_rows, sgd_replay_max_abs_slope_diff=repro_sgd,
                P1_under_new_null=dict(pairs=p1, n_decreasing_old=sum(x["decreasing_old"] for x in p1),
                                       n_decreasing_new=sum(x["decreasing_new"] for x in p1)),
-               P3_under_new_null=dict(cells=p3, sgd_ci_gt0_new=sum(x["sgd_ci_gt0_new"] for x in p3),
+               P3_under_new_null=dict(cells=p3, n_estimable=sum(x["estimable"] for x in p3), sgd_ci_gt0_new=sum(x["sgd_ci_gt0_new"] for x in p3),
                                       sgd_ge_adam_new=sum(x["sgd_ge_adam_new"] for x in p3),
                                       sgd_ci_gt0_old=sum(x["sgd_ci_gt0_old"] for x in p3),
                                       sgd_ge_adam_old=sum(x["sgd_ge_adam_old"] for x in p3)),
@@ -790,17 +799,24 @@ def sec_rev(o):
          f"| step 1: cells with null slope < 0 | {sc['old_null_neg']}/54 | {sc['new_null_neg']}/54 |",
          f"| step 1: cells with observed − null CI > 0 | {sc['old_diff_ci_gt0']}/54 | {sc['new_diff_ci_gt0']}/54 |",
          f"| P1: (lr, mode) pairs with diff_4 > diff_8 > diff_16 | {p1['n_decreasing_old']}/18 | {p1['n_decreasing_new']}/18 |",
-         f"| P3: SGD observed − null CI > 0 | {p3['sgd_ci_gt0_old']}/18 | {p3['sgd_ci_gt0_new']}/18 |",
-         f"| P3: SGD observed − null ≥ Adam's | {p3['sgd_ge_adam_old']}/18 | {p3['sgd_ge_adam_new']}/18 |", "",
+         f"| P3: SGD observed − null CI > 0 | {p3['sgd_ci_gt0_old']}/18 | {p3['sgd_ci_gt0_new']}/{p3['n_estimable']} estimable |",
+         f"| P3: SGD observed − null ≥ Adam's | {p3['sgd_ge_adam_old']}/18 | {p3['sgd_ge_adam_new']}/{p3['n_estimable']} estimable |", "",
+         f"A cell's new null is called estimable when at least 20 of its 200 problems have an early window of ≥ 2 batches and every "
+         f"bootstrap replicate has σ² defined. {18 - p3['n_estimable']}/18 SGD cells are not: all are the SGD lr matched to Adam lr 0.5, "
+         "where almost every problem moves by > 0.02 within its first batch (median K = 0), so the early-noise null cannot be measured "
+         "there. Those cells are excluded from the new counts, not counted as fails. The 20-problem threshold was chosen after seeing "
+         "these cells; it is not in `PREDICTIONS.md`.", "",
          "Step 1 per-cell null slopes and observed − null, old vs new: the Q1 table above (`step1_null.json`).", "",
          "P1 pairs, observed − null by G (old → new):", "", "| mode | lr | G = 4 | G = 8 | G = 16 | decreasing old / new |", "|---|---|---|---|---|---|"]
     for x in p1["pairs"]:
         L.append(f"| {x['mode']} | {x['lr']} | " + " | ".join(f"{a:+.3f} → {b:+.3f}" for a, b in zip(x["old"], x["new"])) +
                  f" | {'yes' if x['decreasing_old'] else 'no'} / {'yes' if x['decreasing_new'] else 'no'} |")
     L += ["", f"P3 SGD cells (replay check: largest |SGD slope − mechanism/step3_optim.json| = {o['sgd_replay_max_abs_slope_diff']:.3g}):", "",
-          "| mode | G | Adam lr | SGD lr | SGD slope | null old → new | SGD observed − null old | new [95% CI] |", "|---|---|---|---|---|---|---|---|"]
+          "| mode | G | Adam lr | SGD lr | median K | problems in σ² | estimable | SGD slope | null old → new | SGD observed − null old | new [95% CI] |",
+          "|---|---|---|---|---|---|---|---|---|---|---|"]
     for c in o["sgd_cells"]:
-        L.append(f"| {c['mode']} | {c['G']} | {c['adam_lr']} | {c['sgd_lr']:.6g} | {f3(c['slope'][0])} | {f3(c['null_old'])} → "
+        L.append(f"| {c['mode']} | {c['G']} | {c['adam_lr']} | {c['sgd_lr']:.6g} | {c['K_median']:.0f} | {c['n_problems_in_sigma2']} | "
+                 f"{'yes' if c['estimable'] else 'no'} | {f3(c['slope'][0])} | {f3(c['null_old'])} → "
                  f"{f3(c['null_new'][0])} | {fci(c['diff_old'])} | {fci(c['diff_new'])} |")
     L += ["", "P4 ε cells, G = 4:", "", "| mode | lr | ε | slope | null old → new | observed − null old | new [95% CI] |", "|---|---|---|---|---|---|---|"]
     for c in o["eps_cells"]:
