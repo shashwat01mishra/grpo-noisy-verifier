@@ -1,0 +1,84 @@
+  U5b exact Adam: lengths [133, 133, 133, 133, 133, 133, 133, 133, 133, 133], mean d -6.205815886929644e-08, crossings 0, literal 0, min sqrt(vhat_w)/eps 1.368e+05, repro {'updates_equal': True, 'share1_mean_equal': True, 'share0_mean_equal': True}
+  G=4 step: batch 20,000, active runs 79/90, 9s
+  G=4 step: batch 40,000, active runs 72/90, 19s
+  G=4 step: batch 60,000, active runs 67/90, 28s
+  G=4 step: batch 80,000, active runs 64/90, 38s
+  G=4 step: batch 100,000, active runs 63/90, 47s
+  G=4 step: batch 120,000, active runs 62/90, 56s
+  G=4 step: batch 140,000, active runs 60/90, 66s
+  G=4 step: batch 160,000, active runs 57/90, 75s
+  G=4 step: batch 180,000, active runs 57/90, 85s
+  G=4 step: batch 200,000, active runs 56/90, 94s
+  step G=4 lr=0.005: binned slope +0.886 [+0.685, +1.112], check {'mode': 'step', 'G': 4, 'lr': 0.005, 'resolved_frac_equal': True, 'n_resolved_equal': True, 'cap_frac_equal': True, 'lc_minus_start_abs_diff': 0.0}
+  step G=4 lr=0.01: binned slope +0.863 [+0.664, +1.081], check {'mode': 'step', 'G': 4, 'lr': 0.01, 'resolved_frac_equal': True, 'n_resolved_equal': True, 'cap_frac_equal': True, 'lc_minus_start_abs_diff': 0.0}
+  step G=4 lr=0.02: binned slope +0.881 [+0.678, +1.100], check {'mode': 'step', 'G': 4, 'lr': 0.02, 'resolved_frac_equal': True, 'n_resolved_equal': True, 'cap_frac_equal': True, 'lc_minus_start_abs_diff': 1.734723475976807e-18}
+  step G=4 lr=0.05: binned slope +0.759 [+0.488, +1.006], check {'mode': 'step', 'G': 4, 'lr': 0.05, 'resolved_frac_equal': True, 'n_resolved_equal': True, 'cap_frac_equal': True, 'lc_minus_start_abs_diff': 6.938893903907228e-18}
+  step G=4 lr=0.1: binned slope +0.783 [+0.578, +0.979], check {'mode': 'step', 'G': 4, 'lr': 0.1, 'resolved_frac_equal': True, 'n_resolved_equal': True, 'cap_frac_equal': True, 'lc_minus_start_abs_diff': 0.0}
+  step G=4 lr=0.2: binned slope +0.663 [+0.384, +0.926], check {'mode': 'step', 'G': 4, 'lr': 0.2, 'resolved_frac_equal': True, 'n_resolved_equal': True, 'cap_frac_equal': True, 'lc_minus_start_abs_diff': 6.938893903907228e-18}
+  G=8 step: batch 20,000, active runs 87/90, 13s
+  G=8 step: batch 40,000, active runs 85/90, 27s
+  G=8 step: batch 60,000, active runs 84/90, 40s
+  G=8 step: batch 80,000, active runs 83/90, 54s
+  G=8 step: batch 100,000, active runs 82/90, 67s
+  G=8 step: batch 120,000, active runs 80/90, 81s
+  G=8 step: batch 140,000, active runs 80/90, 94s
+  G=8 step: batch 160,000, active runs 79/90, 108s
+  G=8 step: batch 180,000, active runs 79/90, 121s
+  G=8 step: batch 200,000, active runs 78/90, 135s
+  step G=8 lr=0.01: binned slope +0.928 [+0.732, +1.153], check {'mode': 'step', 'G': 8, 'lr': 0.01, 'resolved_frac_equal': True, 'n_resolved_equal': True, 'cap_frac_equal': True, 'lc_minus_start_abs_diff': 0.0}
+  step G=8 lr=0.02: binned slope +0.872 [+0.633, +1.122], check {'mode': 'step', 'G': 8, 'lr': 0.02, 'resolved_frac_equal': True, 'n_resolved_equal': True, 'cap_frac_equal': True, 'lc_minus_start_abs_diff': 0.0}
+  step G=8 lr=0.05: binned slope +0.828 [+0.631, +1.037], check {'mode': 'step', 'G': 8, 'lr': 0.05, 'resolved_frac_equal': True, 'n_resolved_equal': True, 'cap_frac_equal': True, 'lc_minus_start_abs_diff': 6.938893903907228e-18}
+  step G=8 lr=0.1: binned slope +0.823 [+0.603, +1.043], check {'mode': 'step', 'G': 8, 'lr': 0.1, 'resolved_frac_equal': True, 'n_resolved_equal': True, 'cap_frac_equal': True, 'lc_minus_start_abs_diff': 3.469446951953614e-18}
+  step G=8 lr=0.2: binned slope +0.608 [+0.301, +0.937], check {'mode': 'step', 'G': 8, 'lr': 0.2, 'resolved_frac_equal': True, 'n_resolved_equal': True, 'cap_frac_equal': True, 'lc_minus_start_abs_diff': 0.0}
+  G=16 step: batch 20,000, active runs 88/90, 22s
+  G=16 step: batch 40,000, active runs 86/90, 44s
+  G=16 step: batch 60,000, active runs 86/90, 66s
+  G=16 step: batch 80,000, active runs 85/90, 87s
+  G=16 step: batch 100,000, active runs 85/90, 109s
+  G=16 step: batch 120,000, active runs 85/90, 131s
+  G=16 step: batch 140,000, active runs 84/90, 153s
+  G=16 step: batch 160,000, active runs 84/90, 175s
+  G=16 step: batch 180,000, active runs 83/90, 197s
+  G=16 step: batch 200,000, active runs 83/90, 218s
+  step G=16 lr=0.02: binned slope +0.728 [+0.500, +0.969], check {'mode': 'step', 'G': 16, 'lr': 0.02, 'resolved_frac_equal': True, 'n_resolved_equal': True, 'cap_frac_equal': True, 'lc_minus_start_abs_diff': 9.540979117872439e-18}
+  step G=16 lr=0.05: binned slope +0.592 [+0.366, +0.832], check {'mode': 'step', 'G': 16, 'lr': 0.05, 'resolved_frac_equal': True, 'n_resolved_equal': True, 'cap_frac_equal': True, 'lc_minus_start_abs_diff': 6.938893903907228e-18}
+  step G=16 lr=0.1: binned slope +0.536 [+0.255, +0.804], check {'mode': 'step', 'G': 16, 'lr': 0.1, 'resolved_frac_equal': True, 'n_resolved_equal': True, 'cap_frac_equal': True, 'lc_minus_start_abs_diff': 1.214306433183765e-17}
+  G=4 skip: batch 20,000, active runs 90/90, 10s
+  G=4 skip: batch 40,000, active runs 87/90, 19s
+  G=4 skip: batch 60,000, active runs 85/90, 29s
+  G=4 skip: batch 80,000, active runs 82/90, 38s
+  G=4 skip: batch 100,000, active runs 79/90, 48s
+  G=4 skip: batch 120,000, active runs 77/90, 58s
+  G=4 skip: batch 140,000, active runs 77/90, 67s
+  G=4 skip: batch 160,000, active runs 76/90, 77s
+  G=4 skip: batch 180,000, active runs 75/90, 86s
+  G=4 skip: batch 200,000, active runs 74/90, 96s
+  skip G=4 lr=0.02: binned slope +0.849 [+0.655, +1.055], check {'mode': 'skip', 'G': 4, 'lr': 0.02, 'resolved_frac_equal': True, 'n_resolved_equal': True, 'cap_frac_equal': True, 'lc_minus_start_abs_diff': 3.469446951953614e-18}
+  skip G=4 lr=0.05: binned slope +0.776 [+0.536, +0.995], check {'mode': 'skip', 'G': 4, 'lr': 0.05, 'resolved_frac_equal': True, 'n_resolved_equal': True, 'cap_frac_equal': True, 'lc_minus_start_abs_diff': 3.469446951953614e-18}
+  skip G=4 lr=0.1: binned slope +0.787 [+0.586, +0.981], check {'mode': 'skip', 'G': 4, 'lr': 0.1, 'resolved_frac_equal': True, 'n_resolved_equal': True, 'cap_frac_equal': True, 'lc_minus_start_abs_diff': 5.204170427930421e-18}
+  skip G=4 lr=0.2: binned slope +0.715 [+0.446, +0.972], check {'mode': 'skip', 'G': 4, 'lr': 0.2, 'resolved_frac_equal': True, 'n_resolved_equal': True, 'cap_frac_equal': True, 'lc_minus_start_abs_diff': 0.0}
+  G=8 skip: batch 20,000, active runs 90/90, 14s
+  G=8 skip: batch 40,000, active runs 90/90, 27s
+  G=8 skip: batch 60,000, active runs 90/90, 41s
+  G=8 skip: batch 80,000, active runs 88/90, 54s
+  G=8 skip: batch 100,000, active runs 88/90, 68s
+  G=8 skip: batch 120,000, active runs 86/90, 82s
+  G=8 skip: batch 140,000, active runs 86/90, 95s
+  G=8 skip: batch 160,000, active runs 86/90, 109s
+  G=8 skip: batch 180,000, active runs 86/90, 122s
+  G=8 skip: batch 200,000, active runs 85/90, 136s
+  skip G=8 lr=0.05: binned slope +0.833 [+0.638, +1.041], check {'mode': 'skip', 'G': 8, 'lr': 0.05, 'resolved_frac_equal': True, 'n_resolved_equal': True, 'cap_frac_equal': True, 'lc_minus_start_abs_diff': 0.0}
+  skip G=8 lr=0.1: binned slope +0.784 [+0.562, +1.007], check {'mode': 'skip', 'G': 8, 'lr': 0.1, 'resolved_frac_equal': True, 'n_resolved_equal': True, 'cap_frac_equal': True, 'lc_minus_start_abs_diff': 6.938893903907228e-18}
+  G=16 skip: batch 20,000, active runs 90/90, 22s
+  G=16 skip: batch 40,000, active runs 90/90, 44s
+  G=16 skip: batch 60,000, active runs 90/90, 66s
+  G=16 skip: batch 80,000, active runs 90/90, 88s
+  G=16 skip: batch 100,000, active runs 89/90, 110s
+  G=16 skip: batch 120,000, active runs 88/90, 132s
+  G=16 skip: batch 140,000, active runs 86/90, 154s
+  G=16 skip: batch 160,000, active runs 86/90, 176s
+  G=16 skip: batch 180,000, active runs 86/90, 198s
+  G=16 skip: batch 200,000, active runs 86/90, 220s
+  skip G=16 lr=0.05: binned slope +0.626 [+0.382, +0.871], check {'mode': 'skip', 'G': 16, 'lr': 0.05, 'resolved_frac_equal': True, 'n_resolved_equal': True, 'cap_frac_equal': True, 'lc_minus_start_abs_diff': 6.938893903907228e-18}
+  skip G=16 lr=0.1: binned slope +0.532 [+0.238, +0.808], check {'mode': 'skip', 'G': 16, 'lr': 0.1, 'resolved_frac_equal': True, 'n_resolved_equal': True, 'cap_frac_equal': True, 'lc_minus_start_abs_diff': 2.6020852139652106e-18}
+step4: P6 22/22 -> PASS; P5 NOT RUN; 900s
