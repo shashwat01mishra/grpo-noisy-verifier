@@ -80,6 +80,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     rng_b = np.random.default_rng(12345)
     cells = []
+    share1_all = np.zeros((len(MODES), len(GS), len(LRS), len(SEEDS), U.TA.P))
     for mode in MODES:
         for Gs in GS:
             for lr in LRS:
@@ -87,6 +88,7 @@ def main():
                 runs = [run(lr, Gs, s, mode) for s in SEEDS]
                 s0 = np.array([x["share0"] for x in runs])
                 s1 = np.array([x["share1"] for x in runs])
+                share1_all[MODES.index(mode), GS.index(Gs), LRS.index(lr)] = s1
                 lc, lw = s1 > LOCK_HI, s1 < LOCK_LO
                 ns = [x["n"] for x in runs]
                 cells.append(dict(
@@ -113,8 +115,9 @@ def main():
                cells=cells, runtime_s=time.time() - t0)
     with open(os.path.join(OUT, "stepsize_sweep.json"), "w") as f:
         json.dump(out, f, indent=1)
-    plot(out)
-    write_md(out)
+    np.savez_compressed(os.path.join(OUT, "per_problem.npz"), share0=s0, share1=share1_all,
+                        modes=np.array(MODES), Gs=np.array(GS), lrs=np.array(LRS))
+    report(out)
     print(f"total {out['runtime_s']:.1f}s")
 
 
@@ -172,7 +175,7 @@ def plot(o):
     plt.close(fig)
 
 
-def write_md(o):
+def write_md(o, D):
     c0 = o["config"]
     f3 = lambda t: f"{t[0]:.3f} [{t[1]:.3f}, {t[2]:.3f}]"
     f3s = lambda t: f"{t[0]:+.3f} [{t[1]:+.3f}, {t[2]:+.3f}]"
@@ -201,7 +204,9 @@ def write_md(o):
           f"- Runs that hit the {c0['cap']:,} cap: at most {max(c['cap_frac'] for c in cs):.0%} in any cell (per-cell values in the tables).",
           "- Panel C is informative under this stop rule: it is the share of problems whose correct answer has already been driven out "
           "of the accepted mass by the time the false accepts dominate.", "",
-          "## Results", ""]
+          ""]
+    L += drift_md(D)
+    L += ["## Classification at the 0.99 stop (panels B, C)", ""]
     for mode in MODES:
         L += [f"### Mode: {mode}", "",
               "| G | lr | A: mean final share | B: P(locked-correct) − start share | C: P(locked-wrong) | unresolved | runs at cap | updates (min–max) | skipped batches |",
@@ -213,9 +218,157 @@ def write_md(o):
                      f"{c['unresolved_frac']:.3f} | {c['cap_frac']:.0%} | {c['updates_min']:,}–{c['updates_max']:,} | {c['skipped_frac']:.1%} |")
         L.append("")
     L.append(f"Mean starting correct share: {o['cells'][0]['share0_mean']:.3f}. Runtime: {o['runtime_s']:.1f} s on CPU (Apple M5).")
+    L += ["", f"Plots: `stepsize_sweep.png` (panels A–C), `stepsize_sweep_hist_step.png`, `stepsize_sweep_hist_skip.png` (+ `.pdf`). "
+          "Per-problem start and final shares: `per_problem.npz`. Rebuild plots and this file without simulating: "
+          "`python stepsize_sweep.py --report`."]
     with open(os.path.join(OUT, "README.md"), "w") as f:
         f.write("\n".join(L) + "\n")
 
 
+def boot_stat(stat, xs, rng):
+    """stat(*arrays) on (n_seeds, n_problems) arrays; percentile 95% CI resampling seeds."""
+    n = len(xs[0])
+    b = [stat(*(x[i] for x in xs)) for i in rng.integers(0, n, (N_BOOT, n))]
+    return float(stat(*xs)), float(np.percentile(b, 2.5)), float(np.percentile(b, 97.5))
+
+
+def drift_stats(pp):
+    """Main analysis at the 0.99 stop. Neutral drift (the correct share a martingale) predicts
+    mean(final - start) = 0, and var(final) = var(start) + E[(final - start)^2], which can grow up
+    to var(start) + E[start(1 - start)] (every problem resolved to 0 or 1). rho = E[(final - start)^2]
+    / E[start(1 - start)] is the fraction of that maximal spread reached."""
+    s0 = pp["share0"]
+    rng = np.random.default_rng(777)
+    rows = []
+    for mi, mode in enumerate(MODES):
+        for gi, Gs in enumerate(GS):
+            for li, lr in enumerate(LRS):
+                s1 = pp["share1"][mi, gi, li]
+                rows.append(dict(
+                    mode=mode, G=Gs, lr=lr,
+                    drift=boot_stat(lambda a, b: (b - a).mean(), (s0, s1), rng),
+                    var1=boot_stat(lambda b: b.var(), (s1,), rng),
+                    slope=boot_stat(slope_fn, (s0, s1), rng),
+                    rho=float(((s1 - s0) ** 2).mean() / (s0 * (1 - s0)).mean())))
+    binned = []
+    for mi, mode in enumerate(MODES):
+        for lr in HIST_LRS:
+            for gi, Gs in enumerate(GS):
+                s1 = pp["share1"][mi, gi, LRS.index(lr)]
+                cells = []
+                for lo, hi in zip(BINS[:-1], BINS[1:]):
+                    m = (s0 >= lo) & (s0 < hi)
+                    cells.append((int(m.sum()), float((s1 - s0)[m].mean())))
+                binned.append(dict(mode=mode, lr=lr, G=Gs, cells=cells))
+    return dict(rows=rows, binned=binned, var0=float(s0.var()), mean0=float(s0.mean()),
+                max_neutral_var=float(s0.var() + (s0 * (1 - s0)).mean()))
+
+
+BINS = [0.0, 0.1, 0.2, 0.35, 0.5, 0.7, 1.0001]
+
+
+def slope_fn(a, b):
+    """OLS slope of (final - start) on start. Neutral drift: E[final - start | start] = 0, so slope 0."""
+    x, y = a.ravel(), (b - a).ravel()
+    xc = x - x.mean()
+    return (xc * (y - y.mean())).sum() / (xc * xc).sum()
+
+
+HIST_LRS = [0.05, 0.5]
+
+
+def plot_hist(pp):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    s0 = pp["share0"].ravel()
+    bins = np.linspace(0, 1, 21)
+    for mi, mode in enumerate(MODES):
+        fig, ax = plt.subplots(len(HIST_LRS), len(GS), figsize=(12, 6.5), sharex=True, sharey=True)
+        for r, lr in enumerate(HIST_LRS):
+            for c, Gs in enumerate(GS):
+                a = ax[r, c]
+                s1 = pp["share1"][mi, GS.index(Gs), LRS.index(lr)].ravel()
+                a.hist(s1, bins=bins, color=COLORS[Gs], alpha=0.85, edgecolor="white", linewidth=1,
+                       label="final (at 0.99 stop)")
+                a.hist(s0, bins=bins, histtype="step", color="#555555", linewidth=1.5, label="start")
+                a.axvline(s0.mean(), color="#555555", ls="--", lw=1)
+                a.axvline(s1.mean(), color="#222222", lw=1.5)
+                a.text(0.97, 0.95, f"mean Δ = {(s1 - s0).mean():+.3f}\nvar = {s1.var():.3f} (start {s0.var():.3f})",
+                       transform=a.transAxes, ha="right", va="top", fontsize=8.5, color="#222222")
+                a.grid(True, axis="y", color="#e6e6e6", lw=0.8)
+                for s in ("top", "right"):
+                    a.spines[s].set_visible(False)
+                a.tick_params(colors="#444444", labelsize=9)
+                if r == 0:
+                    a.set_title(f"G = {Gs}", fontsize=11, color="#222222")
+                if c == 0:
+                    a.set_ylabel(f"lr = {lr}\nproblems (of 200)", fontsize=10, color="#222222")
+                if r == len(HIST_LRS) - 1:
+                    a.set_xlabel("correct share = P(correct) / P(accepted)", fontsize=10, color="#222222")
+        ax[0, 0].legend(frameon=False, fontsize=8.5, loc="center right")
+        fig.suptitle(f"Final correct shares at the 0.99 stop vs start, mode '{mode}' (dashed = start mean, solid = final mean)",
+                     fontsize=11, color="#222222")
+        fig.tight_layout()
+        for ext in ("png", "pdf"):
+            fig.savefig(os.path.join(OUT, f"stepsize_sweep_hist_{mode}.{ext}"), dpi=160)
+        plt.close(fig)
+
+
+def drift_md(D):
+    R = D["rows"]
+    L = ["## Main analysis: drift of the correct share at the 0.99 stop", "",
+         "Neutral drift means the correct share is a martingale: on average it stays where it started, while noise spreads it out. "
+         "Neutral drift predicts:",
+         f"- mean(final − start) = 0;",
+         f"- var(final) grows from var(start) = {D['var0']:.4f} toward at most var(start) + E[start(1 − start)] = {D['max_neutral_var']:.4f}, "
+         "which is reached only when every problem has resolved to 0 or 1;",
+         "- more spread at smaller G (noisier groups).", "",
+         "ρ = E[(final − start)²] / E[start(1 − start)] is the share of that maximal spread reached (0 = no movement, 1 = fully resolved). "
+         "CIs: percentile bootstrap over the 10 seeds.", "",
+         "A mean drift near 0 does not establish neutral drift: neutral drift needs E[final − start | start] = 0 at *every* start share. "
+         "The slope column tests that. It is the OLS slope of (final − start) on start share across the 200 problems: 0 under neutral drift, "
+         "> 0 when problems that start as the majority among accepted answers gain and minorities lose (rich-get-richer). "
+         "The algorithm never sees correctness (reward = verdict, and all accepted answers are treated alike), so any drift in the "
+         "correct share can only come from where the correct answer starts, not from its being correct.", ""]
+    n_zero = sum(r["drift"][1] <= 0 <= r["drift"][2] for r in R)
+    n_neg = sum(r["drift"][2] < 0 for r in R)
+    order = {m: sum(1 for lr in LRS if (lambda v: v[4] > v[8] > v[16])(
+        {r["G"]: r["var1"][0] for r in R if r["mode"] == m and r["lr"] == lr})) for m in MODES}
+    n_slope = sum(r["slope"][1] > 0 for r in R)
+    L += [f"Summary (computed from the table below): the mean-drift CI contains 0 in {n_zero}/{len(R)} cells and lies entirely below 0 in {n_neg}/{len(R)}. "
+          f"The slope CI lies entirely above 0 (rich-get-richer, not neutral) in {n_slope}/{len(R)} cells. "
+          f"var(final) orders G = 4 > G = 8 > G = 16 at {order['step']}/{len(LRS)} learning rates in mode step and {order['skip']}/{len(LRS)} in mode skip.", ""]
+    for mode in MODES:
+        L += [f"### Mode: {mode}", "", "| G | lr | mean(final − start) [95% CI] | slope of (final − start) on start [95% CI] | var(final) [95% CI] | ρ |", "|---|---|---|---|---|---|"]
+        for r in R:
+            if r["mode"] == mode:
+                d, v, k = r["drift"], r["var1"], r["slope"]
+                L.append(f"| {r['G']} | {r['lr']} | {d[0]:+.4f} [{d[1]:+.4f}, {d[2]:+.4f}] | {k[0]:+.3f} [{k[1]:+.3f}, {k[2]:+.3f}] | "
+                         f"{v[0]:.4f} [{v[1]:.4f}, {v[2]:.4f}] | {r['rho']:.3f} |")
+        L.append("")
+    hdr = " | ".join(f"[{lo:.2f}, {min(hi, 1):.2f})" for lo, hi in zip(BINS[:-1], BINS[1:]))
+    L += ["### Mean (final − start) by start share (histogram cells)", "",
+          "Each entry: mean change, with the number of problems in that start-share bin (of 200) in brackets. Neutral drift: 0 in every bin.", "",
+          f"| mode | lr | G | {hdr} |", "|---|---|---|" + "---|" * (len(BINS) - 1)]
+    for b in D["binned"]:
+        L.append(f"| {b['mode']} | {b['lr']} | {b['G']} | " + " | ".join(f"{m:+.3f} ({n})" for n, m in b["cells"]) + " |")
+    L.append("")
+    return L
+
+
+def report(out=None):
+    """Rebuild plots and README.md from the saved JSON + per_problem.npz (no simulation)."""
+    if out is None:
+        with open(os.path.join(OUT, "stepsize_sweep.json")) as f:
+            out = json.load(f)
+    pp = dict(np.load(os.path.join(OUT, "per_problem.npz")))
+    D = drift_stats(pp)
+    plot(out)
+    plot_hist(pp)
+    write_md(out, D)
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+    report() if "--report" in sys.argv[1:] else main()

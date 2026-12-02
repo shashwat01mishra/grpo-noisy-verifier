@@ -1,5 +1,5 @@
-step G= 4 lr=0.001  share1=0.291 excessLC=-0.305 LW=0.200 unres=0.795 cap=0.0 upd=10585-11085 skip=0.000 2.2s
-step G= 4 lr=0.002  share1=0.293 excessLC=-0.305 LW=0.215 unres=0.780 cap=0.0 upd=5836-6250 skip=0.000 1.2s
+step G= 4 lr=0.001  share1=0.291 excessLC=-0.305 LW=0.200 unres=0.795 cap=0.0 upd=10585-11085 skip=0.000 2.4s
+step G= 4 lr=0.002  share1=0.293 excessLC=-0.305 LW=0.215 unres=0.780 cap=0.0 upd=5836-6250 skip=0.000 1.3s
 step G= 4 lr=0.005  share1=0.292 excessLC=-0.300 LW=0.240 unres=0.750 cap=0.0 upd=2698-2982 skip=0.000 0.6s
 step G= 4 lr=0.01   share1=0.287 excessLC=-0.300 LW=0.255 unres=0.735 cap=0.0 upd=1412-1577 skip=0.000 0.3s
 step G= 4 lr=0.02   share1=0.291 excessLC=-0.300 LW=0.230 unres=0.760 cap=0.0 upd=746-856 skip=0.000 0.2s
@@ -7,16 +7,16 @@ step G= 4 lr=0.05   share1=0.291 excessLC=-0.300 LW=0.290 unres=0.700 cap=0.0 up
 step G= 4 lr=0.1    share1=0.292 excessLC=-0.295 LW=0.230 unres=0.755 cap=0.0 upd=141-224 skip=0.000 0.0s
 step G= 4 lr=0.2    share1=0.278 excessLC=-0.290 LW=0.260 unres=0.720 cap=0.0 upd=48-113 skip=0.000 0.0s
 step G= 4 lr=0.5    share1=0.271 excessLC=-0.270 LW=0.335 unres=0.625 cap=0.0 upd=16-43 skip=0.000 0.0s
-step G= 8 lr=0.001  share1=0.288 excessLC=-0.305 LW=0.145 unres=0.850 cap=0.0 upd=8288-8604 skip=0.000 1.9s
+step G= 8 lr=0.001  share1=0.288 excessLC=-0.305 LW=0.145 unres=0.850 cap=0.0 upd=8288-8604 skip=0.000 2.0s
 step G= 8 lr=0.002  share1=0.292 excessLC=-0.305 LW=0.155 unres=0.840 cap=0.0 upd=4669-4919 skip=0.000 1.1s
 step G= 8 lr=0.005  share1=0.294 excessLC=-0.305 LW=0.145 unres=0.850 cap=0.0 upd=2133-2417 skip=0.000 0.5s
 step G= 8 lr=0.01   share1=0.294 excessLC=-0.310 LW=0.145 unres=0.855 cap=0.0 upd=1115-1217 skip=0.000 0.3s
-step G= 8 lr=0.02   share1=0.292 excessLC=-0.305 LW=0.160 unres=0.835 cap=0.0 upd=581-657 skip=0.000 0.1s
+step G= 8 lr=0.02   share1=0.292 excessLC=-0.305 LW=0.160 unres=0.835 cap=0.0 upd=581-657 skip=0.000 0.2s
 step G= 8 lr=0.05   share1=0.294 excessLC=-0.305 LW=0.160 unres=0.835 cap=0.0 upd=226-277 skip=0.000 0.1s
 step G= 8 lr=0.1    share1=0.289 excessLC=-0.305 LW=0.120 unres=0.875 cap=0.0 upd=94-147 skip=0.000 0.0s
 step G= 8 lr=0.2    share1=0.291 excessLC=-0.305 LW=0.125 unres=0.870 cap=0.0 upd=31-48 skip=0.000 0.0s
 step G= 8 lr=0.5    share1=0.291 excessLC=-0.300 LW=0.185 unres=0.805 cap=0.0 upd=11-16 skip=0.000 0.0s
-step G=16 lr=0.001  share1=0.288 excessLC=-0.310 LW=0.080 unres=0.920 cap=0.0 upd=7028-7299 skip=0.000 1.9s
+step G=16 lr=0.001  share1=0.288 excessLC=-0.310 LW=0.080 unres=0.920 cap=0.0 upd=7028-7299 skip=0.000 2.0s
 step G=16 lr=0.002  share1=0.290 excessLC=-0.310 LW=0.080 unres=0.920 cap=0.0 upd=4047-4196 skip=0.000 1.1s
 step G=16 lr=0.005  share1=0.294 excessLC=-0.310 LW=0.085 unres=0.915 cap=0.0 upd=1809-1893 skip=0.000 0.5s
 step G=16 lr=0.01   share1=0.294 excessLC=-0.310 LW=0.075 unres=0.925 cap=0.0 upd=957-1012 skip=0.000 0.3s
@@ -25,8 +25,8 @@ step G=16 lr=0.05   share1=0.297 excessLC=-0.310 LW=0.065 unres=0.935 cap=0.0 up
 step G=16 lr=0.1    share1=0.295 excessLC=-0.310 LW=0.045 unres=0.955 cap=0.0 upd=66-95 skip=0.000 0.0s
 step G=16 lr=0.2    share1=0.288 excessLC=-0.310 LW=0.045 unres=0.955 cap=0.0 upd=24-27 skip=0.000 0.0s
 step G=16 lr=0.5    share1=0.290 excessLC=-0.310 LW=0.085 unres=0.915 cap=0.0 upd=9-12 skip=0.000 0.0s
-skip G= 4 lr=0.001  share1=0.291 excessLC=-0.305 LW=0.200 unres=0.795 cap=0.0 upd=11271-12234 skip=0.169 2.4s
-skip G= 4 lr=0.002  share1=0.293 excessLC=-0.305 LW=0.200 unres=0.795 cap=0.0 upd=6216-6613 skip=0.171 1.3s
+skip G= 4 lr=0.001  share1=0.291 excessLC=-0.305 LW=0.200 unres=0.795 cap=0.0 upd=11271-12234 skip=0.169 2.5s
+skip G= 4 lr=0.002  share1=0.293 excessLC=-0.305 LW=0.200 unres=0.795 cap=0.0 upd=6216-6613 skip=0.171 1.4s
 skip G= 4 lr=0.005  share1=0.293 excessLC=-0.300 LW=0.230 unres=0.760 cap=0.0 upd=2775-3068 skip=0.193 0.6s
 skip G= 4 lr=0.01   share1=0.288 excessLC=-0.300 LW=0.255 unres=0.735 cap=0.0 upd=1471-1693 skip=0.215 0.3s
 skip G= 4 lr=0.02   share1=0.292 excessLC=-0.305 LW=0.235 unres=0.760 cap=0.0 upd=775-865 skip=0.228 0.2s
@@ -34,17 +34,17 @@ skip G= 4 lr=0.05   share1=0.291 excessLC=-0.300 LW=0.270 unres=0.720 cap=0.0 up
 skip G= 4 lr=0.1    share1=0.296 excessLC=-0.290 LW=0.245 unres=0.735 cap=0.0 upd=177-251 skip=0.342 0.0s
 skip G= 4 lr=0.2    share1=0.278 excessLC=-0.290 LW=0.255 unres=0.725 cap=0.0 upd=61-130 skip=0.353 0.0s
 skip G= 4 lr=0.5    share1=0.268 excessLC=-0.270 LW=0.335 unres=0.625 cap=0.0 upd=17-45 skip=0.384 0.0s
-skip G= 8 lr=0.001  share1=0.288 excessLC=-0.305 LW=0.145 unres=0.850 cap=0.0 upd=8450-8784 skip=0.055 2.0s
-skip G= 8 lr=0.002  share1=0.292 excessLC=-0.305 LW=0.150 unres=0.845 cap=0.0 upd=4727-5040 skip=0.058 1.1s
+skip G= 8 lr=0.001  share1=0.288 excessLC=-0.305 LW=0.145 unres=0.850 cap=0.0 upd=8450-8784 skip=0.055 2.1s
+skip G= 8 lr=0.002  share1=0.292 excessLC=-0.305 LW=0.150 unres=0.845 cap=0.0 upd=4727-5040 skip=0.058 1.2s
 skip G= 8 lr=0.005  share1=0.293 excessLC=-0.305 LW=0.150 unres=0.845 cap=0.0 upd=2167-2425 skip=0.068 0.5s
 skip G= 8 lr=0.01   share1=0.294 excessLC=-0.310 LW=0.145 unres=0.855 cap=0.0 upd=1119-1210 skip=0.067 0.3s
-skip G= 8 lr=0.02   share1=0.292 excessLC=-0.305 LW=0.150 unres=0.845 cap=0.0 upd=585-661 skip=0.087 0.1s
+skip G= 8 lr=0.02   share1=0.292 excessLC=-0.305 LW=0.150 unres=0.845 cap=0.0 upd=585-661 skip=0.087 0.2s
 skip G= 8 lr=0.05   share1=0.292 excessLC=-0.305 LW=0.155 unres=0.840 cap=0.0 upd=231-302 skip=0.109 0.1s
 skip G= 8 lr=0.1    share1=0.289 excessLC=-0.305 LW=0.120 unres=0.875 cap=0.0 upd=95-149 skip=0.122 0.0s
 skip G= 8 lr=0.2    share1=0.291 excessLC=-0.305 LW=0.115 unres=0.880 cap=0.0 upd=32-61 skip=0.149 0.0s
 skip G= 8 lr=0.5    share1=0.291 excessLC=-0.300 LW=0.185 unres=0.805 cap=0.0 upd=12-25 skip=0.195 0.0s
 skip G=16 lr=0.001  share1=0.288 excessLC=-0.310 LW=0.085 unres=0.915 cap=0.0 upd=7041-7306 skip=0.010 2.0s
-skip G=16 lr=0.002  share1=0.290 excessLC=-0.310 LW=0.080 unres=0.920 cap=0.0 upd=4053-4205 skip=0.010 1.1s
+skip G=16 lr=0.002  share1=0.290 excessLC=-0.310 LW=0.080 unres=0.920 cap=0.0 upd=4053-4205 skip=0.010 1.2s
 skip G=16 lr=0.005  share1=0.294 excessLC=-0.310 LW=0.085 unres=0.915 cap=0.0 upd=1812-1891 skip=0.010 0.5s
 skip G=16 lr=0.01   share1=0.294 excessLC=-0.310 LW=0.075 unres=0.925 cap=0.0 upd=960-1011 skip=0.013 0.3s
 skip G=16 lr=0.02   share1=0.295 excessLC=-0.310 LW=0.085 unres=0.915 cap=0.0 upd=476-548 skip=0.012 0.1s
@@ -52,4 +52,4 @@ skip G=16 lr=0.05   share1=0.297 excessLC=-0.310 LW=0.065 unres=0.935 cap=0.0 up
 skip G=16 lr=0.1    share1=0.295 excessLC=-0.310 LW=0.045 unres=0.955 cap=0.0 upd=67-98 skip=0.018 0.0s
 skip G=16 lr=0.2    share1=0.288 excessLC=-0.310 LW=0.045 unres=0.955 cap=0.0 upd=24-27 skip=0.008 0.0s
 skip G=16 lr=0.5    share1=0.290 excessLC=-0.310 LW=0.085 unres=0.915 cap=0.0 upd=9-13 skip=0.056 0.0s
-total 25.8s
+total 27.1s
