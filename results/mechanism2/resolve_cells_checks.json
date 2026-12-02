@@ -1,0 +1,200 @@
+[
+ {
+  "mode": "skip",
+  "G": 4,
+  "lr": 0.02,
+  "resolved_frac_equal": true,
+  "n_resolved_equal": true,
+  "cap_frac_equal": true,
+  "lc_minus_start_abs_diff": 3.469446951953614e-18
+ },
+ {
+  "mode": "skip",
+  "G": 4,
+  "lr": 0.05,
+  "resolved_frac_equal": true,
+  "n_resolved_equal": true,
+  "cap_frac_equal": true,
+  "lc_minus_start_abs_diff": 3.469446951953614e-18
+ },
+ {
+  "mode": "skip",
+  "G": 4,
+  "lr": 0.1,
+  "resolved_frac_equal": true,
+  "n_resolved_equal": true,
+  "cap_frac_equal": true,
+  "lc_minus_start_abs_diff": 5.204170427930421e-18
+ },
+ {
+  "mode": "skip",
+  "G": 4,
+  "lr": 0.2,
+  "resolved_frac_equal": true,
+  "n_resolved_equal": true,
+  "cap_frac_equal": true,
+  "lc_minus_start_abs_diff": 0.0
+ },
+ {
+  "mode": "skip",
+  "G": 8,
+  "lr": 0.05,
+  "resolved_frac_equal": true,
+  "n_resolved_equal": true,
+  "cap_frac_equal": true,
+  "lc_minus_start_abs_diff": 0.0
+ },
+ {
+  "mode": "skip",
+  "G": 8,
+  "lr": 0.1,
+  "resolved_frac_equal": true,
+  "n_resolved_equal": true,
+  "cap_frac_equal": true,
+  "lc_minus_start_abs_diff": 6.938893903907228e-18
+ },
+ {
+  "mode": "skip",
+  "G": 16,
+  "lr": 0.05,
+  "resolved_frac_equal": true,
+  "n_resolved_equal": true,
+  "cap_frac_equal": true,
+  "lc_minus_start_abs_diff": 6.938893903907228e-18
+ },
+ {
+  "mode": "skip",
+  "G": 16,
+  "lr": 0.1,
+  "resolved_frac_equal": true,
+  "n_resolved_equal": true,
+  "cap_frac_equal": true,
+  "lc_minus_start_abs_diff": 2.6020852139652106e-18
+ },
+ {
+  "mode": "step",
+  "G": 4,
+  "lr": 0.005,
+  "resolved_frac_equal": true,
+  "n_resolved_equal": true,
+  "cap_frac_equal": true,
+  "lc_minus_start_abs_diff": 0.0
+ },
+ {
+  "mode": "step",
+  "G": 4,
+  "lr": 0.01,
+  "resolved_frac_equal": true,
+  "n_resolved_equal": true,
+  "cap_frac_equal": true,
+  "lc_minus_start_abs_diff": 0.0
+ },
+ {
+  "mode": "step",
+  "G": 4,
+  "lr": 0.02,
+  "resolved_frac_equal": true,
+  "n_resolved_equal": true,
+  "cap_frac_equal": true,
+  "lc_minus_start_abs_diff": 1.734723475976807e-18
+ },
+ {
+  "mode": "step",
+  "G": 4,
+  "lr": 0.05,
+  "resolved_frac_equal": true,
+  "n_resolved_equal": true,
+  "cap_frac_equal": true,
+  "lc_minus_start_abs_diff": 6.938893903907228e-18
+ },
+ {
+  "mode": "step",
+  "G": 4,
+  "lr": 0.1,
+  "resolved_frac_equal": true,
+  "n_resolved_equal": true,
+  "cap_frac_equal": true,
+  "lc_minus_start_abs_diff": 0.0
+ },
+ {
+  "mode": "step",
+  "G": 4,
+  "lr": 0.2,
+  "resolved_frac_equal": true,
+  "n_resolved_equal": true,
+  "cap_frac_equal": true,
+  "lc_minus_start_abs_diff": 6.938893903907228e-18
+ },
+ {
+  "mode": "step",
+  "G": 8,
+  "lr": 0.01,
+  "resolved_frac_equal": true,
+  "n_resolved_equal": true,
+  "cap_frac_equal": true,
+  "lc_minus_start_abs_diff": 0.0
+ },
+ {
+  "mode": "step",
+  "G": 8,
+  "lr": 0.02,
+  "resolved_frac_equal": true,
+  "n_resolved_equal": true,
+  "cap_frac_equal": true,
+  "lc_minus_start_abs_diff": 0.0
+ },
+ {
+  "mode": "step",
+  "G": 8,
+  "lr": 0.05,
+  "resolved_frac_equal": true,
+  "n_resolved_equal": true,
+  "cap_frac_equal": true,
+  "lc_minus_start_abs_diff": 6.938893903907228e-18
+ },
+ {
+  "mode": "step",
+  "G": 8,
+  "lr": 0.1,
+  "resolved_frac_equal": true,
+  "n_resolved_equal": true,
+  "cap_frac_equal": true,
+  "lc_minus_start_abs_diff": 3.469446951953614e-18
+ },
+ {
+  "mode": "step",
+  "G": 8,
+  "lr": 0.2,
+  "resolved_frac_equal": true,
+  "n_resolved_equal": true,
+  "cap_frac_equal": true,
+  "lc_minus_start_abs_diff": 0.0
+ },
+ {
+  "mode": "step",
+  "G": 16,
+  "lr": 0.02,
+  "resolved_frac_equal": true,
+  "n_resolved_equal": true,
+  "cap_frac_equal": true,
+  "lc_minus_start_abs_diff": 9.540979117872439e-18
+ },
+ {
+  "mode": "step",
+  "G": 16,
+  "lr": 0.05,
+  "resolved_frac_equal": true,
+  "n_resolved_equal": true,
+  "cap_frac_equal": true,
+  "lc_minus_start_abs_diff": 6.938893903907228e-18
+ },
+ {
+  "mode": "step",
+  "G": 16,
+  "lr": 0.1,
+  "resolved_frac_equal": true,
+  "n_resolved_equal": true,
+  "cap_frac_equal": true,
+  "lc_minus_start_abs_diff": 1.214306433183765e-17
+ }
+]

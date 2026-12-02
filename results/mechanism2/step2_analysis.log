@@ -1,0 +1,23 @@
+  step G=4 lr=0.005: crossing +0.423 [+0.378, +0.488] steep 7.01 nonlinear True ever>2 119
+  step G=4 lr=0.01: crossing +0.415 [+0.361, +0.468] steep 5.76 nonlinear True ever>2 119
+  step G=4 lr=0.02: crossing +0.404 [+0.350, +0.454] steep 5.51 nonlinear True ever>2 119
+  step G=4 lr=0.05: crossing +0.420 [+0.351, +0.488] steep 4.30 nonlinear False ever>2 119
+  step G=4 lr=0.1: crossing +0.411 [+0.352, +0.464] steep 4.20 nonlinear True ever>2 119
+  step G=4 lr=0.2: crossing +0.435 [+0.374, +0.502] steep 3.69 nonlinear True ever>2 119
+  step G=8 lr=0.01: crossing +0.395 [+0.348, +0.498] steep 7.26 nonlinear True ever>2 119
+  step G=8 lr=0.02: crossing +0.400 [+0.358, +0.459] steep 5.38 nonlinear True ever>2 119
+  step G=8 lr=0.05: crossing +0.420 [+0.369, +0.468] steep 4.93 nonlinear True ever>2 119
+  step G=8 lr=0.1: crossing +0.414 [+0.367, +0.464] steep 5.53 nonlinear True ever>2 119
+  step G=8 lr=0.2: crossing +0.441 [+0.365, +0.526] steep 3.43 nonlinear False ever>2 119
+  step G=16 lr=0.02: crossing +0.383 [+0.311, +0.457] steep 3.38 nonlinear True ever>2 119
+  step G=16 lr=0.05: crossing +0.408 [+0.318, +0.486] steep 2.84 nonlinear False ever>2 119
+  step G=16 lr=0.1: crossing +0.403 [+0.306, +0.508] steep 2.52 nonlinear False ever>2 119
+  skip G=4 lr=0.02: crossing +0.412 [+0.356, +0.523] steep 6.05 nonlinear True ever>2 119
+  skip G=4 lr=0.05: crossing +0.418 [+0.359, +0.479] steep 4.44 nonlinear True ever>2 119
+  skip G=4 lr=0.1: crossing +0.413 [+0.362, +0.469] steep 4.41 nonlinear True ever>2 119
+  skip G=4 lr=0.2: crossing +0.426 [+0.367, +0.492] steep 4.29 nonlinear True ever>2 119
+  skip G=8 lr=0.05: crossing +0.403 [+0.354, +0.457] steep 4.66 nonlinear True ever>2 119
+  skip G=8 lr=0.1: crossing +0.428 [+0.386, +0.483] steep 5.90 nonlinear True ever>2 119
+  skip G=16 lr=0.05: crossing +0.409 [+0.316, +0.489] steep 2.99 nonlinear False ever>2 119
+  skip G=16 lr=0.1: crossing +0.393 [+0.306, +0.503] steep 2.46 nonlinear False ever>2 119
+step2: ok 5/22 counts {'crossing_in_04_06': 18, 'crossing_below_04': 4, 'nonlinear': 16, 'cells_with_ever_gt2': 22} -> FAIL, 56s
