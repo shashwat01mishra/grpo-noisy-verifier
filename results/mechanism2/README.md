@@ -211,7 +211,33 @@ As stated in `PREDICTIONS.md` before running: in step mode Adam moves θ by exac
 
 ## Q4 (knee)
 
-**NOT RUN.**
+**FAIL.** Rule: |log10(knee / median √v̂_w)| ≤ 1 for all 6 curves; met by 3/6. Source: `step4_knee.json` → `curves`.
+
+![step 4](step4_knee.png)
+
+Knee = smallest ε on the grid whose paired-bootstrap CI of slope(ε) − slope(1e-8) is above 0. Median √v̂_w over (seed, problem, batch) at ε = 1e-8, w = the accepted answer with the smallest current probability, entries with √v̂_w = 0 excluded.
+
+| mode | lr | knee ε | median √v̂_w | √v̂_w quartiles | share of entries with √v̂_w = 0 | knee / median | log10 |
+|---|---|---|---|---|---|---|---|
+| step | 0.005 | 0.01 | 0.0263 | 0.0154–0.0449 | 0.002 | 0.381 | -0.42 |
+| step | 0.05 | 0.01 | 0.0274 | 0.0166–0.0458 | 0.024 | 0.365 | -0.44 |
+| step | 0.5 | 1 | 0.0416 | 0.0272–0.0625 | 0.555 | 24 | +1.38 |
+| skip | 0.005 | 0.001 | 0.0271 | 0.0164–0.0453 | 0.002 | 0.0369 | -1.43 |
+| skip | 0.05 | 0.01 | 0.0289 | 0.0178–0.0475 | 0.024 | 0.345 | -0.46 |
+| skip | 0.5 | 1 | 0.0428 | 0.0294–0.0624 | 0.553 | 23.4 | +1.37 |
+
+Paired difference slope(ε) − slope(1e-8) [95% CI] (source: `step4_knee.json` → `curves[].diff_vs_1e8`):
+
+| mode | lr | ε 1e-06 | ε 0.0001 | ε 0.001 | ε 0.01 | ε 0.1 | ε 1 |
+|---|---|---|---|---|---|---|---|
+| step | 0.005 | +0.000 [-0.000, +0.001] | -0.001 [-0.008, +0.004] | +0.003 [-0.004, +0.011] | +0.040 [+0.024, +0.065] | +0.141 [+0.087, +0.215] | +0.170 [+0.097, +0.281] |
+| step | 0.05 | +0.000 [-0.000, +0.000] | -0.001 [-0.014, +0.010] | +0.012 [-0.013, +0.042] | +0.065 [+0.032, +0.107] | +0.150 [+0.080, +0.248] | +0.184 [+0.086, +0.319] |
+| step | 0.5 | +0.000 [-0.000, +0.000] | -0.004 [-0.019, +0.006] | +0.002 [-0.046, +0.053] | +0.034 [-0.021, +0.105] | +0.042 [-0.056, +0.138] | +0.274 [+0.119, +0.469] |
+| skip | 0.005 | -0.000 [-0.002, +0.000] | +0.001 [-0.004, +0.005] | +0.006 [+0.001, +0.012] | +0.044 [+0.028, +0.066] | +0.144 [+0.089, +0.219] | +0.174 [+0.101, +0.283] |
+| skip | 0.05 | -0.000 [-0.000, +0.000] | +0.004 [-0.014, +0.026] | +0.007 [-0.020, +0.039] | +0.057 [+0.016, +0.110] | +0.147 [+0.080, +0.243] | +0.184 [+0.086, +0.324] |
+| skip | 0.5 | +0.000 [-0.000, +0.000] | -0.002 [-0.012, +0.003] | +0.003 [-0.044, +0.049] | +0.032 [-0.021, +0.092] | +0.054 [-0.042, +0.153] | +0.290 [+0.135, +0.482] |
+
+Replay check against `mechanism/step3_optim.json`: slope point estimate identical in 42/42 cells, whole CI identical in 42/42, largest |slope difference| 0 (`step4_knee.json` → `reproduction_vs_mechanism_step3`).
 
 ## Revised numbers
 
