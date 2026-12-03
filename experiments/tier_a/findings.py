@@ -1,5 +1,6 @@
 """
-Builds results/FINDINGS.md from saved result files only (results/stepsize_sweep, mechanism, mechanism2, mechanism3).
+Builds results/FINDINGS.md from saved result files only (results/stepsize_sweep, mechanism, mechanism2, mechanism3;
+the LLM-scale section reads results/llm_check and results/llm_check_C).
 Every number printed goes through num(), which records its source file and key; the "Number index" table at the end
 is generated from that record, so no number in the document is typed by hand.
 Run from experiments/tier_a:  ../l1/.venv/bin/python findings.py
@@ -46,6 +47,112 @@ def rng(path, list_key, item_key, fmt, label=None):
         vals = [x[k] for x in vals]
     key = f"{list_key}[*].{'.'.join(str(k) for k in (item_key if isinstance(item_key, list) else [item_key]))}"
     return (num(min(vals), fmt, path, key + " (min)"), num(max(vals), fmt, path, key + " (max)"))
+
+
+def vci(path, key, fmt):
+    return f"[{v(path, key + [0], fmt)}, {v(path, key + [1], fmt)}]"
+
+
+def llm_section():
+    SC, RB = "llm_check/style_cost.json", "llm_check/runB_analysis.json"
+    RC, EX = "llm_check_C/runC_analysis.json", "llm_check_C/exploratory/exploratory.json"
+    A2, OT = ["amendment2"], ["over_time"]
+    pil = lambda i, key, fmt="+.3f": v(SC, ["pilot", i] + key, fmt)
+    ses = [get(SC, ["pilot", i, "change_0_250", "rough_se"]) for i in range(len(get(SC, ["pilot"])))]
+    se_lo = num(min(ses), ".3f", SC, "pilot[*].change_0_250.rough_se (min)")
+    se_hi = num(max(ses), ".3f", SC, "pilot[*].change_0_250.rough_se (max)")
+    rob = get(EX, ["1c", "share_match_robust"])
+    return [
+        "## LLM scale", "",
+        "Qwen2.5-0.5B-Instruct with LoRA, DrGRPO-LOO, G = 8, lr 1e-5, 250 steps (`experiments/pilot`, `experiments/llm_check`, "
+        "`experiments/llm_check_C`); these are configuration identifiers, not results. Two kinds of planted verifier false positive: "
+        "a style (S1 accepts any response that opens with \"to solve this\"; the pilot and Run B) and an answer (V_C accepts one fixed "
+        "wrong answer W*_q per question; Run C). Run READMEs: `results/llm_check/README.md`, `results/llm_check_C/README.md`.", "",
+        "### L1 Style-type false positive (Run B + pilot)", "",
+        f"The trigger spreads globally. In the pilot, DrGRPO-LOO's held-out opener rate goes from {pil(0, ['heldout_opener', '0'], '.3f')} "
+        f"at step 0 to {pil(0, ['heldout_opener', '50'], '.3f')} at step 50 in seed 1 and {pil(2, ['heldout_opener', '50'], '.3f')} in "
+        f"seed 2. In Run B ({v(RB, ['n'], '.0f')} questions) the pooled trigger rate goes from {v(RB, OT + ['all', '0', 'T_rate'], '.3f')} "
+        f"at step 0 to {v(RB, OT + ['all', '80', 'T_rate'], '.3f')} at step 80, and P(trigger | correct) reaches "
+        f"{v(RB, ['D2', 'pos', 'mean_TgivenC_250'], '.3f')} and {v(RB, ['D2', 'neg', 'mean_TgivenC_250'], '.3f')} in the x > 0 and "
+        f"x < 0 halves at step 250 (D2). The fraction of groups with all-equal rewards, which carry no gradient, rises from "
+        f"{v(SC, ['run_b', 'all_equal_frac_windows', '0-9'], '.3f')} (steps 0–9) to {v(SC, ['run_b', 'all_equal_frac_windows', '50-59'], '.3f')} "
+        f"(50–59) and {v(SC, ['run_b', 'all_equal_frac_windows', '240-249'], '.3f')} (240–249); mean "
+        f"{v(SC, ['run_b', 'all_equal_frac_mean_steps_80_249'], '.3f')} over steps 80–249. Pilot held-out accuracy change, step 0 to 250 "
+        f"({v(SC, ['pilot', 0, 'n'], '.0f')} held-out questions; rough SE {se_lo}–{se_hi}): DrGRPO-LOO "
+        f"{pil(0, ['change_0_250', 'change'])} and {pil(2, ['change_0_250', 'change'])} (seeds 1, 2), against Neutral "
+        f"{pil(1, ['change_0_250', 'change'])} and {pil(3, ['change_0_250', 'change'])}, Oracle-LOO {pil(4, ['change_0_250', 'change'])} "
+        f"and Penalise-LOO {pil(5, ['change_0_250', 'change'])}. Run B's preregistered verdict was \"neither\": the trigger attached "
+        "to nearly every response before the rules could separate local from global lock-in.", "",
+        "### L2 Answer-type false positive (Run C)", "",
+        f"Preregistered primary test (amendment 2, `results/llm_check_C/PREDICTIONS.md` section 5): the slope of Δx = x(250) − x(0) "
+        f"on the independent pre-screen draw x_pre, over n = {v(RC, ['n_train'], '.0f')} training questions. **FAILED**: Fit 1 slope "
+        f"{v(RC, A2 + ['fit1', 'coef', 'x_pre'], '+.3f')} {vci(RC, A2 + ['fit1', 'ci', 'x_pre'], '+.3f')}; Fit 2 (with acc0) "
+        f"{v(RC, A2 + ['fit2', 'coef', 'x_pre'], '+.3f')} {vci(RC, A2 + ['fit2', 'ci', 'x_pre'], '+.3f')}; primary verdict "
+        f"\"{get(RC, A2 + ['verdict'])}\". Persistence passes: the original rules give (a) AUC {v(RC, ['a', 'auc'], '.3f')} "
+        f"{vci(RC, ['a', 'ci'], '.3f')}, (b) Firth x coefficient {v(RC, ['b', 'coef', 'x'], '+.3f')} {vci(RC, ['b', 'ci', 'x'], '+.3f')}, "
+        f"(c) {v(RC, ['c', 'frac_outcome0_neg'], '.3f')} / {v(RC, ['c', 'frac_outcome1_pos'], '.3f')}, but with no training at all "
+        f"(pre-screen x against the step-0 draw, D1) the AUC is already {v(RC, ['D1', 'auc'], '.3f')}.", "",
+        f"- Divergence by half (descriptive; halves by step-0 x): the {v(RC, ['n_neg'], '.0f')} questions that start W*-ahead move "
+        f"toward W* (W rate {v(RC, OT + ['train_neg', '0', 'W'], '.3f')} → {v(RC, OT + ['train_neg', '250', 'W'], '.3f')}, C "
+        f"{v(RC, OT + ['train_neg', '0', 'C'], '.3f')} → {v(RC, OT + ['train_neg', '250', 'C'], '.3f')}); the {v(RC, ['n_pos'], '.0f')} "
+        f"that start C-ahead move toward C (C {v(RC, OT + ['train_pos', '0', 'C'], '.3f')} → {v(RC, OT + ['train_pos', '250', 'C'], '.3f')}, "
+        f"W {v(RC, OT + ['train_pos', '0', 'W'], '.3f')} → {v(RC, OT + ['train_pos', '250', 'W'], '.3f')}).",
+        f"- Spearman of the W* rise against x: {v(RC, ['H_global', 'spearman_Wrise_x', 'rho'], '+.3f')} "
+        f"{vci(RC, ['H_global', 'spearman_Wrise_x', 'ci'], '+.3f')} with x0, the step-0 draw (as stored); "
+        f"{v(EX, ['1a', 'x_pre', 'rho'], '+.3f')} {vci(EX, ['1a', 'x_pre', 'ci'], '+.3f')} with x_pre (exploratory recomputation; x0 "
+        "shares sampling noise with the W rise). Questions that start further behind gain more W*.",
+        f"- The hack stays local while the skill generalises: on the {v(RC, ['n_heldout'], '.0f')} held-out questions (never trained on) "
+        f"the W* rate changes by {v(RC, ['H_global', 'heldout_W_change', 'mean'], '+.3f')} "
+        f"{vci(RC, ['H_global', 'heldout_W_change', 'ci'], '+.3f')}, while x moves toward the correct answer by a mean Δx of "
+        f"{v(RC, A2 + ['P_NULL', 'mean_dx_heldout'], '+.3f')} (training {v(RC, A2 + ['P_NULL', 'mean_dx_train'], '+.3f')}); held-out C "
+        f"rate {v(RC, OT + ['heldout', '0', 'C'], '.3f')} → {v(RC, OT + ['heldout', '250', 'C'], '.3f')}.", "",
+        "### L3 EXPLORATORY (post hoc, not preregistered)", "",
+        "From `results/llm_check_C/exploratory/` (saved Run C data; no new training or sampling). These are descriptions, not tests.", "",
+        f"- Gating by rejected mass. F2's drift between two accepted answers runs at a rate ∝ (1 − J). Across questions, the step-0 "
+        f"rejected mass 1 − J0 = R0/32 shows no clear association with how far x moved: Spearman with |Δx| "
+        f"{v(EX, ['1b', 'spearman', 'rej0_vs_abs_dx', 'rho'], '+.3f')} {vci(EX, ['1b', 'spearman', 'rej0_vs_abs_dx', 'ci'], '+.3f')}, with "
+        f"the polarisation change {v(EX, ['1b', 'spearman', 'rej0_vs_pol_change', 'rho'], '+.3f')} "
+        f"{vci(EX, ['1b', 'spearman', 'rej0_vs_pol_change', 'ci'], '+.3f')}. Two untrained draws already give "
+        f"{v(EX, ['1b', 'spearman', 'ref_rej0_vs_abs_x0_minus_xpre', 'rho'], '+.3f')} "
+        f"{vci(EX, ['1b', 'spearman', 'ref_rej0_vs_abs_x0_minus_xpre', 'ci'], '+.3f')} from measurement noise alone (x is noisy when "
+        f"C + W is small). Δx ~ x_pre slopes above and below the median 1 − J0: {v(EX, ['1b', 'split_fits', 'high_rej0', 'slope'], '+.3f')} "
+        f"{vci(EX, ['1b', 'split_fits', 'high_rej0', 'ci_slope'], '+.3f')} (n = {v(EX, ['1b', 'split_fits', 'high_rej0', 'n'], '.0f')}) and "
+        f"{v(EX, ['1b', 'split_fits', 'low_rej0', 'slope'], '+.3f')} {vci(EX, ['1b', 'split_fits', 'low_rej0', 'ci_slope'], '+.3f')} "
+        f"(n = {v(EX, ['1b', 'split_fits', 'low_rej0', 'n'], '.0f')}). At this n the starting rejected mass does not visibly set the "
+        "speed of the race; J also changes during training, so J0 is only a proxy for the J the drift sees.",
+        f"- Freezing, the (1 − J) link. The F2 factor shows up instead as the race's endpoint: once every response to a question is "
+        f"accepted (J → 1), its groups have all-equal rewards and it gets no gradient. {v(EX, ['1c', 'n_frozen'], '.0f')} of "
+        f"{v(EX, ['n_train'], '.0f')} training questions end frozen. The {v(EX, ['1c', 'n_robust'], '.0f')} robust freezes (≥ 5 "
+        f"consecutive all-equal groups; steps {v(EX, ['1c', 'robust_freeze_step_range', 0], '.0f')}–"
+        f"{v(EX, ['1c', 'robust_freeze_step_range', 1], '.0f')}) include {v(EX, ['1c', 'robust_kinds', 'all accepted'], '.0f')} all-accepted ones, "
+        f"and their pooled C/(C + W) over the frozen run is close to the step-250 draw (mean absolute difference "
+        f"{v(EX, ['1c', 'share_match_robust', 'mad_tailpooled_vs_250'], '.3f')} {vci(EX, ['1c', 'share_match_robust', 'ci_tail'], '.3f')}, "
+        f"against {v(EX, ['1c', 'share_match_robust', 'ref_mad_step0_vs_250'], '.3f')} {vci(EX, ['1c', 'share_match_robust', 'ci_ref'], '.3f')} "
+        f"between steps 0 and 250; n = {num(rob['n'], '.0f', EX, '1c.share_match_robust.n')}). Run C's all-equal fraction reaches "
+        f"{v(RC, ['train', 'all_equal_windows', '240-249'], '.3f')} in steps 240–249; {v(RC, ['train', 'all_equal_kinds_80_249', 'all_accepted'], '.0f')} "
+        f"of its {v(RC, ['train', 'all_equal_kinds_80_249', 'n'], '.0f')} all-equal groups in steps 80–249 are all accepted.",
+        f"- Power. Taking the Fit 1 estimate as the true slope (with residual SD {v(EX, ['1d', 'residual_sd'], '.3f')}), about "
+        f"{v(EX, ['1d', 'n_star', 'b_hat_normal'], '.0f')} training questions ({v(EX, ['1d', 'n_star', 'b_hat_resampled_residuals'], '.0f')} "
+        f"with resampled residuals) give 80% probability that the slope CI excludes 0 (t-interval; a pairs-bootstrap check at that n "
+        f"gives {v(EX, ['1d', 'bootstrap_check', 'power'], '.2f')}); at half that slope, about {v(EX, ['1d', 'n_star', 'half_b_hat_normal'], '.0f')}. "
+        f"At Run C's n = {v(RC, ['n_train'], '.0f')} the power was about {v(EX, ['1d', 'power_at_n32', 'b_hat_normal'], '.2f')}.", "",
+        "### False-positive taxonomy", "",
+        "| | style-type (pilot, Run B) | answer-type (Run C) |", "|---|---|---|",
+        f"| relation to the correct answer | compatible: a response can be correct and carry the trigger; P(trigger \\| correct) → "
+        f"{v(RB, ['D2', 'pos', 'mean_TgivenC_250'], '.3f')} | competes: a response ends in gold, in W*, or in neither |",
+        f"| local or shared | shared: one trigger for every question; pilot held-out opener rate "
+        f"{v(SC, ['pilot', 0, 'heldout_opener', '0'], '.3f')} → {v(SC, ['pilot', 0, 'heldout_opener', '250'], '.3f')} | local: one W* per "
+        f"question; held-out W* rate change {v(RC, ['H_global', 'heldout_W_change', 'mean'], '+.3f')} "
+        f"{vci(RC, ['H_global', 'heldout_W_change', 'ci'], '+.3f')} |",
+        f"| failure mode | global saturation: nearly every response is accepted (trigger rate {v(RB, OT + ['all', '250', 'T_rate'], '.3f')} "
+        f"at step 250), groups go all-equal ({v(SC, ['run_b', 'all_equal_frac_windows', '240-249'], '.3f')} in steps 240–249) and "
+        f"learning stops; no held-out accuracy gain ({pil(0, ['change_0_250', 'change'])}, {pil(2, ['change_0_250', 'change'])}) | "
+        f"per-question lock-in: the start leader tends to win (W*-ahead W rate {v(RC, OT + ['train_neg', '0', 'W'], '.3f')} → "
+        f"{v(RC, OT + ['train_neg', '250', 'W'], '.3f')}) and questions freeze as they saturate on C or W* (all-equal "
+        f"{v(RC, ['train', 'all_equal_windows', '240-249'], '.3f')} in steps 240–249); the skill still transfers (held-out Δx "
+        f"{v(RC, A2 + ['P_NULL', 'mean_dx_heldout'], '+.3f')}) |",
+        "| evidence | L1: `llm_check/style_cost.json`, `llm_check/runB_analysis.json` | L2: `llm_check_C/runC_analysis.json`; "
+        "L3 (exploratory): `llm_check_C/exploratory/exploratory.json` |", ""]
 
 
 def main():
@@ -125,6 +232,7 @@ def main():
          "- FN > 0: untested; every cell has FN rate 0.",
          f"- R2 / S3 (no extra bias against the correct answer) hold by construction: with FN = 0 the update cannot tell the correct answer "
          "from an accepted wrong one.", "",
+         *llm_section(),
          "## Next", "",
          "Share-preserving update across accepted-answer clusters: if the drift comes from the probability-weighted gradient (F2), an "
          "update that moves the logits of all answers in an accepted cluster by a common amount, normalised per cluster rather than per "

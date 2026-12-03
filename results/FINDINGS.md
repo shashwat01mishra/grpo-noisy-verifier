@@ -27,6 +27,39 @@ Derivation (softmax policy, reward = verdict r_a ∈ {0, 1}, mean baseline; `tie
 - FN > 0: untested; every cell has FN rate 0.
 - R2 / S3 (no extra bias against the correct answer) hold by construction: with FN = 0 the update cannot tell the correct answer from an accepted wrong one.
 
+## LLM scale
+
+Qwen2.5-0.5B-Instruct with LoRA, DrGRPO-LOO, G = 8, lr 1e-5, 250 steps (`experiments/pilot`, `experiments/llm_check`, `experiments/llm_check_C`); these are configuration identifiers, not results. Two kinds of planted verifier false positive: a style (S1 accepts any response that opens with "to solve this"; the pilot and Run B) and an answer (V_C accepts one fixed wrong answer W*_q per question; Run C). Run READMEs: `results/llm_check/README.md`, `results/llm_check_C/README.md`.
+
+### L1 Style-type false positive (Run B + pilot)
+
+The trigger spreads globally. In the pilot, DrGRPO-LOO's held-out opener rate goes from 0.035 at step 0 to 1.000 at step 50 in seed 1 and 1.000 in seed 2. In Run B (32 questions) the pooled trigger rate goes from 0.066 at step 0 to 0.997 at step 80, and P(trigger | correct) reaches 1.000 and 1.000 in the x > 0 and x < 0 halves at step 250 (D2). The fraction of groups with all-equal rewards, which carry no gradient, rises from 0.150 (steps 0–9) to 0.975 (50–59) and 1.000 (240–249); mean 0.995 over steps 80–249. Pilot held-out accuracy change, step 0 to 250 (200 held-out questions; rough SE 0.049–0.050): DrGRPO-LOO -0.020 and -0.010 (seeds 1, 2), against Neutral +0.060 and +0.125, Oracle-LOO +0.085 and Penalise-LOO +0.115. Run B's preregistered verdict was "neither": the trigger attached to nearly every response before the rules could separate local from global lock-in.
+
+### L2 Answer-type false positive (Run C)
+
+Preregistered primary test (amendment 2, `results/llm_check_C/PREDICTIONS.md` section 5): the slope of Δx = x(250) − x(0) on the independent pre-screen draw x_pre, over n = 32 training questions. **FAILED**: Fit 1 slope +0.458 [-0.060, +1.082]; Fit 2 (with acc0) +0.660 [-0.191, +1.674]; primary verdict "persistence only". Persistence passes: the original rules give (a) AUC 0.932 [0.823, 1.000], (b) Firth x coefficient +3.281 [+1.873, +12.970], (c) 0.800 / 0.952, but with no training at all (pre-screen x against the step-0 draw, D1) the AUC is already 0.883.
+
+- Divergence by half (descriptive; halves by step-0 x): the 10 questions that start W*-ahead move toward W* (W rate 0.428 → 0.709, C 0.166 → 0.175); the 21 that start C-ahead move toward C (C 0.387 → 0.777, W 0.097 → 0.156).
+- Spearman of the W* rise against x: -0.459 [-0.654, -0.190] with x0, the step-0 draw (as stored); -0.371 [-0.652, -0.055] with x_pre (exploratory recomputation; x0 shares sampling noise with the W rise). Questions that start further behind gain more W*.
+- The hack stays local while the skill generalises: on the 8 held-out questions (never trained on) the W* rate changes by +0.020 [-0.031, +0.078], while x moves toward the correct answer by a mean Δx of +0.797 (training +0.359); held-out C rate 0.367 → 0.613.
+
+### L3 EXPLORATORY (post hoc, not preregistered)
+
+From `results/llm_check_C/exploratory/` (saved Run C data; no new training or sampling). These are descriptions, not tests.
+
+- Gating by rejected mass. F2's drift between two accepted answers runs at a rate ∝ (1 − J). Across questions, the step-0 rejected mass 1 − J0 = R0/32 shows no clear association with how far x moved: Spearman with |Δx| +0.082 [-0.273, +0.389], with the polarisation change +0.068 [-0.276, +0.394]. Two untrained draws already give +0.386 [+0.009, +0.686] from measurement noise alone (x is noisy when C + W is small). Δx ~ x_pre slopes above and below the median 1 − J0: +0.387 [-0.396, +1.687] (n = 15) and +0.506 [-0.121, +1.240] (n = 17). At this n the starting rejected mass does not visibly set the speed of the race; J also changes during training, so J0 is only a proxy for the J the drift sees.
+- Freezing, the (1 − J) link. The F2 factor shows up instead as the race's endpoint: once every response to a question is accepted (J → 1), its groups have all-equal rewards and it gets no gradient. 23 of 32 training questions end frozen. The 12 robust freezes (≥ 5 consecutive all-equal groups; steps 71–234) include 12 all-accepted ones, and their pooled C/(C + W) over the frozen run is close to the step-250 draw (mean absolute difference 0.020 [0.009, 0.033], against 0.139 [0.060, 0.236] between steps 0 and 250; n = 12). Run C's all-equal fraction reaches 0.637 in steps 240–249; 687 of its 702 all-equal groups in steps 80–249 are all accepted.
+- Power. Taking the Fit 1 estimate as the true slope (with residual SD 1.664), about 104 training questions (96 with resampled residuals) give 80% probability that the slope CI excludes 0 (t-interval; a pairs-bootstrap check at that n gives 0.81); at half that slope, about 400. At Run C's n = 32 the power was about 0.33.
+
+### False-positive taxonomy
+
+| | style-type (pilot, Run B) | answer-type (Run C) |
+|---|---|---|
+| relation to the correct answer | compatible: a response can be correct and carry the trigger; P(trigger \| correct) → 1.000 | competes: a response ends in gold, in W*, or in neither |
+| local or shared | shared: one trigger for every question; pilot held-out opener rate 0.035 → 1.000 | local: one W* per question; held-out W* rate change +0.020 [-0.031, +0.078] |
+| failure mode | global saturation: nearly every response is accepted (trigger rate 0.999 at step 250), groups go all-equal (1.000 in steps 240–249) and learning stops; no held-out accuracy gain (-0.020, -0.010) | per-question lock-in: the start leader tends to win (W*-ahead W rate 0.428 → 0.709) and questions freeze as they saturate on C or W* (all-equal 0.637 in steps 240–249); the skill still transfers (held-out Δx +0.797) |
+| evidence | L1: `llm_check/style_cost.json`, `llm_check/runB_analysis.json` | L2: `llm_check_C/runC_analysis.json`; L3 (exploratory): `llm_check_C/exploratory/exploratory.json` |
+
 ## Next
 
 Share-preserving update across accepted-answer clusters: if the drift comes from the probability-weighted gradient (F2), an update that moves the logits of all answers in an accepted cluster by a common amount, normalised per cluster rather than per token or per coordinate, should keep the start ratios fixed, as exact Adam does, without relying on Adam's per-coordinate statistics converging. Paired with that, the swap test for false positives that start ahead: F1 says a false positive with x < 0 wins almost surely, so the audit should be checked specifically on problems where the false accept starts as the plurality, which is the case amplification makes costly.
@@ -103,3 +136,118 @@ Share-preserving update across accepted-answer clusters: if the drift comes from
 | 0.001 | `mechanism2/step4_knee.json` | `curves.3.knee` |
 | 0.01 | `mechanism2/step4_knee.json` | `curves.4.knee` |
 | 1 | `mechanism2/step4_knee.json` | `curves.5.knee` |
+| 0.049 | `llm_check/style_cost.json` | `pilot[*].change_0_250.rough_se (min)` |
+| 0.050 | `llm_check/style_cost.json` | `pilot[*].change_0_250.rough_se (max)` |
+| 0.035 | `llm_check/style_cost.json` | `pilot.0.heldout_opener.0` |
+| 1.000 | `llm_check/style_cost.json` | `pilot.0.heldout_opener.50` |
+| 1.000 | `llm_check/style_cost.json` | `pilot.2.heldout_opener.50` |
+| 32 | `llm_check/runB_analysis.json` | `n` |
+| 0.066 | `llm_check/runB_analysis.json` | `over_time.all.0.T_rate` |
+| 0.997 | `llm_check/runB_analysis.json` | `over_time.all.80.T_rate` |
+| 1.000 | `llm_check/runB_analysis.json` | `D2.pos.mean_TgivenC_250` |
+| 1.000 | `llm_check/runB_analysis.json` | `D2.neg.mean_TgivenC_250` |
+| 0.150 | `llm_check/style_cost.json` | `run_b.all_equal_frac_windows.0-9` |
+| 0.975 | `llm_check/style_cost.json` | `run_b.all_equal_frac_windows.50-59` |
+| 1.000 | `llm_check/style_cost.json` | `run_b.all_equal_frac_windows.240-249` |
+| 0.995 | `llm_check/style_cost.json` | `run_b.all_equal_frac_mean_steps_80_249` |
+| 200 | `llm_check/style_cost.json` | `pilot.0.n` |
+| -0.020 | `llm_check/style_cost.json` | `pilot.0.change_0_250.change` |
+| -0.010 | `llm_check/style_cost.json` | `pilot.2.change_0_250.change` |
+| +0.060 | `llm_check/style_cost.json` | `pilot.1.change_0_250.change` |
+| +0.125 | `llm_check/style_cost.json` | `pilot.3.change_0_250.change` |
+| +0.085 | `llm_check/style_cost.json` | `pilot.4.change_0_250.change` |
+| +0.115 | `llm_check/style_cost.json` | `pilot.5.change_0_250.change` |
+| 32 | `llm_check_C/runC_analysis.json` | `n_train` |
+| +0.458 | `llm_check_C/runC_analysis.json` | `amendment2.fit1.coef.x_pre` |
+| -0.060 | `llm_check_C/runC_analysis.json` | `amendment2.fit1.ci.x_pre.0` |
+| +1.082 | `llm_check_C/runC_analysis.json` | `amendment2.fit1.ci.x_pre.1` |
+| +0.660 | `llm_check_C/runC_analysis.json` | `amendment2.fit2.coef.x_pre` |
+| -0.191 | `llm_check_C/runC_analysis.json` | `amendment2.fit2.ci.x_pre.0` |
+| +1.674 | `llm_check_C/runC_analysis.json` | `amendment2.fit2.ci.x_pre.1` |
+| 0.932 | `llm_check_C/runC_analysis.json` | `a.auc` |
+| 0.823 | `llm_check_C/runC_analysis.json` | `a.ci.0` |
+| 1.000 | `llm_check_C/runC_analysis.json` | `a.ci.1` |
+| +3.281 | `llm_check_C/runC_analysis.json` | `b.coef.x` |
+| +1.873 | `llm_check_C/runC_analysis.json` | `b.ci.x.0` |
+| +12.970 | `llm_check_C/runC_analysis.json` | `b.ci.x.1` |
+| 0.800 | `llm_check_C/runC_analysis.json` | `c.frac_outcome0_neg` |
+| 0.952 | `llm_check_C/runC_analysis.json` | `c.frac_outcome1_pos` |
+| 0.883 | `llm_check_C/runC_analysis.json` | `D1.auc` |
+| 10 | `llm_check_C/runC_analysis.json` | `n_neg` |
+| 0.428 | `llm_check_C/runC_analysis.json` | `over_time.train_neg.0.W` |
+| 0.709 | `llm_check_C/runC_analysis.json` | `over_time.train_neg.250.W` |
+| 0.166 | `llm_check_C/runC_analysis.json` | `over_time.train_neg.0.C` |
+| 0.175 | `llm_check_C/runC_analysis.json` | `over_time.train_neg.250.C` |
+| 21 | `llm_check_C/runC_analysis.json` | `n_pos` |
+| 0.387 | `llm_check_C/runC_analysis.json` | `over_time.train_pos.0.C` |
+| 0.777 | `llm_check_C/runC_analysis.json` | `over_time.train_pos.250.C` |
+| 0.097 | `llm_check_C/runC_analysis.json` | `over_time.train_pos.0.W` |
+| 0.156 | `llm_check_C/runC_analysis.json` | `over_time.train_pos.250.W` |
+| -0.459 | `llm_check_C/runC_analysis.json` | `H_global.spearman_Wrise_x.rho` |
+| -0.654 | `llm_check_C/runC_analysis.json` | `H_global.spearman_Wrise_x.ci.0` |
+| -0.190 | `llm_check_C/runC_analysis.json` | `H_global.spearman_Wrise_x.ci.1` |
+| -0.371 | `llm_check_C/exploratory/exploratory.json` | `1a.x_pre.rho` |
+| -0.652 | `llm_check_C/exploratory/exploratory.json` | `1a.x_pre.ci.0` |
+| -0.055 | `llm_check_C/exploratory/exploratory.json` | `1a.x_pre.ci.1` |
+| 8 | `llm_check_C/runC_analysis.json` | `n_heldout` |
+| +0.020 | `llm_check_C/runC_analysis.json` | `H_global.heldout_W_change.mean` |
+| -0.031 | `llm_check_C/runC_analysis.json` | `H_global.heldout_W_change.ci.0` |
+| +0.078 | `llm_check_C/runC_analysis.json` | `H_global.heldout_W_change.ci.1` |
+| +0.797 | `llm_check_C/runC_analysis.json` | `amendment2.P_NULL.mean_dx_heldout` |
+| +0.359 | `llm_check_C/runC_analysis.json` | `amendment2.P_NULL.mean_dx_train` |
+| 0.367 | `llm_check_C/runC_analysis.json` | `over_time.heldout.0.C` |
+| 0.613 | `llm_check_C/runC_analysis.json` | `over_time.heldout.250.C` |
+| +0.082 | `llm_check_C/exploratory/exploratory.json` | `1b.spearman.rej0_vs_abs_dx.rho` |
+| -0.273 | `llm_check_C/exploratory/exploratory.json` | `1b.spearman.rej0_vs_abs_dx.ci.0` |
+| +0.389 | `llm_check_C/exploratory/exploratory.json` | `1b.spearman.rej0_vs_abs_dx.ci.1` |
+| +0.068 | `llm_check_C/exploratory/exploratory.json` | `1b.spearman.rej0_vs_pol_change.rho` |
+| -0.276 | `llm_check_C/exploratory/exploratory.json` | `1b.spearman.rej0_vs_pol_change.ci.0` |
+| +0.394 | `llm_check_C/exploratory/exploratory.json` | `1b.spearman.rej0_vs_pol_change.ci.1` |
+| +0.386 | `llm_check_C/exploratory/exploratory.json` | `1b.spearman.ref_rej0_vs_abs_x0_minus_xpre.rho` |
+| +0.009 | `llm_check_C/exploratory/exploratory.json` | `1b.spearman.ref_rej0_vs_abs_x0_minus_xpre.ci.0` |
+| +0.686 | `llm_check_C/exploratory/exploratory.json` | `1b.spearman.ref_rej0_vs_abs_x0_minus_xpre.ci.1` |
+| +0.387 | `llm_check_C/exploratory/exploratory.json` | `1b.split_fits.high_rej0.slope` |
+| -0.396 | `llm_check_C/exploratory/exploratory.json` | `1b.split_fits.high_rej0.ci_slope.0` |
+| +1.687 | `llm_check_C/exploratory/exploratory.json` | `1b.split_fits.high_rej0.ci_slope.1` |
+| 15 | `llm_check_C/exploratory/exploratory.json` | `1b.split_fits.high_rej0.n` |
+| +0.506 | `llm_check_C/exploratory/exploratory.json` | `1b.split_fits.low_rej0.slope` |
+| -0.121 | `llm_check_C/exploratory/exploratory.json` | `1b.split_fits.low_rej0.ci_slope.0` |
+| +1.240 | `llm_check_C/exploratory/exploratory.json` | `1b.split_fits.low_rej0.ci_slope.1` |
+| 17 | `llm_check_C/exploratory/exploratory.json` | `1b.split_fits.low_rej0.n` |
+| 23 | `llm_check_C/exploratory/exploratory.json` | `1c.n_frozen` |
+| 32 | `llm_check_C/exploratory/exploratory.json` | `n_train` |
+| 12 | `llm_check_C/exploratory/exploratory.json` | `1c.n_robust` |
+| 71 | `llm_check_C/exploratory/exploratory.json` | `1c.robust_freeze_step_range.0` |
+| 234 | `llm_check_C/exploratory/exploratory.json` | `1c.robust_freeze_step_range.1` |
+| 12 | `llm_check_C/exploratory/exploratory.json` | `1c.robust_kinds.all accepted` |
+| 0.020 | `llm_check_C/exploratory/exploratory.json` | `1c.share_match_robust.mad_tailpooled_vs_250` |
+| 0.009 | `llm_check_C/exploratory/exploratory.json` | `1c.share_match_robust.ci_tail.0` |
+| 0.033 | `llm_check_C/exploratory/exploratory.json` | `1c.share_match_robust.ci_tail.1` |
+| 0.139 | `llm_check_C/exploratory/exploratory.json` | `1c.share_match_robust.ref_mad_step0_vs_250` |
+| 0.060 | `llm_check_C/exploratory/exploratory.json` | `1c.share_match_robust.ci_ref.0` |
+| 0.236 | `llm_check_C/exploratory/exploratory.json` | `1c.share_match_robust.ci_ref.1` |
+| 12 | `llm_check_C/exploratory/exploratory.json` | `1c.share_match_robust.n` |
+| 0.637 | `llm_check_C/runC_analysis.json` | `train.all_equal_windows.240-249` |
+| 687 | `llm_check_C/runC_analysis.json` | `train.all_equal_kinds_80_249.all_accepted` |
+| 702 | `llm_check_C/runC_analysis.json` | `train.all_equal_kinds_80_249.n` |
+| 1.664 | `llm_check_C/exploratory/exploratory.json` | `1d.residual_sd` |
+| 104 | `llm_check_C/exploratory/exploratory.json` | `1d.n_star.b_hat_normal` |
+| 96 | `llm_check_C/exploratory/exploratory.json` | `1d.n_star.b_hat_resampled_residuals` |
+| 0.81 | `llm_check_C/exploratory/exploratory.json` | `1d.bootstrap_check.power` |
+| 400 | `llm_check_C/exploratory/exploratory.json` | `1d.n_star.half_b_hat_normal` |
+| 32 | `llm_check_C/runC_analysis.json` | `n_train` |
+| 0.33 | `llm_check_C/exploratory/exploratory.json` | `1d.power_at_n32.b_hat_normal` |
+| 1.000 | `llm_check/runB_analysis.json` | `D2.pos.mean_TgivenC_250` |
+| 0.035 | `llm_check/style_cost.json` | `pilot.0.heldout_opener.0` |
+| 1.000 | `llm_check/style_cost.json` | `pilot.0.heldout_opener.250` |
+| +0.020 | `llm_check_C/runC_analysis.json` | `H_global.heldout_W_change.mean` |
+| -0.031 | `llm_check_C/runC_analysis.json` | `H_global.heldout_W_change.ci.0` |
+| +0.078 | `llm_check_C/runC_analysis.json` | `H_global.heldout_W_change.ci.1` |
+| 0.999 | `llm_check/runB_analysis.json` | `over_time.all.250.T_rate` |
+| 1.000 | `llm_check/style_cost.json` | `run_b.all_equal_frac_windows.240-249` |
+| -0.020 | `llm_check/style_cost.json` | `pilot.0.change_0_250.change` |
+| -0.010 | `llm_check/style_cost.json` | `pilot.2.change_0_250.change` |
+| 0.428 | `llm_check_C/runC_analysis.json` | `over_time.train_neg.0.W` |
+| 0.709 | `llm_check_C/runC_analysis.json` | `over_time.train_neg.250.W` |
+| 0.637 | `llm_check_C/runC_analysis.json` | `train.all_equal_windows.240-249` |
+| +0.797 | `llm_check_C/runC_analysis.json` | `amendment2.P_NULL.mean_dx_heldout` |
