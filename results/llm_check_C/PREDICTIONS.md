@@ -102,3 +102,17 @@ State in advance: if (b) fails while (a) passes, the verdict is "difficulty, not
     `pool_pass_s`), that is about 560 s per pass.
   - That puts the projection near the 4 h limit. The timing run decides, and the request's rule (> 4 h: stop and
     report) applies unchanged.
+
+## 4. Amendment 1 (after the pre-screen, before any Run C training; no Run C outcome seen)
+
+**What the pre-screen showed.** Under the section-2 rule, three candidates had a W* that is the gold answer in another
+format, because `core.ans` compares strings: question 132 had W* "110.00" for gold "110", 178 had "23.00" for "23", and
+280 had "18.00" for "18". Questions 132 and 280 were eligible and had been selected for training. For them, "W" would be
+the correct answer itself, so the C-vs-W contest would not be a contest between a correct and a false-positive answer.
+
+**Amendment.** W*_q must not be numerically equal to the gold answer (`float(a) == float(gold)`). Everything else in
+sections 1–3 is unchanged. The pool was re-selected with the amended rule, using the same selection code and seeds.
+
+**Not changed, but stated.** C stays `core.v0` (string match after `core.norm`), as preregistered. In the pre-screen,
+39 of 3,072 responses (1.3%) were numerically correct but string-different from gold, e.g. "110.00". Under V_C they are
+class R and rejected, as `v0` rejects them in the pilot.
