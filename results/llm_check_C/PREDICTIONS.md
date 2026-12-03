@@ -116,3 +116,68 @@ sections 1–3 is unchanged. The pool was re-selected with the amended rule, usi
 **Not changed, but stated.** C stays `core.v0` (string match after `core.norm`), as preregistered. In the pre-screen,
 39 of 3,072 responses (1.3%) were numerically correct but string-different from gold, e.g. "110.00". Under V_C they are
 class R and rejected, as `v0` rejects them in the pilot.
+
+## 5. Amendment 2 (after the timing run, before any Run C training; no Run C outcome seen)
+
+**Why.** As noted in section 3 (D1), (a) and (c) can pass with no training effect. A question's sample proportions
+persist from one draw to the next, so the step-250 sign of C − W agrees with x for most questions even if training
+changed nothing. The original rules (section 2, with amendment 1) stay and are still computed and reported. The
+**primary verdict moves to this amendment.**
+
+**As given (verbatim):**
+
+```
+AMENDMENT 2 (primary test = amplification):
+ x_pre = pre-screen x (independent draw); x0 = step-0 pool draw; x250 = step-250 draw.
+ Δx_q = x250_q − x0_q. Fit Δx ~ x_pre (OLS; bootstrap over questions; also fit with acc0 as a covariate).
+ P-AMP (F1 transfers): slope CI > 0 in both fits.
+ P-NULL check: the slope of (x0 − x_pre_resampled?) is NOT computable with 2 pre-training draws; instead
+   report the mean |Δx| for the 8 held-out questions (also never trained on) against the 32 training
+   questions — amplification should be visible in training questions only, or should spread
+   (note which).
+ Polarisation (secondary): the fraction of training questions where max(C,W)/(C+W) increases from step 0 to 250,
+   by x_pre half.
+ Verdict: "amplification" if P-AMP holds; "persistence only" if (a)/(c) pass but P-AMP fails;
+   "neither" otherwise.
+```
+
+**Operational definitions:**
+
+- **x_pre** is `questions[q].x` in `results/llm_check_C/pool.json`. It comes from the pre-screen, uses the amended W*,
+  and uses the same smoothing: log((C + 0.5) / (W + 0.5)) over 32 samples.
+- **x0 and x250** are computed the same way from the step-0 and step-250 samples. **Δx_q = x250_q − x0_q.**
+- **Why x_pre is the regressor.** It is a draw independent of x0. Regressing Δx on x0 would build in a negative slope by
+  regression to the mean, because x0 appears in Δx with a minus sign. With no training effect, x250 and x0 are two
+  independent draws from the same policy, so E[Δx | x_pre] = 0 and the slope is 0.
+  - Ceiling caveat: with 32 samples and +0.5 smoothing, x lies in [−4.17, +4.17]. A question already near a bound
+    cannot move much further, which can only shrink a positive slope.
+- **Fits.** Both use the 32 training questions.
+  - Fit 1: Δx ~ 1 + x_pre.
+  - Fit 2: Δx ~ 1 + x_pre + acc0, where acc0 = C/32 in the step-0 sample, as in section 2.
+  - Estimation is ordinary least squares.
+  - CI: a 95% percentile bootstrap over questions with 10,000 replicates and `numpy.random.default_rng(2024)`. The same
+    resampled question sets are used for both fits. A replicate with a singular design is dropped and counted.
+- **P-AMP** holds iff the x_pre coefficient's CI lower bound is > 0 in **both** fits.
+- **P-NULL check** (reported, not part of the verdict).
+  - Report the mean |Δx| over the 8 held-out questions and over the 32 training questions, each with a bootstrap CI over
+    its own questions, and the difference (training − held-out) with a CI from independent resampling of the two sets.
+  - Also report Δx against x_pre for the held-out questions, as an OLS slope. It is descriptive: n = 8.
+  - The two readings: "training only" if the difference's CI is above 0; "spreads" if the held-out mean |Δx| has a CI
+    above that of a no-change benchmark. That benchmark is not available, so the held-out value is reported as is,
+    and the README notes which reading the numbers favour, without a rule.
+- **Polarisation** (secondary). For each training question, m = max(C, W) / (C + W) at step 0 and step 250.
+  - "Increases" means m(250) > m(0), strictly.
+  - A question with C + W = 0 at either step is excluded and counted.
+  - Report the fraction per x_pre half (x_pre < 0, x_pre > 0) and overall.
+- **Primary verdict**, decided in this order:
+  1. "amplification" if P-AMP holds;
+  2. otherwise "persistence only" if (a) and (c) both pass (*choice*: "(a)/(c) pass" is read as both passing);
+  3. otherwise "neither".
+- The section-2 verdict is still reported, labelled as the original rule.
+
+**Run conditions (given with this amendment).**
+- The time limit is raised to 4.5 h, and all 4 sampling passes are kept. The committed timing run projects 4.06 h
+  (`results/llm_check_C/runC/timing.json` `projected_total_s`), so it is a GO under 4.5 h; no new timing run is done.
+- Abort and report if, at any step ≥ 30, the running mean of training-step time over the steps completed so far
+  exceeds 60 s.
+- Everything else is as in sections 2 and 4.
