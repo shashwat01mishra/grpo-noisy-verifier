@@ -1,0 +1,31 @@
+{
+ "sample_pass_s": 462.2593801021576,
+ "n_questions_per_pass": 40,
+ "step_s": [
+  52.73744010925293,
+  49.35466194152832,
+  50.757994651794434
+ ],
+ "mean_step_s": 50.950032234191895,
+ "ckpt_s": 0.2847421169281006,
+ "opener_s": 1.572279930114746,
+ "n_sample_passes": 4,
+ "n_steps": 250,
+ "n_ckpts": 12,
+ "projected_total_s": 14630.841762542725,
+ "limit_s": 14400,
+ "go": false,
+ "pass_train_rates": {
+  "C": 0.314453125,
+  "W": 0.2060546875,
+  "R": 0.4794921875
+ },
+ "pass_heldout_rates": {
+  "C": 0.3671875,
+  "W": 0.109375,
+  "R": 0.5234375
+ },
+ "peak_mps_gb": 7.142637568,
+ "time": "2026-12-03 05:58:46",
+ "note": "timing run from the shared init; its samples are discarded (the real run draws its own step-0 sample)"
+}
