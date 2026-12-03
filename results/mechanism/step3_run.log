@@ -1,0 +1,25 @@
+  sgd G=4 step: 30 runs, 0.14 ms/batch all active, worst case 0.5 min
+  sgd G=4 skip: 30 runs, 0.14 ms/batch all active, worst case 0.5 min
+  sgd G=8 step: 30 runs, 0.21 ms/batch all active, worst case 0.7 min
+  sgd G=8 skip: 30 runs, 0.21 ms/batch all active, worst case 0.7 min
+  sgd G=16 step: 30 runs, 0.36 ms/batch all active, worst case 1.2 min
+  sgd G=16 skip: 30 runs, 0.36 ms/batch all active, worst case 1.2 min
+  eps G=4 step: 210 runs, 0.97 ms/batch all active, worst case 3.2 min
+  eps G=4 skip: 210 runs, 0.98 ms/batch all active, worst case 3.3 min
+  worst case total (every run to the cap): 11.3 min
+  target 2174.0: SGD lr 0.0871816 median 2176.5 (32 evaluations)
+  target 249.0: SGD lr 0.794651 median 249.0 (33 evaluations)
+  target 12.0: SGD lr 52.0239 median 11.5 (38 evaluations)
+  SGD G=4 step: 2,945 batches, 0s
+  SGD G=4 skip: 2,945 batches, 0s
+  SGD G=8 step: 2,341 batches, 0s
+  SGD G=8 skip: 2,341 batches, 0s
+  SGD G=16 step: 2,241 batches, 0s
+  SGD G=16 skip: 2,241 batches, 0s
+    G=4 step: batch 20,000, active 10/210, 4s
+    G=4 step: batch 40,000, active 10/210, 6s
+  eps G=4 step: 51,088 batches, 8s
+    G=4 skip: batch 20,000, active 10/210, 4s
+    G=4 skip: batch 40,000, active 10/210, 6s
+  eps G=4 skip: 51,376 batches, 8s
+step3: P3 ci>0 18/18, sgd>=adam 16/18 -> FAIL; P4 nondec 0/6, contains0 4/6 -> FAIL; 46s

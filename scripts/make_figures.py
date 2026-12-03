@@ -194,7 +194,7 @@ def fig3():
 
 if __name__ == "__main__":
     fig1(); fig2(); fig3()
-    # ---- always-true notes about what the figures are (see also NUMBERS_LOCK.md)
+    # ---- always-true notes about what the figures are
     note("fig1A: gap = accept − true_acc per step (64 responses/step), shown as a trailing "
          f"{ROLL}-step mean (complete windows only, first point at step {ROLL - 1}); raw per-step values are in the run.log files.")
     note("fig1B/fig2: step 250 = after all 250 updates; steps in the logs are numbered 0–249 and held-out/opener records are written at step 0, 50/10, …, 250. "

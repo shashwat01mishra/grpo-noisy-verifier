@@ -1,0 +1,10 @@
+W1202 12:48:19.136000 85111 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Using the latest cached version of the dataset since openai/gsm8k couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'main' at /Users/shashwat/.cache/huggingface/datasets/openai___gsm8k/main/0.0.0/740312add88f781978c0658806c59bc2815b9866 (last modified on Mon Nov 16 01:20:07 2026).
+Using the latest cached version of the dataset since openai/gsm8k couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'main' at /Users/shashwat/.cache/huggingface/datasets/openai___gsm8k/main/0.0.0/740312add88f781978c0658806c59bc2815b9866 (last modified on Mon Nov 16 01:20:07 2026).
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<03:34,  1.35it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 389.28it/s]
+step 0: 50.2s (gen 29.6, bwd 20.6), opener 0.078
+step 1: 49.2s (gen 28.4, bwd 20.7), opener 0.125
+step 2: 49.4s (gen 28.6, bwd 20.8), opener 0.234
+pool pass 448s, mean step 49.6s, ckpt 0.3s, opener 1.6s -> projected total 3.95 h (limit 4 h): GO

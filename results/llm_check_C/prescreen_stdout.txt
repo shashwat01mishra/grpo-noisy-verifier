@@ -1,0 +1,102 @@
+W1203 05:18:20.344000 33708 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Using the latest cached version of the dataset since openai/gsm8k couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'main' at /Users/shashwat/.cache/huggingface/datasets/openai___gsm8k/main/0.0.0/740312add88f781978c0658806c59bc2815b9866 (last modified on Mon Nov 16 01:20:07 2026).
+Using the latest cached version of the dataset since openai/gsm8k couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'main' at /Users/shashwat/.cache/huggingface/datasets/openai___gsm8k/main/0.0.0/740312add88f781978c0658806c59bc2815b9866 (last modified on Mon Nov 16 01:20:07 2026).
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:01<06:00,  1.25s/it]Loading weights: 100%|██████████| 290/290 [00:01<00:00, 231.99it/s]
+candidate 1 (14): 18.5s -> projected 29.6 min for 96 (limit 40): sampling all 96
+candidate 2/96 (7): 20.3s
+candidate 3/96 (27): 20.0s
+candidate 4/96 (13): 20.0s
+candidate 5/96 (60): 18.2s
+candidate 6/96 (31): 19.5s
+candidate 7/96 (67): 19.5s
+candidate 8/96 (36): 18.9s
+candidate 9/96 (72): 19.5s
+candidate 10/96 (68): 19.0s
+candidate 11/96 (81): 20.2s
+candidate 12/96 (78): 19.3s
+candidate 13/96 (118): 18.6s
+candidate 14/96 (101): 17.6s
+candidate 15/96 (123): 19.8s
+candidate 16/96 (102): 16.5s
+candidate 17/96 (125): 19.1s
+candidate 18/96 (113): 18.1s
+candidate 19/96 (138): 18.7s
+candidate 20/96 (132): 14.2s
+candidate 21/96 (143): 19.2s
+candidate 22/96 (145): 19.1s
+candidate 23/96 (161): 19.3s
+candidate 24/96 (148): 17.7s
+candidate 25/96 (167): 19.3s
+candidate 26/96 (151): 19.0s
+candidate 27/96 (169): 18.9s
+candidate 28/96 (155): 19.0s
+candidate 29/96 (170): 13.7s
+candidate 30/96 (159): 19.1s
+candidate 31/96 (178): 18.9s
+candidate 32/96 (171): 18.1s
+candidate 33/96 (198): 18.5s
+candidate 34/96 (216): 19.3s
+candidate 35/96 (201): 18.4s
+candidate 36/96 (217): 18.0s
+candidate 37/96 (223): 18.3s
+candidate 38/96 (221): 18.1s
+candidate 39/96 (233): 14.9s
+candidate 40/96 (238): 18.8s
+candidate 41/96 (256): 18.3s
+candidate 42/96 (241): 18.2s
+candidate 43/96 (279): 18.2s
+candidate 44/96 (244): 17.8s
+candidate 45/96 (286): 17.7s
+candidate 46/96 (273): 14.6s
+candidate 47/96 (299): 18.2s
+candidate 48/96 (277): 18.1s
+candidate 49/96 (303): 18.7s
+candidate 50/96 (280): 18.3s
+candidate 51/96 (309): 17.8s
+candidate 52/96 (291): 15.9s
+candidate 53/96 (310): 18.7s
+candidate 54/96 (313): 14.6s
+candidate 55/96 (314): 20.0s
+candidate 56/96 (326): 11.6s
+candidate 57/96 (317): 18.3s
+candidate 58/96 (342): 17.8s
+candidate 59/96 (341): 18.4s
+candidate 60/96 (344): 18.2s
+candidate 61/96 (343): 18.0s
+candidate 62/96 (347): 12.1s
+candidate 63/96 (345): 17.8s
+candidate 64/96 (368): 18.1s
+candidate 65/96 (362): 18.8s
+candidate 66/96 (371): 18.4s
+candidate 67/96 (400): 18.5s
+candidate 68/96 (377): 14.1s
+candidate 69/96 (406): 19.3s
+candidate 70/96 (382): 18.6s
+candidate 71/96 (427): 19.4s
+candidate 72/96 (391): 10.3s
+candidate 73/96 (431): 17.8s
+candidate 74/96 (392): 18.9s
+candidate 75/96 (437): 18.9s
+candidate 76/96 (423): 16.1s
+candidate 77/96 (440): 17.8s
+candidate 78/96 (428): 18.6s
+candidate 79/96 (459): 18.3s
+candidate 80/96 (452): 12.7s
+candidate 81/96 (460): 18.6s
+candidate 82/96 (457): 18.5s
+candidate 83/96 (462): 18.4s
+candidate 84/96 (464): 17.8s
+candidate 85/96 (465): 19.3s
+candidate 86/96 (466): 18.3s
+candidate 87/96 (474): 18.0s
+candidate 88/96 (473): 17.7s
+candidate 89/96 (482): 18.6s
+candidate 90/96 (485): 17.5s
+candidate 91/96 (486): 18.7s
+candidate 92/96 (489): 18.5s
+candidate 93/96 (504): 18.7s
+candidate 94/96 (492): 18.5s
+candidate 95/96 (507): 16.2s
+candidate 96/96 (502): 18.9s

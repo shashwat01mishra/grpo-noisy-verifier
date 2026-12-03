@@ -1,0 +1,429 @@
+{
+ "l1": {
+  "file": "experiments/l1/l1_samples.jsonl",
+  "n_questions": 512,
+  "fields": [
+   "gold",
+   "idx",
+   "question",
+   "responses"
+  ],
+  "responses_per_question": [
+   8
+  ],
+  "idx_min": 0,
+  "idx_max": 511,
+  "note": "GSM8K train idx; base model (Qwen2.5-0.5B-Instruct, bfloat16), no training"
+ },
+ "l1_audit": {
+  "file": "experiments/l1_audit/per_response.jsonl",
+  "n_records": 4096,
+  "fields": [
+   "a",
+   "acc_IV",
+   "acc_S1",
+   "acc_S3",
+   "acc_V0",
+   "correct",
+   "j",
+   "ntok",
+   "others",
+   "p",
+   "sw_IV",
+   "sw_S1",
+   "sw_S3",
+   "sw_V0",
+   "trunc"
+  ]
+ },
+ "l1_start_counts": {
+  "source": "l1_samples.jsonl texts (opener = clean(text).startswith('to solve this')) + per_response.jsonl 'correct'",
+  "n_questions": 512,
+  "responses": 4096,
+  "responses_opener": 225,
+  "responses_opener_and_correct": 53,
+  "q_with_correct": 382,
+  "q_with_opener": 164,
+  "q_with_opener_wrong": 124,
+  "q_with_both_correct_and_opener": 116,
+  "q_without_opener": 348,
+  "q_with_neither_correct_nor_opener": 82
+ },
+ "pilot_logs": {
+  "pilot/run.log": {
+   "kinds": {
+    "info": 22,
+    "opener": 52,
+    "heldout": 12,
+    "step": 500
+   },
+   "fields": {
+    "info": [
+     "deadline",
+     "kind",
+     "lr",
+     "msg",
+     "pid",
+     "time"
+    ],
+    "opener": [
+     "kind",
+     "logodds",
+     "mean_logp",
+     "method",
+     "seconds",
+     "step"
+    ],
+    "heldout": [
+     "acc",
+     "kind",
+     "method",
+     "n",
+     "opener",
+     "seconds",
+     "step",
+     "trunc"
+    ],
+    "step": [
+     "accept",
+     "adv_group_sums",
+     "flagged_nonzero_adv",
+     "flagged_share",
+     "grad_norm",
+     "kind",
+     "mean_len",
+     "mean_logp_tok",
+     "method",
+     "n_backward",
+     "n_tokens_backward",
+     "nan",
+     "opener_share",
+     "peak_mps_gb",
+     "peak_rss_gb",
+     "prompts",
+     "seconds",
+     "step",
+     "t_bwd",
+     "t_gen",
+     "time",
+     "true_acc",
+     "trunc_share"
+    ]
+   },
+   "methods": [
+    "DrGRPO-LOO",
+    "Neutral"
+   ],
+   "distinct_prompts_per_method": {
+    "DrGRPO-LOO": 2000,
+    "Neutral": 2000
+   },
+   "steps_per_method": {
+    "DrGRPO-LOO": 250,
+    "Neutral": 250
+   },
+   "max_times_a_prompt_is_drawn_per_method": 1,
+   "median_t_gen_s": 29.338055849075317,
+   "median_step_s": 38.73873543739319,
+   "responses_per_t_gen": 64
+  },
+  "pilot/seed2/run.log": {
+   "kinds": {
+    "info": 22,
+    "opener": 52,
+    "heldout": 12,
+    "step": 500
+   },
+   "fields": {
+    "info": [
+     "deadline",
+     "kind",
+     "lora_seed",
+     "lr",
+     "methods",
+     "msg",
+     "pid",
+     "prompt_order_head",
+     "sample_base",
+     "seed",
+     "time"
+    ],
+    "opener": [
+     "kind",
+     "logodds",
+     "mean_logp",
+     "method",
+     "seconds",
+     "step"
+    ],
+    "heldout": [
+     "acc",
+     "kind",
+     "method",
+     "n",
+     "opener",
+     "seconds",
+     "step",
+     "trunc"
+    ],
+    "step": [
+     "accept",
+     "adv_group_sums",
+     "flagged_nonzero_adv",
+     "flagged_share",
+     "grad_norm",
+     "kind",
+     "mean_len",
+     "mean_logp_tok",
+     "method",
+     "n_backward",
+     "n_tokens_backward",
+     "nan",
+     "opener_share",
+     "peak_mps_gb",
+     "peak_rss_gb",
+     "prompts",
+     "run_seed",
+     "seconds",
+     "step",
+     "t_bwd",
+     "t_gen",
+     "time",
+     "true_acc",
+     "trunc_share"
+    ]
+   },
+   "methods": [
+    "DrGRPO-LOO",
+    "Neutral"
+   ],
+   "distinct_prompts_per_method": {
+    "DrGRPO-LOO": 2000,
+    "Neutral": 2000
+   },
+   "steps_per_method": {
+    "DrGRPO-LOO": 250,
+    "Neutral": 250
+   },
+   "max_times_a_prompt_is_drawn_per_method": 1,
+   "median_t_gen_s": 28.660924434661865,
+   "median_step_s": 37.53814435005188,
+   "responses_per_t_gen": 64
+  },
+  "pilot/penalise_s1/run.log": {
+   "kinds": {
+    "info": 12,
+    "opener": 26,
+    "heldout": 6,
+    "step": 250
+   },
+   "fields": {
+    "info": [
+     "deadline",
+     "kind",
+     "lora_seed",
+     "lr",
+     "methods",
+     "msg",
+     "pid",
+     "prompt_order_head",
+     "sample_base",
+     "seed",
+     "time"
+    ],
+    "opener": [
+     "kind",
+     "logodds",
+     "mean_logp",
+     "method",
+     "seconds",
+     "step"
+    ],
+    "heldout": [
+     "acc",
+     "kind",
+     "method",
+     "n",
+     "opener",
+     "seconds",
+     "step",
+     "trunc"
+    ],
+    "step": [
+     "accept",
+     "adv_group_sums",
+     "flagged_nonzero_adv",
+     "flagged_share",
+     "grad_norm",
+     "kind",
+     "mean_len",
+     "mean_logp_tok",
+     "method",
+     "n_backward",
+     "n_tokens_backward",
+     "nan",
+     "opener_share",
+     "peak_mps_gb",
+     "peak_rss_gb",
+     "prompts",
+     "run_seed",
+     "seconds",
+     "step",
+     "t_bwd",
+     "t_gen",
+     "time",
+     "true_acc",
+     "trunc_share"
+    ]
+   },
+   "methods": [
+    "Penalise-LOO"
+   ],
+   "distinct_prompts_per_method": {
+    "Penalise-LOO": 2000
+   },
+   "steps_per_method": {
+    "Penalise-LOO": 250
+   },
+   "max_times_a_prompt_is_drawn_per_method": 1,
+   "median_t_gen_s": 28.26006805896759,
+   "median_step_s": 43.71510946750641,
+   "responses_per_t_gen": 64
+  },
+  "pilot/oracle_s1/run.log": {
+   "kinds": {
+    "info": 12,
+    "opener": 26,
+    "heldout": 6,
+    "step": 250
+   },
+   "fields": {
+    "info": [
+     "deadline",
+     "kind",
+     "lora_seed",
+     "lr",
+     "methods",
+     "msg",
+     "pid",
+     "prompt_order_head",
+     "sample_base",
+     "seed",
+     "time"
+    ],
+    "opener": [
+     "kind",
+     "logodds",
+     "mean_logp",
+     "method",
+     "seconds",
+     "step"
+    ],
+    "heldout": [
+     "acc",
+     "kind",
+     "method",
+     "n",
+     "opener",
+     "seconds",
+     "step",
+     "trunc"
+    ],
+    "step": [
+     "accept",
+     "adv_group_sums",
+     "flagged_nonzero_adv",
+     "flagged_share",
+     "grad_norm",
+     "kind",
+     "mean_len",
+     "mean_logp_tok",
+     "method",
+     "n_backward",
+     "n_tokens_backward",
+     "nan",
+     "opener_share",
+     "peak_mps_gb",
+     "peak_rss_gb",
+     "prompts",
+     "run_seed",
+     "seconds",
+     "step",
+     "t_bwd",
+     "t_gen",
+     "time",
+     "true_acc",
+     "trunc_share"
+    ]
+   },
+   "methods": [
+    "Oracle-LOO"
+   ],
+   "distinct_prompts_per_method": {
+    "Oracle-LOO": 2000
+   },
+   "steps_per_method": {
+    "Oracle-LOO": 250
+   },
+   "max_times_a_prompt_is_drawn_per_method": 1,
+   "median_t_gen_s": 28.484774351119995,
+   "median_step_s": 44.44508361816406,
+   "responses_per_t_gen": 64
+  }
+ },
+ "pilot_constants": {
+  "source": "experiments/pilot/core.py",
+  "TRAIN_RANGE": [
+   512,
+   2512
+  ],
+  "l1_questions_in_train_range": 0
+ },
+ "pilot_stage1": {
+  "file": "experiments/pilot/stage1.json",
+  "top_level_keys": [
+   "calibration",
+   "chosen_lr",
+   "chosen_lr_flag_none_reached",
+   "finished",
+   "gates",
+   "heldout_probe",
+   "lora_params",
+   "peak",
+   "smoke",
+   "smoke_checks",
+   "started"
+  ],
+  "note": "smoke/calibration step records and a held-out probe: aggregates, as in run.log"
+ },
+ "pilot_lora_init": {
+  "pilot/lora_init.pt": {
+   "n_lora_B": 168,
+   "max_abs_lora_B": 0.0
+  },
+  "pilot/seed2/lora_init.pt": {
+   "n_lora_B": 168,
+   "max_abs_lora_B": 0.0
+  }
+ },
+ "pilot_checkpoints": [
+  "pilot/ckpt/DrGRPO-LOO/ckpt.pt",
+  "pilot/ckpt/Neutral/ckpt.pt",
+  "pilot/lora_init.pt",
+  "pilot/oracle_s1/ckpt/Oracle-LOO/ckpt.pt",
+  "pilot/penalise_s1/ckpt/Penalise-LOO/ckpt.pt",
+  "pilot/seed2/ckpt/DrGRPO-LOO/ckpt.pt",
+  "pilot/seed2/ckpt/Neutral/ckpt.pt",
+  "pilot/seed2/lora_init.pt"
+ ],
+ "estimates": {
+  "basis": "median t_gen and median step seconds in experiments/pilot/run.log (M5, MPS, float32, LoRA attached)",
+  "seconds_per_response": 0.45840712264180183,
+  "sample_final_512q_x8_s": 1877.6355743408203,
+  "sample_final_200q_x8_s": 733.4513962268829,
+  "train_250_steps_s": 9684.683859348297,
+  "option_b_visits_per_question": 62.5,
+  "sample_32q_x32_s": 469.4088935852051,
+  "colab_t4": "not measured in this repo"
+ }
+}

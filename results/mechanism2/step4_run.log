@@ -1,0 +1,49 @@
+  eps replay step lr=0.005 eps=1e-08: median batches 2789
+  eps replay step lr=0.005 eps=1e-06: median batches 2789
+  eps replay step lr=0.005 eps=0.0001: median batches 2794
+  eps replay step lr=0.005 eps=0.001: median batches 2814
+  eps replay step lr=0.005 eps=0.01: median batches 3174
+  eps replay step lr=0.005 eps=0.1: median batches 6683
+  eps replay step lr=0.005 eps=1.0: median batches 46417
+  eps replay step lr=0.05 eps=1e-08: median batches 338
+  eps replay step lr=0.05 eps=1e-06: median batches 338
+  eps replay step lr=0.05 eps=0.0001: median batches 339
+  eps replay step lr=0.05 eps=0.001: median batches 339
+  eps replay step lr=0.05 eps=0.01: median batches 362
+  eps replay step lr=0.05 eps=0.1: median batches 810
+  eps replay step lr=0.05 eps=1.0: median batches 4638
+  eps replay step lr=0.5 eps=1e-08: median batches 24
+  eps replay step lr=0.5 eps=1e-06: median batches 24
+  eps replay step lr=0.5 eps=0.0001: median batches 24
+  eps replay step lr=0.5 eps=0.001: median batches 22
+  eps replay step lr=0.5 eps=0.01: median batches 24
+  eps replay step lr=0.5 eps=0.1: median batches 57
+  eps replay step lr=0.5 eps=1.0: median batches 494
+  eps replay skip lr=0.005 eps=1e-08: median batches 2919
+  eps replay skip lr=0.005 eps=1e-06: median batches 2919
+  eps replay skip lr=0.005 eps=0.0001: median batches 2928
+  eps replay skip lr=0.005 eps=0.001: median batches 2934
+  eps replay skip lr=0.005 eps=0.01: median batches 3298
+  eps replay skip lr=0.005 eps=0.1: median batches 7090
+  eps replay skip lr=0.005 eps=1.0: median batches 46672
+  eps replay skip lr=0.05 eps=1e-08: median batches 346
+  eps replay skip lr=0.05 eps=1e-06: median batches 346
+  eps replay skip lr=0.05 eps=0.0001: median batches 356
+  eps replay skip lr=0.05 eps=0.001: median batches 351
+  eps replay skip lr=0.05 eps=0.01: median batches 386
+  eps replay skip lr=0.05 eps=0.1: median batches 833
+  eps replay skip lr=0.05 eps=1.0: median batches 4673
+  eps replay skip lr=0.5 eps=1e-08: median batches 28
+  eps replay skip lr=0.5 eps=1e-06: median batches 28
+  eps replay skip lr=0.5 eps=0.0001: median batches 30
+  eps replay skip lr=0.5 eps=0.001: median batches 28
+  eps replay skip lr=0.5 eps=0.01: median batches 36
+  eps replay skip lr=0.5 eps=0.1: median batches 88
+  eps replay skip lr=0.5 eps=1.0: median batches 504
+  step lr=0.005: knee 0.01 median sqrt(vhat_w) 0.0263 ratio 0.3805739098297312 ok True
+  step lr=0.05: knee 0.01 median sqrt(vhat_w) 0.0274 ratio 0.3649394908509913 ok True
+  step lr=0.5: knee 1.0 median sqrt(vhat_w) 0.0416 ratio 24.012049067584364 ok False
+  skip lr=0.005: knee 0.001 median sqrt(vhat_w) 0.0271 ratio 0.03694615580967045 ok False
+  skip lr=0.05: knee 0.01 median sqrt(vhat_w) 0.0289 ratio 0.3454635792657694 ok True
+  skip lr=0.5: knee 1.0 median sqrt(vhat_w) 0.0428 ratio 23.38230706425121 ok False
+step4: 3/6 -> FAIL; repro {'slope_point_equal': 42, 'slope_ci_equal': 42, 'max_abs_slope_diff': 0.0, 'n': 42}; 56s
