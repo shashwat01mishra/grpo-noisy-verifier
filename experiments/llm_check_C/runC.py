@@ -162,14 +162,18 @@ def timing():
           f" -> projected total {proj / 3600:.2f} h (limit {LIMIT_S / 3600:.0f} h): {'GO' if out['go'] else 'STOP'}")
 
 
-def run(resume):
+def run(resume, limit_h=None, abort_mean_s=None, abort_after=30):
     os.makedirs(OUT, exist_ok=True)
     logp = os.path.join(OUT, "run.log")
+    if limit_h is not None:                                   # amendment 2: GO decision from the committed timing run
+        tj = json.load(open(os.path.join(OUT, "timing.json")))
+        if tj["projected_total_s"] > limit_h * 3600:
+            sys.exit(f"projected {tj['projected_total_s'] / 3600:.2f} h > limit {limit_h} h: STOP")
     if os.path.exists(os.path.join(CKPT, METHOD, "ckpt.pt")) and not resume:
         sys.exit("checkpoint exists; pass --resume (or delete experiments/llm_check_C/runC_ckpt to start over)")
     model, init = setup()
     opt, s = C.load_ckpt(CKPT, METHOD, model, init, LR)
-    done = set()
+    done, step_secs = set(), {}
     if os.path.exists(logp):
         for line in open(logp):
             try:
@@ -178,7 +182,10 @@ def run(resume):
                 continue
             if r["kind"] in ("opener", "sample"):
                 done.add((r["kind"], r.get("step", r.get("at"))))
-    log_line(logp, dict(kind="info", msg="resume" if s else "start", from_step=s, lr=LR, method=METHOD, run_seed=RUN_SEED,
+            if r["kind"] == "step" and r["step"] < s:
+                step_secs[r["step"]] = r["seconds"]
+    log_line(logp, dict(kind="info", msg="resume" if s else "start", from_step=s, limit_h=limit_h, abort_mean_s=abort_mean_s,
+                        abort_after=abort_after, lr=LR, method=METHOD, run_seed=RUN_SEED,
                         sample_base=C.SAMPLE_BASE, lora_seed=C.LORA_SEED, order_seed=ORDER_SEED, pool_seed=POOL_SEED,
                         train_ids=TRAIN_IDS, heldout_ids=HELD_IDS, wstar={str(k): v for k, v in WSTAR.items()},
                         prompt_order_head=C.PROMPT_ORDER[:16], pid=os.getpid(), time=time.strftime("%Y-%m-%d %H:%M:%S")))
@@ -200,6 +207,13 @@ def run(resume):
         log_line(logp, rec)
         if s % CKPT_EVERY == 0 or s in SAMPLE_AT:
             C.save_ckpt(CKPT, METHOD, model, opt, s)
+        step_secs[s - 1] = rec["seconds"]
+        if abort_mean_s is not None and s - 1 >= abort_after:
+            m = float(np.mean(list(step_secs.values())))
+            if m > abort_mean_s:
+                log_line(logp, dict(kind="info", msg="abort", reason=f"running mean step time {m:.1f} s > {abort_mean_s} s at step {s - 1}",
+                                    step=s - 1, time=time.strftime("%Y-%m-%d %H:%M:%S")))
+                sys.exit(f"ABORT: running mean step time {m:.1f} s > {abort_mean_s} s at step {s - 1}")
         print(f"step {s - 1}: {rec['seconds']:.1f}s accept {rec['accept']:.3f} true {rec['true_acc']:.3f} "
               f"all-equal {rec['all_equal_frac']:.3f} loss {rec['loss']:+.3f}", flush=True)
     log_line(logp, dict(kind="info", msg="done", steps=s, seconds_this_process=time.time() - t_start,
@@ -210,5 +224,8 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("mode", choices=["time", "run"])
     ap.add_argument("--resume", action="store_true")
+    ap.add_argument("--limit-h", type=float, default=None, help="refuse to start if timing.json projects more than this")
+    ap.add_argument("--abort-mean-s", type=float, default=None, help="abort if the running mean step time exceeds this ...")
+    ap.add_argument("--abort-after", type=int, default=30, help="... at any step >= this")
     a = ap.parse_args()
-    timing() if a.mode == "time" else run(a.resume)
+    timing() if a.mode == "time" else run(a.resume, a.limit_h, a.abort_mean_s, a.abort_after)
