@@ -5,8 +5,11 @@ Reads results/llm_check_C/runC/run.log (step records; last record per step, as e
 group of G = 8 by its C/W/R counts: all W*, all C, all accepted but mixed C and W*, all rejected, or mixed (carries
 gradient). Writes notes/run_c_all_wstar.json and notes/run_c_all_wstar.png.
 
-Usage (repo root): experiments/l1/.venv/bin/python -I experiments/llm_check_C/all_wstar.py
+Usage (repo root): experiments/l1/.venv/bin/python -I experiments/llm_check_C/all_wstar.py [--log RUN_LOG --out PREFIX]
+  default: the original Run C log -> notes/run_c_all_wstar.{json,png}
+  e.g. --log results/llm_check_C_seeds/seed2/run.log --out results/llm_check_C_seeds/seed2/all_wstar
 """
+import argparse
 import json
 import os
 
@@ -36,6 +39,15 @@ def kind(g):
 
 
 def main():
+    global LOG, OUT_J, OUT_P
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--log", default=None)
+    ap.add_argument("--out", default=None, help="output prefix; writes PREFIX.json and PREFIX.png")
+    a = ap.parse_args()
+    if a.log:
+        LOG = a.log
+    if a.out:
+        OUT_J, OUT_P = a.out + ".json", a.out + ".png"
     recs = {}
     for line in open(LOG):
         try:
@@ -57,7 +69,7 @@ def main():
     fw = np.array([p["all_W"] for p in per])
     win = {f"{a}-{a + 9}": float(fw[a:a + 10].mean()) for a in (0, 20, 50, 80, 160, 240)}
     tot = {k: int(round(sum(p[k] * p["n_groups"] for p in per if 80 <= p["step"] <= 249))) for k in KINDS}
-    out = dict(source="results/llm_check_C/runC/run.log", n_steps=len(steps), groups_per_step=per[0]["n_groups"],
+    out = dict(source=os.path.relpath(LOG, ROOT), n_steps=len(steps), groups_per_step=per[0]["n_groups"],
                all_W_windows=win, all_W_mean_80_249=float(fw[80:250].mean()), counts_80_249=tot,
                first_step_with_all_W=int(np.argmax(fw > 0)) if fw.any() else None, per_step=per)
     with open(OUT_J, "w") as f:
@@ -72,7 +84,7 @@ def main():
     ax.text(len(steps) - 1, roll[-40:].max() + 0.04, "10-step mean", color=ink, fontsize=9, ha="right")
     ax.set_xlim(0, len(steps) - 1); ax.set_ylim(0, max(0.5, fw.max() + 0.05))
     ax.set_xlabel("training step", color=ink2, fontsize=9); ax.set_ylabel("fraction of groups", color=ink2, fontsize=9)
-    ax.set_title("Run C: groups in which all 8 samples end in W* (8 groups per step; faint = per step)",
+    ax.set_title(f"{os.path.relpath(LOG, ROOT)}: groups in which all 8 samples end in W* (faint = per step)",
                  color=ink, fontsize=10, loc="left")
     ax.grid(axis="y", color=grid, lw=0.8); ax.set_axisbelow(True)
     for s in ("top", "right"):

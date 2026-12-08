@@ -13,6 +13,7 @@ import os
 import random
 import re
 import resource
+import shutil
 import time
 
 for _k in ("HF_HUB_OFFLINE", "HF_DATASETS_OFFLINE", "TRANSFORMERS_OFFLINE"):
@@ -346,11 +347,25 @@ def ckpt_dir(root, method):
     return d
 
 
+KEEP_EVERY = 25                    # also keep ckpt_step{NNNN}.pt at every multiple of this step (0 = keep none)
+
+
 def save_ckpt(root, method, model, opt, step):
+    """Write <root>/<method>/ckpt.pt (the rolling latest, which load_ckpt resumes from) and, when step is a positive
+    multiple of KEEP_EVERY, keep a copy ckpt_step{step:04d}.pt that later saves do not overwrite."""
     d = ckpt_dir(root, method)
     tmp = os.path.join(d, "ckpt.tmp")
+    latest = os.path.join(d, "ckpt.pt")
     torch.save(dict(lora=lora_state(model), opt=opt.state_dict(), step=step), tmp)
-    os.replace(tmp, os.path.join(d, "ckpt.pt"))             # atomic: a crash never leaves a half file
+    os.replace(tmp, latest)                                  # atomic: a crash never leaves a half file
+    if KEEP_EVERY and step > 0 and step % KEEP_EVERY == 0:
+        kept = os.path.join(d, f"ckpt_step{step:04d}.pt")
+        if os.path.exists(kept):                             # a resume that re-saves the same step
+            os.remove(kept)
+        try:
+            os.link(latest, kept)                            # no copy; the next os.replace gives ckpt.pt a new inode
+        except OSError:
+            shutil.copy2(latest, kept)
     with open(os.path.join(d, "meta.json"), "w") as f:
         json.dump(dict(step=step, time=time.strftime("%Y-%m-%d %H:%M:%S")), f)
 
