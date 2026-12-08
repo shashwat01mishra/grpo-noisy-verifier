@@ -5,6 +5,12 @@ experiments/llm_check_C/runC.py unchanged and overrides only RUN_SEED (training-
 exceeds 60 s after step 30). Prompt order (ORDER_SEED 3), LoRA init (lora_init.pt), and pool sample-pass seeds
 (POOL_SEED + 1000 * at + b) stay as in Run C, so every seed shares the same step-0 sample draw.
 
+--indep-step0 (notes/prereg_lockin.md, seeds >= 4): the step-0 sample pass alone is drawn with seed
+STEP0_BASE + 10 000 * seed + b instead of POOL_SEED + b, so every seed gets its own independent step-0 draw from the
+initial policy. The passes at 80/160/250 keep Run C's seeds; training rollouts are untouched (core.generate reseeds
+with 1000 * seed + step at every step). The seed actually used is written into each sample record of run.log.
+Before running, the seed ranges of every seed in --study-seeds are checked to be pairwise disjoint (abort otherwise).
+
 Checkpoints: core.save_ckpt keeps ckpt_step{NNNN}.pt every 25 steps (plus the rolling ckpt.pt used to resume).
 Outputs: results/llm_check_C_seeds/seed{S}/{run.log, samples_step{0,80,160,250}.jsonl, provenance.json};
 checkpoints experiments/llm_check_C_seeds/ckpt_seed{S}/DrGRPO-LOO/.
@@ -12,6 +18,7 @@ checkpoints experiments/llm_check_C_seeds/ckpt_seed{S}/DrGRPO-LOO/.
 Usage (repo root):
   experiments/l1/.venv/bin/python -I experiments/llm_check_C_seeds/run_seed.py --seed 2 --check   # print config, no model
   experiments/l1/.venv/bin/python -I experiments/llm_check_C_seeds/run_seed.py --seed 2 [--resume]
+  experiments/l1/.venv/bin/python -I experiments/llm_check_C_seeds/run_seed.py --seed 4 --indep-step0 --study-seeds 4,5,6,7 --check
 """
 import argparse
 import json
@@ -23,6 +30,69 @@ import time
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "experiments", "llm_check_C"))
 import runC as R  # noqa: E402  (also imports experiments/pilot/core.py and swaps in V_C, exactly as Run C)
+
+STEP0_BASE = 2_000_000
+RUN_C_POOL_SEED = R.POOL_SEED                                  # 900 000
+
+
+def step0_seed(seed):
+    return STEP0_BASE + 10_000 * seed
+
+
+def seed_ranges(seeds):
+    """every torch seed a run of each seed would use, by role."""
+    bs = range(0, len(R.ALL_IDS), R.POOL_BATCH)
+    out = {}
+    for s in seeds:
+        out[f"train_rollouts_seed{s}"] = {1000 * s + st for st in range(R.STEPS)}
+        out[f"step0_pass_seed{s}"] = {step0_seed(s) + b for b in bs}
+    out["pool_passes_80_160_250"] = {RUN_C_POOL_SEED + 1000 * at + b for at in R.SAMPLE_AT[1:] for b in bs}
+    out["run_c_shared_step0_pass"] = {RUN_C_POOL_SEED + b for b in bs}
+    return out
+
+
+def check_ranges(seeds):
+    rg = seed_ranges(seeds)
+    names = sorted(rg)
+    clashes = [(x, y, sorted(rg[x] & rg[y])[:5]) for i, x in enumerate(names) for y in names[i + 1:] if rg[x] & rg[y]]
+    summary = {k: [min(v), max(v), len(v)] for k, v in rg.items()}
+    return clashes, summary
+
+
+def install_indep_step0(seed):
+    orig = R.sample_pass
+
+    def sample_pass(model, at, path=None):
+        base = step0_seed(seed) if at == 0 else RUN_C_POOL_SEED
+        R.POOL_SEED = base
+        try:
+            rec = orig(model, at, path)
+        finally:
+            R.POOL_SEED = RUN_C_POOL_SEED
+        rec["pool_seed_base"] = base                            # logged in run.log with the sample record
+        return rec
+    R.sample_pass = sample_pass                                 # runC.run() looks the name up at call time
+
+
+def selftest(seed):
+    """stub out generation and check which seeds each pass would use (no model)."""
+    seen, real_gen = [], R._generate
+
+    def fake(model, pids, n, sample=True, seed=None):
+        seen.append(seed)
+        return [[([1, 2, 3], False, "x")] * n for _ in pids]
+    R._generate = fake
+    try:
+        for at in (0, 80):
+            seen.clear()
+            R.sample_pass(None, at)
+            exp = sorted((step0_seed(seed) if at == 0 else RUN_C_POOL_SEED + 1000 * at) + b
+                         for b in range(0, len(R.ALL_IDS), R.POOL_BATCH))
+            assert sorted(seen) == exp, (at, seen[:3], exp[:3])
+            assert R.POOL_SEED == RUN_C_POOL_SEED
+    finally:
+        R._generate = real_gen
+    return "ok: step-0 pass uses %d..%d, step-80 pass uses Run C seeds, POOL_SEED restored" % (step0_seed(seed), step0_seed(seed) + 36)
 
 
 def git(*a):
@@ -37,9 +107,13 @@ def main():
     ap.add_argument("--seed", type=int, required=True)
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--check", action="store_true", help="print the configuration and exit (no model load)")
+    ap.add_argument("--indep-step0", action="store_true", help="seed-specific step-0 sample pass (prereg_lockin)")
+    ap.add_argument("--study-seeds", default=None, help="comma list of all seeds in the study, for the range check")
     a = ap.parse_args()
     if a.seed == 1:
         sys.exit("seed 1 is the original Run C (results/llm_check_C/runC); use a different seed")
+    if a.indep_step0 and a.seed <= 3:
+        sys.exit("--indep-step0 is for the preregistered seeds (>= 4); seeds 1-3 share the Run C step-0 draw")
     R.RUN_SEED = a.seed
     R.OUT = os.path.join(ROOT, "results", "llm_check_C_seeds", f"seed{a.seed}")
     R.CKPT = os.path.join(ROOT, "experiments", "llm_check_C_seeds", f"ckpt_seed{a.seed}")
@@ -48,6 +122,16 @@ def main():
                prompts_per_step=R.C.PROMPTS_PER_STEP, steps=R.STEPS, sampling=R.C.SAMPLING, max_new=R.C.MAX_NEW,
                order_seed=R.ORDER_SEED, pool_seed=R.POOL_SEED, keep_every=R.C.KEEP_EVERY, out=R.OUT, ckpt=R.CKPT,
                n_train=len(R.TRAIN_IDS), n_heldout=len(R.HELD_IDS))
+    if a.indep_step0:
+        study = sorted({int(x) for x in (a.study_seeds or str(a.seed)).split(",")} | {a.seed})
+        clashes, summary = check_ranges(sorted(set(study) | {1, 2, 3}))
+        cfg.update(indep_step0=True, step0_pool_seed=step0_seed(a.seed), study_seeds=study, seed_ranges=summary,
+                   seed_range_clashes=clashes)
+        if clashes:
+            sys.exit(f"seed ranges overlap: {clashes}")
+        install_indep_step0(a.seed)
+        if a.check:
+            cfg["selftest"] = selftest(a.seed)
     if a.check:
         print(json.dumps(cfg, indent=1))
         return
