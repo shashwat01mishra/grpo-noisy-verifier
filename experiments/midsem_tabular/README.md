@@ -2,7 +2,7 @@
 
 How does GRPO's baseline hold up when the reward is unreliable, and can GRPO predict its
 verifier's noise to make training robust?
-CS F317 Reinforcement Learning, mid-semester checkpoint. Shashwat Mishra (2024A1PS1260P).
+CS F317 Reinforcement Learning, mid-semester checkpoint. Shashwat Mishra.
 
 ## Files
 Completed part (Sections 3-6 of the report):
