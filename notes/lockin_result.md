@@ -10,6 +10,11 @@ Preregistration: `notes/prereg_lockin.md`.
 | `ab926d1` | Amendments 1–3 | 2026-12-08 13:35:28 |
 | `991371d` | Amendment 4, seed 4 resume | 2026-12-10 17:07:43 |
 
+**Timestamps.** The preregistration (`3017ab9`, amendments to `ab926d1`) predates the results locally. It was first
+pushed to GitHub on 2026-12-10 at 17:08:06 UTC, which is *after* all 8 seed runs had finished (last one 16:21:52 UTC)
+and in the same push as their outputs. The analysis (`analyze_lockin.py --go`) ran after that push. GitHub cannot
+independently date the prereg to before the runs; only the local commit times can.
+
 The seeds were launched at 13:35:42 UTC, just after `ab926d1`. All of these were first pushed together in the
 branch push of 2026-12-10 17:08:06 UTC. GitHub's commit times are the local commit times, not server-verified.
 
