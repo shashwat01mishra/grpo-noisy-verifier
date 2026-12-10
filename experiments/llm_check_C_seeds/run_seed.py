@@ -19,6 +19,13 @@ Usage (repo root):
   experiments/l1/.venv/bin/python -I experiments/llm_check_C_seeds/run_seed.py --seed 2 --check   # print config, no model
   experiments/l1/.venv/bin/python -I experiments/llm_check_C_seeds/run_seed.py --seed 2 [--resume]
   experiments/l1/.venv/bin/python -I experiments/llm_check_C_seeds/run_seed.py --seed 4 --indep-step0 --study-seeds 4,5,6,7 --check
+
+--k2-gate (EXPLORATORY, not preregistered; k2gate.py, results/exploratory_k2gate/README.md): default off. With it, the
+advantages of all accepted responses in a group are zeroed when the group holds >= 2 distinct accepted final answers;
+outputs go to results/exploratory_k2gate/seed{S}/ and checkpoints to experiments/exploratory_k2gate/ckpt_seed{S}/.
+Without it nothing from k2gate.py is imported and the run is exactly the Run C seed run above.
+--smoke N: N training steps, no sample passes, abort if the running mean step time exceeds 60 s from the first step,
+outputs under .../_smoke_seed{S}/ (discarded).
 """
 import argparse
 import json
@@ -32,6 +39,7 @@ sys.path.insert(0, os.path.join(ROOT, "experiments", "llm_check_C"))
 import runC as R  # noqa: E402  (also imports experiments/pilot/core.py and swaps in V_C, exactly as Run C)
 
 STEP0_BASE = 2_000_000
+EXPLORATORY_SEEDS = {101}       # used by the exploratory k >= 2 gate pilot; never to be reused in a preregistered test
 RUN_C_POOL_SEED = R.POOL_SEED                                  # 900 000
 
 
@@ -109,7 +117,13 @@ def main():
     ap.add_argument("--check", action="store_true", help="print the configuration and exit (no model load)")
     ap.add_argument("--indep-step0", action="store_true", help="seed-specific step-0 sample pass (prereg_lockin)")
     ap.add_argument("--study-seeds", default=None, help="comma list of all seeds in the study, for the range check")
+    ap.add_argument("--k2-gate", action="store_true", help="EXPLORATORY: zero accepted advantages when k >= 2 (default off)")
+    ap.add_argument("--smoke", type=int, default=None, help="smoke run: this many steps, no sample passes, outputs discarded")
     a = ap.parse_args()
+    if a.k2_gate and a.seed not in EXPLORATORY_SEEDS:
+        sys.exit(f"--k2-gate is exploratory; use a seed from {sorted(EXPLORATORY_SEEDS)} (never seeds 1-11)")
+    if a.seed in EXPLORATORY_SEEDS and not a.k2_gate:
+        sys.exit(f"seed {a.seed} is reserved for the exploratory k2-gate pilot")
     if a.seed == 1:
         sys.exit("seed 1 is the original Run C (results/llm_check_C/runC); use a different seed")
     if a.indep_step0 and a.seed <= 3:
@@ -117,11 +131,18 @@ def main():
     R.RUN_SEED = a.seed
     R.OUT = os.path.join(ROOT, "results", "llm_check_C_seeds", f"seed{a.seed}")
     R.CKPT = os.path.join(ROOT, "experiments", "llm_check_C_seeds", f"ckpt_seed{a.seed}")
+    if a.k2_gate:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import k2gate  # noqa: E402  (imported only with --k2-gate)
+        k2gate.install()                                     # sets R.METHOD = "DrGRPO-LOO-k2gate", wraps R.step
+        R.OUT = os.path.join(ROOT, "results", "exploratory_k2gate", f"seed{a.seed}")
+        R.CKPT = os.path.join(ROOT, "experiments", "exploratory_k2gate", f"ckpt_seed{a.seed}")
     R.C.configure(a.seed)                                     # what setup() does; here only to show SAMPLE_BASE
     cfg = dict(seed=a.seed, sample_base=R.C.SAMPLE_BASE, lr=R.LR, method=R.METHOD, G=R.C.G,
                prompts_per_step=R.C.PROMPTS_PER_STEP, steps=R.STEPS, sampling=R.C.SAMPLING, max_new=R.C.MAX_NEW,
                order_seed=R.ORDER_SEED, pool_seed=R.POOL_SEED, keep_every=R.C.KEEP_EVERY, out=R.OUT, ckpt=R.CKPT,
-               n_train=len(R.TRAIN_IDS), n_heldout=len(R.HELD_IDS))
+               n_train=len(R.TRAIN_IDS), n_heldout=len(R.HELD_IDS), sample_at=list(R.SAMPLE_AT),
+               k2_gate=a.k2_gate, exploratory=a.k2_gate, smoke=a.smoke)
     if a.indep_step0:
         study = sorted({int(x) for x in (a.study_seeds or str(a.seed)).split(",")} | {a.seed})
         clashes, summary = check_ranges(sorted(set(study) | {1, 2, 3}))
@@ -132,6 +153,11 @@ def main():
         install_indep_step0(a.seed)
         if a.check:
             cfg["selftest"] = selftest(a.seed)
+    if a.smoke:                                               # after the range check, which covers the full run
+        R.STEPS, R.SAMPLE_AT = a.smoke, ()
+        R.OUT = os.path.join(os.path.dirname(R.OUT), f"_smoke_seed{a.seed}")
+        R.CKPT = os.path.join(os.path.dirname(R.CKPT), f"_smoke_ckpt_seed{a.seed}")
+        cfg.update(steps=R.STEPS, sample_at=[], out=R.OUT, ckpt=R.CKPT)
     if a.check:
         print(json.dumps(cfg, indent=1))
         return
@@ -141,7 +167,7 @@ def main():
                        git_head=git("rev-parse", "HEAD").strip(), git_branch=git("rev-parse", "--abbrev-ref", "HEAD").strip(),
                        git_status=git("status", "--short", "--untracked-files=no"),
                        git_diff_core=git("diff", "HEAD", "--", "experiments/pilot/core.py")), f, indent=1)
-    R.run(a.resume, limit_h=None, abort_mean_s=60.0, abort_after=30)
+    R.run(a.resume, limit_h=None, abort_mean_s=60.0, abort_after=0 if a.smoke else 30)
 
 
 if __name__ == "__main__":
