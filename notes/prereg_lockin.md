@@ -260,3 +260,44 @@ Sensitivity at true RD 0.25 (500 studies each), power with 4 / 8 seeds:
   - `queue_lockin.sh`: seeds 4–11, one after another.
 - **Launch:** `nohup caffeinate -is experiments/llm_check_C_seeds/queue_lockin.sh >
   results/llm_check_C_seeds/queue_lockin.log 2>&1 &`, from the commit that adds these amendments.
+
+### Amendment 4 — seed 4 interruption and resume (written after all runs, before any analysis)
+
+No change to the hypothesis, measures, test or criteria. This records how the runs went, under the existing
+**Failures** clause.
+
+- **Seed 4 interrupted.**
+  - Started 2026-12-08 19:05:46. The Mac was on battery.
+  - At 21:32:15 it entered "Low Power Sleep" at 1% charge (`pmset -g log`). The training process was suspended
+    during step 170.
+  - Power came back at 2026-12-09 10:52:30. Step 170 then finished, but its recorded duration included the
+    ~13 h suspension. That pushed the running mean step time to 324.1 s, so the >60 s guard aborted the run at
+    10:53:36 (`run.log` `abort` record; `ABORT:` line 180 of `stdout.txt`).
+- **Resumed by hand from the last checkpoint, as the Failures clause specifies.**
+  - The checkpoint was at step 160, saved 2026-12-08 21:15:25.
+  - Command:
+    `run_seed.py --seed 4 --indep-step0 --study-seeds 4,5,6,7,8,9,10,11 --resume`, from code `ab926d1`.
+  - Ran 2026-12-10 20:53:52 → 21:51:52 (`resume` and `done` records). Provenance is in
+    `seed4/provenance_resume_1796916230.json`.
+  - Steps 160–170 were therefore run twice. `run.log` keeps both copies. `analyze_lockin.py` uses the **last**
+    record for each step, so the resumed run is what gets analysed.
+  - The step-0, step-80 and step-160 sample passes come from the original process; the resume didn't repeat
+    them. The step-250 pass comes from the resumed process.
+  - The aborted step 170's time isn't counted in the resumed run's guard, because only steps before the
+    checkpoint are reloaded.
+- **No seed was replaced.**
+  - Seeds 5–11 ran on AC power and each ended with a `done` record and no `ABORT` line. Each took 3.0–3.3 h, with
+    a peak of 7.14–7.27 GB.
+  - All 8 seeds have steps 0–249 and the four sample files.
+- **Queue log bug.** In `queue_lockin.sh`, `echo "$(date …) seed $S exit $?"` records the exit status of `date`, not
+  of Python. So every "exit 0" in `queue_lockin.log` is meaningless, including seed 4's, which was in fact an
+  abort. The outcome of each seed was read from its `run.log` and `stdout.txt` instead.
+- **What was read to make these decisions:**
+  - `queue_lockin.log`;
+  - `stdout.txt`, whose progress lines print per-step accept and true-accuracy rates and the train and held-out
+    C/W/R rates of each sample pass;
+  - `run.log` step counts and `info` records;
+  - checkpoint `meta.json`;
+  - `pmset` logs.
+
+  No lock-in measure, step-0 lead, or per-question sample result was computed or looked at.
