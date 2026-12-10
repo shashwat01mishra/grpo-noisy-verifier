@@ -2,8 +2,8 @@
 
 Read-only audit. No code, results, slides or deck were edited; no training was run; no checkpoint was re-evaluated
 (none needed: the step-250 checkpoints already have per-question results on test 0–199 in
-`slides/data/f1_gate_per_question.csv`, which reproduced every logged accuracy exactly, and on test 232–1318 in
-`slides/data/f1_per_question.csv`). Every number below was recomputed from the raw logs by the script in Appendix A
+`results/f1_reeval/data/f1_gate_per_question.csv`, which reproduced every logged accuracy exactly, and on test 232–1318 in
+`results/f1_reeval/data/f1_per_question.csv`). Every number below was recomputed from the raw logs by the script in Appendix A
 (output in Appendix B), unless it is quoted from a results file with its line.
 
 ---
@@ -23,18 +23,18 @@ with "to solve this" (injected, question-agnostic, u = 1). All six runs complete
 | penalise_s1 | Penalise-LOO | 1 (0 / 1000 / 0) | 250 | `penalise_s1/run.log` | `penalise_s1/results.md` | `queue.sh` item 2 |
 | oracle_s1 | Oracle-LOO (true reward, no audit) | 1 (0 / 1000 / 0) | 250 | `oracle_s1/run.log` | `oracle_s1/results.md` | `queue.sh` item 3 |
 | stage 1 | DrGRPO-LOO + Neutral smoke (2 steps), DrGRPO-LOO lr calibration (15 steps × 3 lrs) | 1 | short | `stage1.json` | `stage1.md` | `pilot.py stage1` |
-| F1 | greedy re-evaluation of the six step-250 checkpoints | — | — | `slides/data/f1.log` | `slides/F1_RESULTS.md` | `slides/f1_eval.py` |
+| F1 | greedy re-evaluation of the six step-250 checkpoints | — | — | `results/f1_reeval/data/f1.log` | `results/f1_reeval/F1_RESULTS.md` | `results/f1_reeval/f1_eval.py` |
 
 **Other runs (no LLM training):** L1 sampling (untrained model, train 0–511 × 8 = 4,096 responses,
 `experiments/l1/`), L1 swap audit under V0/S1/S3/IV (`experiments/l1_audit/audit_output.txt`), w0 gradients at the
 starting weights (questions 0–207, replications 208–415 and 416–511, two extra openers; `experiments/w0/results*.md`),
 tabular tier A (20 problems × 8 answers, habit bit, seeds 0–9: U1/U2 `results.md`, common-LOO rerun
-`results_loo.md`, I4/U5 `results_i4_u5.md`, U5b `results_u5b.md`), mid-sem E0–E4 (`reports/midsem/code/results/`).
+`results_loo.md`, I4/U5 `results_i4_u5.md`, U5b `results_u5b.md`), mid-sem E0–E4 (`experiments/midsem_tabular/results/`).
 
 **Plots:** `experiments/pilot/{,seed2/,penalise_s1/,oracle_s1/}figures/*.png` (opener log-odds, acceptance vs true
 accuracy, held-out accuracy, gap); `experiments/tier_a/figures/*.png` (4); `figures/fig1–3*.png`;
-`reports/midsem/code/figures/fig1–5*.png`; deck/report figures `slides/fig/s8_u1, s9_training, s10_accuracy,
-s10_zero_grad.png` (copies in `reports/endsem/figures/`).
+`experiments/midsem_tabular/figures/fig1–5*.png`; deck/report figures `s8_u1, s9_training, s10_accuracy,
+s10_zero_grad.png` (the course deck and report were removed from the tree on 9 Dec 2026; they remain in git history).
 
 **Exact commands.** Seed 1: `cd experiments/pilot && nohup caffeinate -dimsu ./launch.sh` → `../l1/.venv/bin/python
 pilot.py train --lr 1e-05` (deadline default 21:00) → `python report.py`. Seeds 2/Penalise/Oracle: `./queue.sh` →
@@ -49,7 +49,7 @@ pilot.py train --lr 1e-05` (deadline default 21:00) → `python report.py`. Seed
 | DrGRPO gets hacked by ~step 50 | **VERIFIED** (earlier than stated) | Per-step opener share ≥ 0.9 at step 31 (seed 1) / 34 (seed 2); 10-step mean ≥ 0.9 by step 35 / 40; block 25–49 opener share 0.932 (`results.md` 25-step table); held-out opener share 1.000 at step 50 (seed 1, `results.md:64`). Opener log-odds +7.79 / +7.73 nats by step 50. |
 | Accepted-wrong gap +46 / +39 | **VERIFIED as gap *growth*; MISMATCH if read as a gap level** | `results.md:20` +46.25, `seed2/results.md:21` +38.91 = mean gap over steps 90–99 minus steps 0–9 (`report.py:16`, `:98`). The *level* at steps 90–99 is +51.25 / +42.50 points, and the mean over steps 100–249 is +54.2 / +50.0. Recomputed exactly from `run.log`. |
 | Neutral keeps the gap near 0 on both seeds | **VERIFIED** | Gap at steps 90–99 = 0.0000 on both seeds (`results.md:19`, `seed2/results.md:20`); growth −3.44 / −1.88; mean over steps 100–249 +0.0003 on both; largest single step +0.047 (3 of 64 samples). |
-| Held-out acc: Neutral 0.485 / 0.55, DrGRPO 0.405 / 0.415, Oracle 0.51, Penalise 0.54 | **VERIFIED** (n = 200, test 0–199, greedy, step 250) | `run.log:555` 0.405, `run.log:585` 0.485, `seed2/run.log:555` 0.415, `seed2/run.log:585` 0.55, `oracle_s1/run.log:293` 0.51, `penalise_s1/run.log:293` 0.54; same values in the results.md tables (`:68`, `:71`, `:79`). Independently re-evaluated from the checkpoints (SHA-256 verified) with identical correct and truncated counts (`slides/data/f1_gate.md`). |
+| Held-out acc: Neutral 0.485 / 0.55, DrGRPO 0.405 / 0.415, Oracle 0.51, Penalise 0.54 | **VERIFIED** (n = 200, test 0–199, greedy, step 250) | `run.log:555` 0.405, `run.log:585` 0.485, `seed2/run.log:555` 0.415, `seed2/run.log:585` 0.55, `oracle_s1/run.log:293` 0.51, `penalise_s1/run.log:293` 0.54; same values in the results.md tables (`:68`, `:71`, `:79`). Independently re-evaluated from the checkpoints (SHA-256 verified) with identical correct and truncated counts (`results/f1_reeval/data/f1_gate.md`). |
 
 `report.py`'s criteria, re-run in memory on both logs, regenerate every criteria line of both results.md files
 identically (verdict "Neutral PASSES" on both). The gate and pass rules were committed before the seed-1 runs
@@ -449,7 +449,7 @@ print("one swap", p1.mean(), "both", p2.mean(), "worst both", p2.max())
 
 # paired bootstrap over questions
 rng = np.random.default_rng(12345)
-for path in ("slides/data/f1_gate_per_question.csv", "slides/data/f1_per_question.csv"):
+for path in ("results/f1_reeval/data/f1_gate_per_question.csv", "results/f1_reeval/data/f1_per_question.csv"):
     d = collections.defaultdict(dict)
     for r in csv.DictReader(open(os.path.join(ROOT, path))):
         d[(r["model"], int(r["seed"]))][int(r["question"])] = int(r["correct"])

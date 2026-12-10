@@ -34,8 +34,6 @@ experiments/pilot/*/lora_init.pt
 experiments/pilot/*/run_stdout.txt
 experiments/pilot/queue.log
 
-# deck build scratch (headless Chrome profile)
-slides/.build/
 
 # experiment tracking
 wandb/

@@ -1,6 +1,6 @@
 # F1: paired held-out evaluation, rules
 
-Written and committed before any F1 evaluation was run. The results go in `slides/F1_RESULTS.md`.
+Written and committed before any F1 evaluation was run. The results go in `results/f1_reeval/F1_RESULTS.md`.
 
 **Disclosure.** This test was chosen after seeing the 200-question results; it reduces question-sampling
 noise, not seed-to-seed noise.
