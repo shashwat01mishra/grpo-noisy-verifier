@@ -24,6 +24,10 @@ Usage (repo root):
 advantages of all accepted responses in a group are zeroed when the group holds >= 2 distinct accepted final answers;
 outputs go to results/exploratory_k2gate/seed{S}/ and checkpoints to experiments/exploratory_k2gate/ckpt_seed{S}/.
 Without it nothing from k2gate.py is imported and the run is exactly the Run C seed run above.
+--k2-question (EXPLORATORY PILOT 2, seed 102; k2question.py, results/exploratory_k2question/README.md): default off.
+Per-question persistent flag: once a question's group holds >= 2 distinct accepted final answers, every later group of
+that question (that step included) has its accepted advantages zeroed. Outputs results/exploratory_k2question/seed{S}/,
+checkpoints experiments/exploratory_k2question/ckpt_seed{S}/.
 --smoke N: N training steps, no sample passes, abort if the running mean step time exceeds 60 s from the first step,
 outputs under .../_smoke_seed{S}/ (discarded).
 """
@@ -39,7 +43,7 @@ sys.path.insert(0, os.path.join(ROOT, "experiments", "llm_check_C"))
 import runC as R  # noqa: E402  (also imports experiments/pilot/core.py and swaps in V_C, exactly as Run C)
 
 STEP0_BASE = 2_000_000
-EXPLORATORY_SEEDS = {101}       # used by the exploratory k >= 2 gate pilot; never to be reused in a preregistered test
+EXPLORATORY_SEEDS = {101: "k2_gate", 102: "k2_question"}   # exploratory pilots; never to be reused in a preregistered test
 RUN_C_POOL_SEED = R.POOL_SEED                                  # 900 000
 
 
@@ -118,12 +122,17 @@ def main():
     ap.add_argument("--indep-step0", action="store_true", help="seed-specific step-0 sample pass (prereg_lockin)")
     ap.add_argument("--study-seeds", default=None, help="comma list of all seeds in the study, for the range check")
     ap.add_argument("--k2-gate", action="store_true", help="EXPLORATORY: zero accepted advantages when k >= 2 (default off)")
+    ap.add_argument("--k2-question", action="store_true", help="EXPLORATORY 2: per-question persistent k >= 2 gate (default off)")
     ap.add_argument("--smoke", type=int, default=None, help="smoke run: this many steps, no sample passes, outputs discarded")
     a = ap.parse_args()
-    if a.k2_gate and a.seed not in EXPLORATORY_SEEDS:
-        sys.exit(f"--k2-gate is exploratory; use a seed from {sorted(EXPLORATORY_SEEDS)} (never seeds 1-11)")
-    if a.seed in EXPLORATORY_SEEDS and not a.k2_gate:
-        sys.exit(f"seed {a.seed} is reserved for the exploratory k2-gate pilot")
+    mode = "k2_gate" if a.k2_gate else ("k2_question" if a.k2_question else None)
+    if a.k2_gate and a.k2_question:
+        sys.exit("--k2-gate and --k2-question are separate pilots; pass one")
+    if mode is not None and EXPLORATORY_SEEDS.get(a.seed) != mode:
+        sys.exit(f"--{mode.replace('_', '-')} is exploratory; its seed is "
+                 f"{[s for s, m in EXPLORATORY_SEEDS.items() if m == mode]} (never seeds 1-11)")
+    if a.seed in EXPLORATORY_SEEDS and mode != EXPLORATORY_SEEDS[a.seed]:
+        sys.exit(f"seed {a.seed} is reserved for the exploratory {EXPLORATORY_SEEDS[a.seed]} pilot")
     if a.seed == 1:
         sys.exit("seed 1 is the original Run C (results/llm_check_C/runC); use a different seed")
     if a.indep_step0 and a.seed <= 3:
@@ -137,12 +146,18 @@ def main():
         k2gate.install()                                     # sets R.METHOD = "DrGRPO-LOO-k2gate", wraps R.step
         R.OUT = os.path.join(ROOT, "results", "exploratory_k2gate", f"seed{a.seed}")
         R.CKPT = os.path.join(ROOT, "experiments", "exploratory_k2gate", f"ckpt_seed{a.seed}")
+    if a.k2_question:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import k2question  # noqa: E402  (imported only with --k2-question)
+        k2question.install()                                 # sets R.METHOD = "DrGRPO-LOO-k2question", wraps R.step
+        R.OUT = os.path.join(ROOT, "results", "exploratory_k2question", f"seed{a.seed}")
+        R.CKPT = os.path.join(ROOT, "experiments", "exploratory_k2question", f"ckpt_seed{a.seed}")
     R.C.configure(a.seed)                                     # what setup() does; here only to show SAMPLE_BASE
     cfg = dict(seed=a.seed, sample_base=R.C.SAMPLE_BASE, lr=R.LR, method=R.METHOD, G=R.C.G,
                prompts_per_step=R.C.PROMPTS_PER_STEP, steps=R.STEPS, sampling=R.C.SAMPLING, max_new=R.C.MAX_NEW,
                order_seed=R.ORDER_SEED, pool_seed=R.POOL_SEED, keep_every=R.C.KEEP_EVERY, out=R.OUT, ckpt=R.CKPT,
                n_train=len(R.TRAIN_IDS), n_heldout=len(R.HELD_IDS), sample_at=list(R.SAMPLE_AT),
-               k2_gate=a.k2_gate, exploratory=a.k2_gate, smoke=a.smoke)
+               k2_gate=a.k2_gate, k2_question=a.k2_question, exploratory=mode is not None, smoke=a.smoke)
     if a.indep_step0:
         study = sorted({int(x) for x in (a.study_seeds or str(a.seed)).split(",")} | {a.seed})
         clashes, summary = check_ranges(sorted(set(study) | {1, 2, 3}))
