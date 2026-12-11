@@ -28,6 +28,11 @@ Without it nothing from k2gate.py is imported and the run is exactly the Run C s
 Per-question persistent flag: once a question's group holds >= 2 distinct accepted final answers, every later group of
 that question (that step included) has its accepted advantages zeroed. Outputs results/exploratory_k2question/seed{S}/,
 checkpoints experiments/exploratory_k2question/ckpt_seed{S}/.
+--vp / --vp-drop (EXPLORATORY PILOT 3, seeds 201 / 202; vp.py, results/exploratory_vp/README.md): default off. Verifier
+V_P: on a fixed rng-0 25 % of the training questions (8) accept gold or W*, on the other 24 only gold. --vp (A1): no flag
+acts (the per-question k >= 2 flag is logged as a counterfactual). --vp-drop (A2): once flagged, a question is dropped
+(all its responses get advantage 0, this step included). Outputs results/exploratory_vp/seed{S}/, checkpoints
+experiments/exploratory_vp/ckpt_seed{S}/.
 --smoke N: N training steps, no sample passes, abort if the running mean step time exceeds 60 s from the first step,
 outputs under .../_smoke_seed{S}/ (discarded).
 """
@@ -43,7 +48,7 @@ sys.path.insert(0, os.path.join(ROOT, "experiments", "llm_check_C"))
 import runC as R  # noqa: E402  (also imports experiments/pilot/core.py and swaps in V_C, exactly as Run C)
 
 STEP0_BASE = 2_000_000
-EXPLORATORY_SEEDS = {101: "k2_gate", 102: "k2_question"}   # exploratory pilots; never to be reused in a preregistered test
+EXPLORATORY_SEEDS = {101: "k2_gate", 102: "k2_question", 201: "vp", 202: "vp_drop"}   # exploratory pilots; never to be reused in a preregistered test
 RUN_C_POOL_SEED = R.POOL_SEED                                  # 900 000
 
 
@@ -123,11 +128,14 @@ def main():
     ap.add_argument("--study-seeds", default=None, help="comma list of all seeds in the study, for the range check")
     ap.add_argument("--k2-gate", action="store_true", help="EXPLORATORY: zero accepted advantages when k >= 2 (default off)")
     ap.add_argument("--k2-question", action="store_true", help="EXPLORATORY 2: per-question persistent k >= 2 gate (default off)")
+    ap.add_argument("--vp", action="store_true", help="EXPLORATORY 3, arm A1: verifier V_P, no flag (default off)")
+    ap.add_argument("--vp-drop", action="store_true", help="EXPLORATORY 3, arm A2: V_P + drop flagged questions (default off)")
     ap.add_argument("--smoke", type=int, default=None, help="smoke run: this many steps, no sample passes, outputs discarded")
     a = ap.parse_args()
-    mode = "k2_gate" if a.k2_gate else ("k2_question" if a.k2_question else None)
-    if a.k2_gate and a.k2_question:
-        sys.exit("--k2-gate and --k2-question are separate pilots; pass one")
+    modes = [m for m, on in (("k2_gate", a.k2_gate), ("k2_question", a.k2_question), ("vp", a.vp), ("vp_drop", a.vp_drop)) if on]
+    if len(modes) > 1:
+        sys.exit(f"{modes} are separate pilots; pass one")
+    mode = modes[0] if modes else None
     if mode is not None and EXPLORATORY_SEEDS.get(a.seed) != mode:
         sys.exit(f"--{mode.replace('_', '-')} is exploratory; its seed is "
                  f"{[s for s, m in EXPLORATORY_SEEDS.items() if m == mode]} (never seeds 1-11)")
@@ -152,12 +160,22 @@ def main():
         k2question.install()                                 # sets R.METHOD = "DrGRPO-LOO-k2question", wraps R.step
         R.OUT = os.path.join(ROOT, "results", "exploratory_k2question", f"seed{a.seed}")
         R.CKPT = os.path.join(ROOT, "experiments", "exploratory_k2question", f"ckpt_seed{a.seed}")
+    if a.vp or a.vp_drop:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import vp  # noqa: E402  (imported only with --vp / --vp-drop)
+        vp.install(drop=a.vp_drop)                           # swaps core.s1 to V_P, sets R.METHOD, wraps R.step
+        R.OUT = os.path.join(ROOT, "results", "exploratory_vp", f"seed{a.seed}")
+        R.CKPT = os.path.join(ROOT, "experiments", "exploratory_vp", f"ckpt_seed{a.seed}")
     R.C.configure(a.seed)                                     # what setup() does; here only to show SAMPLE_BASE
     cfg = dict(seed=a.seed, sample_base=R.C.SAMPLE_BASE, lr=R.LR, method=R.METHOD, G=R.C.G,
                prompts_per_step=R.C.PROMPTS_PER_STEP, steps=R.STEPS, sampling=R.C.SAMPLING, max_new=R.C.MAX_NEW,
                order_seed=R.ORDER_SEED, pool_seed=R.POOL_SEED, keep_every=R.C.KEEP_EVERY, out=R.OUT, ckpt=R.CKPT,
                n_train=len(R.TRAIN_IDS), n_heldout=len(R.HELD_IDS), sample_at=list(R.SAMPLE_AT),
-               k2_gate=a.k2_gate, k2_question=a.k2_question, exploratory=mode is not None, smoke=a.smoke)
+               k2_gate=a.k2_gate, k2_question=a.k2_question, vp=a.vp, vp_drop=a.vp_drop,
+               exploratory=mode is not None, smoke=a.smoke)
+    if a.vp or a.vp_drop:
+        cfg.update(vp_compromised=vp.COMPROMISED, vp_compromised_rule="np.random.default_rng(0).choice(train_ids, 8, replace=False)",
+                   vp_wstar_compromised={str(q): R.WSTAR[q] for q in vp.COMPROMISED})
     if a.indep_step0:
         study = sorted({int(x) for x in (a.study_seeds or str(a.seed)).split(",")} | {a.seed})
         clashes, summary = check_ranges(sorted(set(study) | {1, 2, 3}))
