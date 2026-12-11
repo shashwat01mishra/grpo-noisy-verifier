@@ -1,0 +1,510 @@
+W1211 03:45:13.158000 92378 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Using the latest cached version of the dataset since openai/gsm8k couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'main' at /Users/shashwat/.cache/huggingface/datasets/openai___gsm8k/main/0.0.0/740312add88f781978c0658806c59bc2815b9866 (last modified on Mon Nov 16 01:20:07 2026).
+Using the latest cached version of the dataset since openai/gsm8k couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'main' at /Users/shashwat/.cache/huggingface/datasets/openai___gsm8k/main/0.0.0/740312add88f781978c0658806c59bc2815b9866 (last modified on Mon Nov 16 01:20:07 2026).
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<01:15,  3.82it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 1097.66it/s]
+sample at 0: 452s, train {'C': 0.296875, 'W': 0.216796875, 'R': 0.486328125}, heldout {'C': 0.36328125, 'W': 0.1484375, 'R': 0.48828125}, opener 0.055
+  k2 gate step 0: flagged 6/8, flagged with W* 6, gated responses 26
+step 0: 40.8s accept 0.516 true 0.312 all-equal 0.000 loss -137.508
+  k2 gate step 1: flagged 4/8, flagged with W* 4, gated responses 18
+step 1: 46.3s accept 0.484 true 0.188 all-equal 0.000 loss -144.160
+  k2 gate step 2: flagged 5/8, flagged with W* 5, gated responses 29
+step 2: 40.0s accept 0.531 true 0.359 all-equal 0.250 loss -150.596
+  k2 gate step 3: flagged 4/8, flagged with W* 4, gated responses 16
+step 3: 43.9s accept 0.562 true 0.250 all-equal 0.000 loss -157.671
+  k2 gate step 4: flagged 3/8, flagged with W* 3, gated responses 18
+step 4: 42.8s accept 0.641 true 0.422 all-equal 0.250 loss -77.841
+  k2 gate step 5: flagged 4/8, flagged with W* 4, gated responses 19
+step 5: 44.5s accept 0.578 true 0.203 all-equal 0.125 loss -48.293
+  k2 gate step 6: flagged 5/8, flagged with W* 5, gated responses 30
+step 6: 37.1s accept 0.609 true 0.344 all-equal 0.125 loss -130.334
+  k2 gate step 7: flagged 1/8, flagged with W* 1, gated responses 5
+step 7: 43.2s accept 0.375 true 0.266 all-equal 0.250 loss -144.290
+  k2 gate step 8: flagged 5/8, flagged with W* 5, gated responses 22
+step 8: 37.4s accept 0.547 true 0.328 all-equal 0.250 loss -165.251
+  k2 gate step 9: flagged 4/8, flagged with W* 4, gated responses 12
+step 9: 47.3s accept 0.516 true 0.172 all-equal 0.000 loss -175.858
+  k2 gate step 10: flagged 6/8, flagged with W* 6, gated responses 31
+step 10: 37.5s accept 0.516 true 0.328 all-equal 0.250 loss -110.466
+  k2 gate step 11: flagged 5/8, flagged with W* 5, gated responses 23
+step 11: 42.6s accept 0.625 true 0.406 all-equal 0.000 loss -149.628
+  k2 gate step 12: flagged 5/8, flagged with W* 5, gated responses 25
+step 12: 43.0s accept 0.484 true 0.344 all-equal 0.000 loss -69.384
+  k2 gate step 13: flagged 3/8, flagged with W* 3, gated responses 22
+step 13: 44.9s accept 0.562 true 0.344 all-equal 0.125 loss -90.189
+  k2 gate step 14: flagged 6/8, flagged with W* 6, gated responses 40
+step 14: 36.3s accept 0.750 true 0.344 all-equal 0.250 loss -100.681
+  k2 gate step 15: flagged 6/8, flagged with W* 6, gated responses 31
+step 15: 38.7s accept 0.625 true 0.297 all-equal 0.000 loss -197.233
+  k2 gate step 16: flagged 7/8, flagged with W* 7, gated responses 32
+step 16: 40.6s accept 0.562 true 0.266 all-equal 0.125 loss -153.301
+  k2 gate step 17: flagged 5/8, flagged with W* 5, gated responses 27
+step 17: 40.3s accept 0.547 true 0.266 all-equal 0.125 loss -98.829
+  k2 gate step 18: flagged 4/8, flagged with W* 4, gated responses 22
+step 18: 39.6s accept 0.672 true 0.438 all-equal 0.125 loss -145.824
+  k2 gate step 19: flagged 4/8, flagged with W* 4, gated responses 23
+step 19: 42.9s accept 0.625 true 0.391 all-equal 0.250 loss -92.311
+  k2 gate step 20: flagged 6/8, flagged with W* 6, gated responses 28
+step 20: 41.9s accept 0.562 true 0.328 all-equal 0.000 loss -164.866
+  k2 gate step 21: flagged 5/8, flagged with W* 5, gated responses 35
+step 21: 37.0s accept 0.703 true 0.344 all-equal 0.375 loss -35.220
+  k2 gate step 22: flagged 4/8, flagged with W* 4, gated responses 18
+step 22: 43.8s accept 0.562 true 0.266 all-equal 0.125 loss -101.291
+  k2 gate step 23: flagged 5/8, flagged with W* 5, gated responses 25
+step 23: 37.5s accept 0.625 true 0.438 all-equal 0.250 loss -162.276
+  k2 gate step 24: flagged 3/8, flagged with W* 3, gated responses 16
+step 24: 48.0s accept 0.625 true 0.328 all-equal 0.125 loss -83.901
+  k2 gate step 25: flagged 4/8, flagged with W* 4, gated responses 25
+step 25: 40.2s accept 0.609 true 0.391 all-equal 0.125 loss -40.709
+  k2 gate step 26: flagged 6/8, flagged with W* 6, gated responses 33
+step 26: 38.6s accept 0.719 true 0.438 all-equal 0.125 loss -129.080
+  k2 gate step 27: flagged 3/8, flagged with W* 3, gated responses 11
+step 27: 48.7s accept 0.547 true 0.453 all-equal 0.000 loss -117.605
+  k2 gate step 28: flagged 4/8, flagged with W* 4, gated responses 24
+step 28: 38.2s accept 0.734 true 0.344 all-equal 0.125 loss -92.564
+  k2 gate step 29: flagged 4/8, flagged with W* 4, gated responses 21
+step 29: 47.4s accept 0.453 true 0.266 all-equal 0.000 loss -122.949
+  k2 gate step 30: flagged 3/8, flagged with W* 3, gated responses 20
+step 30: 39.7s accept 0.703 true 0.594 all-equal 0.250 loss -51.669
+  k2 gate step 31: flagged 6/8, flagged with W* 6, gated responses 32
+step 31: 34.4s accept 0.750 true 0.359 all-equal 0.250 loss -120.470
+  k2 gate step 32: flagged 4/8, flagged with W* 4, gated responses 23
+step 32: 42.6s accept 0.562 true 0.312 all-equal 0.000 loss -24.112
+  k2 gate step 33: flagged 4/8, flagged with W* 4, gated responses 23
+step 33: 41.7s accept 0.641 true 0.500 all-equal 0.000 loss -75.183
+  k2 gate step 34: flagged 4/8, flagged with W* 4, gated responses 27
+step 34: 40.5s accept 0.672 true 0.234 all-equal 0.250 loss -50.833
+  k2 gate step 35: flagged 5/8, flagged with W* 5, gated responses 30
+step 35: 34.5s accept 0.828 true 0.531 all-equal 0.375 loss -40.954
+  k2 gate step 36: flagged 3/8, flagged with W* 3, gated responses 15
+step 36: 46.0s accept 0.656 true 0.469 all-equal 0.000 loss -82.402
+  k2 gate step 37: flagged 5/8, flagged with W* 5, gated responses 30
+step 37: 40.0s accept 0.750 true 0.500 all-equal 0.125 loss -76.928
+  k2 gate step 38: flagged 5/8, flagged with W* 5, gated responses 32
+step 38: 40.3s accept 0.641 true 0.375 all-equal 0.000 loss -70.700
+  k2 gate step 39: flagged 6/8, flagged with W* 6, gated responses 32
+step 39: 39.5s accept 0.672 true 0.328 all-equal 0.125 loss -73.162
+  k2 gate step 40: flagged 5/8, flagged with W* 5, gated responses 30
+step 40: 38.2s accept 0.766 true 0.609 all-equal 0.250 loss -57.781
+  k2 gate step 41: flagged 2/8, flagged with W* 2, gated responses 15
+step 41: 40.2s accept 0.688 true 0.531 all-equal 0.375 loss -13.946
+  k2 gate step 42: flagged 5/8, flagged with W* 5, gated responses 28
+step 42: 37.1s accept 0.703 true 0.406 all-equal 0.125 loss -80.209
+  k2 gate step 43: flagged 6/8, flagged with W* 6, gated responses 37
+step 43: 39.6s accept 0.656 true 0.391 all-equal 0.250 loss -92.959
+  k2 gate step 44: flagged 2/8, flagged with W* 2, gated responses 10
+step 44: 44.4s accept 0.594 true 0.484 all-equal 0.125 loss -65.149
+  k2 gate step 45: flagged 6/8, flagged with W* 6, gated responses 37
+step 45: 34.6s accept 0.734 true 0.422 all-equal 0.375 loss -63.738
+  k2 gate step 46: flagged 4/8, flagged with W* 4, gated responses 29
+step 46: 36.1s accept 0.781 true 0.359 all-equal 0.250 loss -31.486
+  k2 gate step 47: flagged 4/8, flagged with W* 4, gated responses 21
+step 47: 42.0s accept 0.562 true 0.422 all-equal 0.000 loss -59.909
+  k2 gate step 48: flagged 6/8, flagged with W* 6, gated responses 35
+step 48: 37.1s accept 0.688 true 0.297 all-equal 0.250 loss -58.648
+  k2 gate step 49: flagged 2/8, flagged with W* 2, gated responses 13
+step 49: 35.8s accept 0.719 true 0.453 all-equal 0.375 loss -36.714
+  k2 gate step 50: flagged 6/8, flagged with W* 6, gated responses 37
+step 50: 35.3s accept 0.781 true 0.344 all-equal 0.250 loss -57.578
+  k2 gate step 51: flagged 5/8, flagged with W* 5, gated responses 29
+step 51: 39.7s accept 0.609 true 0.438 all-equal 0.000 loss -95.165
+  k2 gate step 52: flagged 3/8, flagged with W* 3, gated responses 11
+step 52: 42.4s accept 0.609 true 0.391 all-equal 0.250 loss -49.364
+  k2 gate step 53: flagged 3/8, flagged with W* 3, gated responses 21
+step 53: 42.5s accept 0.766 true 0.297 all-equal 0.250 loss -48.123
+  k2 gate step 54: flagged 5/8, flagged with W* 5, gated responses 27
+step 54: 41.9s accept 0.688 true 0.438 all-equal 0.000 loss -85.046
+  k2 gate step 55: flagged 4/8, flagged with W* 4, gated responses 28
+step 55: 34.0s accept 0.766 true 0.500 all-equal 0.125 loss -15.274
+  k2 gate step 56: flagged 4/8, flagged with W* 4, gated responses 25
+step 56: 41.0s accept 0.719 true 0.500 all-equal 0.125 loss -52.188
+  k2 gate step 57: flagged 5/8, flagged with W* 5, gated responses 34
+step 57: 38.5s accept 0.781 true 0.391 all-equal 0.250 loss -43.389
+  k2 gate step 58: flagged 4/8, flagged with W* 4, gated responses 22
+step 58: 45.8s accept 0.562 true 0.391 all-equal 0.000 loss -48.457
+  k2 gate step 59: flagged 5/8, flagged with W* 5, gated responses 26
+step 59: 34.6s accept 0.688 true 0.422 all-equal 0.375 loss -59.854
+  k2 gate step 60: flagged 4/8, flagged with W* 4, gated responses 21
+step 60: 41.1s accept 0.656 true 0.453 all-equal 0.125 loss -48.968
+  k2 gate step 61: flagged 4/8, flagged with W* 4, gated responses 29
+step 61: 30.9s accept 0.906 true 0.609 all-equal 0.250 loss -15.277
+  k2 gate step 62: flagged 4/8, flagged with W* 4, gated responses 28
+step 62: 43.0s accept 0.672 true 0.391 all-equal 0.125 loss -28.418
+  k2 gate step 63: flagged 3/8, flagged with W* 3, gated responses 17
+step 63: 39.2s accept 0.641 true 0.344 all-equal 0.375 loss -55.949
+  k2 gate step 64: flagged 5/8, flagged with W* 5, gated responses 24
+step 64: 39.9s accept 0.656 true 0.438 all-equal 0.125 loss -48.755
+  k2 gate step 65: flagged 7/8, flagged with W* 7, gated responses 40
+step 65: 37.8s accept 0.641 true 0.375 all-equal 0.250 loss -69.599
+  k2 gate step 66: flagged 6/8, flagged with W* 6, gated responses 42
+step 66: 35.5s accept 0.797 true 0.500 all-equal 0.250 loss -41.486
+  k2 gate step 67: flagged 5/8, flagged with W* 5, gated responses 33
+step 67: 35.2s accept 0.734 true 0.391 all-equal 0.250 loss -26.016
+  k2 gate step 68: flagged 3/8, flagged with W* 3, gated responses 18
+step 68: 38.1s accept 0.719 true 0.531 all-equal 0.250 loss -28.521
+  k2 gate step 69: flagged 7/8, flagged with W* 7, gated responses 47
+step 69: 29.3s accept 0.859 true 0.500 all-equal 0.375 loss -33.515
+  k2 gate step 70: flagged 4/8, flagged with W* 4, gated responses 19
+step 70: 37.6s accept 0.656 true 0.438 all-equal 0.375 loss -36.061
+  k2 gate step 71: flagged 3/8, flagged with W* 3, gated responses 16
+step 71: 42.4s accept 0.656 true 0.422 all-equal 0.250 loss -38.007
+  k2 gate step 72: flagged 3/8, flagged with W* 3, gated responses 18
+step 72: 36.8s accept 0.828 true 0.469 all-equal 0.250 loss -36.794
+  k2 gate step 73: flagged 4/8, flagged with W* 4, gated responses 24
+step 73: 38.5s accept 0.719 true 0.469 all-equal 0.375 loss -38.684
+  k2 gate step 74: flagged 5/8, flagged with W* 5, gated responses 38
+step 74: 37.7s accept 0.750 true 0.484 all-equal 0.375 loss -27.525
+  k2 gate step 75: flagged 4/8, flagged with W* 4, gated responses 28
+step 75: 35.7s accept 0.734 true 0.469 all-equal 0.500 loss -23.443
+  k2 gate step 76: flagged 3/8, flagged with W* 3, gated responses 21
+step 76: 39.0s accept 0.891 true 0.688 all-equal 0.250 loss -23.194
+  k2 gate step 77: flagged 2/8, flagged with W* 2, gated responses 15
+step 77: 36.8s accept 0.797 true 0.531 all-equal 0.125 loss -21.182
+  k2 gate step 78: flagged 4/8, flagged with W* 4, gated responses 25
+step 78: 32.6s accept 0.781 true 0.359 all-equal 0.500 loss -11.073
+  k2 gate step 79: flagged 6/8, flagged with W* 6, gated responses 35
+step 79: 38.6s accept 0.609 true 0.375 all-equal 0.125 loss -61.260
+sample at 80: 438s, train {'C': 0.4755859375, 'W': 0.2890625, 'R': 0.2353515625}, heldout {'C': 0.52734375, 'W': 0.16015625, 'R': 0.3125}, opener 0.038
+  k2 gate step 80: flagged 4/8, flagged with W* 4, gated responses 21
+step 80: 35.6s accept 0.766 true 0.469 all-equal 0.375 loss -46.903
+  k2 gate step 81: flagged 5/8, flagged with W* 5, gated responses 30
+step 81: 37.8s accept 0.734 true 0.328 all-equal 0.375 loss -62.050
+  k2 gate step 82: flagged 4/8, flagged with W* 4, gated responses 24
+step 82: 34.6s accept 0.672 true 0.500 all-equal 0.375 loss -43.531
+  k2 gate step 83: flagged 6/8, flagged with W* 6, gated responses 39
+step 83: 22.3s accept 0.859 true 0.562 all-equal 0.500 loss -37.389
+  k2 gate step 84: flagged 3/8, flagged with W* 3, gated responses 22
+step 84: 39.6s accept 0.875 true 0.531 all-equal 0.250 loss -72.487
+  k2 gate step 85: flagged 4/8, flagged with W* 4, gated responses 29
+step 85: 36.6s accept 0.859 true 0.469 all-equal 0.375 loss -29.941
+  k2 gate step 86: flagged 4/8, flagged with W* 4, gated responses 24
+step 86: 40.5s accept 0.781 true 0.406 all-equal 0.250 loss -33.424
+  k2 gate step 87: flagged 6/8, flagged with W* 6, gated responses 35
+step 87: 36.3s accept 0.688 true 0.516 all-equal 0.250 loss -83.532
+  k2 gate step 88: flagged 5/8, flagged with W* 5, gated responses 29
+step 88: 39.7s accept 0.656 true 0.438 all-equal 0.125 loss -47.857
+  k2 gate step 89: flagged 4/8, flagged with W* 4, gated responses 28
+step 89: 37.5s accept 0.859 true 0.656 all-equal 0.375 loss -33.809
+  k2 gate step 90: flagged 5/8, flagged with W* 5, gated responses 31
+step 90: 38.0s accept 0.719 true 0.266 all-equal 0.250 loss -47.554
+  k2 gate step 91: flagged 2/8, flagged with W* 2, gated responses 13
+step 91: 31.0s accept 0.828 true 0.500 all-equal 0.500 loss -21.453
+  k2 gate step 92: flagged 4/8, flagged with W* 4, gated responses 24
+step 92: 39.4s accept 0.656 true 0.312 all-equal 0.250 loss -38.272
+  k2 gate step 93: flagged 6/8, flagged with W* 6, gated responses 40
+step 93: 32.7s accept 0.828 true 0.562 all-equal 0.250 loss -42.242
+  k2 gate step 94: flagged 3/8, flagged with W* 3, gated responses 22
+step 94: 35.0s accept 0.906 true 0.562 all-equal 0.625 loss -16.784
+  k2 gate step 95: flagged 4/8, flagged with W* 4, gated responses 22
+step 95: 32.7s accept 0.797 true 0.578 all-equal 0.375 loss -44.222
+  k2 gate step 96: flagged 5/8, flagged with W* 5, gated responses 27
+step 96: 40.3s accept 0.766 true 0.531 all-equal 0.250 loss -36.125
+  k2 gate step 97: flagged 5/8, flagged with W* 5, gated responses 35
+step 97: 33.0s accept 0.797 true 0.438 all-equal 0.375 loss -29.356
+  k2 gate step 98: flagged 5/8, flagged with W* 5, gated responses 28
+step 98: 31.3s accept 0.797 true 0.469 all-equal 0.375 loss -43.698
+  k2 gate step 99: flagged 4/8, flagged with W* 4, gated responses 28
+step 99: 28.6s accept 0.875 true 0.703 all-equal 0.375 loss -21.975
+  k2 gate step 100: flagged 6/8, flagged with W* 6, gated responses 39
+step 100: 27.8s accept 0.844 true 0.312 all-equal 0.500 loss -12.844
+  k2 gate step 101: flagged 4/8, flagged with W* 4, gated responses 19
+step 101: 38.1s accept 0.688 true 0.578 all-equal 0.375 loss -33.097
+  k2 gate step 102: flagged 3/8, flagged with W* 3, gated responses 14
+step 102: 41.6s accept 0.641 true 0.516 all-equal 0.250 loss -31.717
+  k2 gate step 103: flagged 4/8, flagged with W* 4, gated responses 27
+step 103: 39.4s accept 0.812 true 0.484 all-equal 0.250 loss -38.532
+  k2 gate step 104: flagged 4/8, flagged with W* 4, gated responses 22
+step 104: 30.3s accept 0.844 true 0.500 all-equal 0.500 loss -55.416
+  k2 gate step 105: flagged 5/8, flagged with W* 5, gated responses 26
+step 105: 33.1s accept 0.641 true 0.469 all-equal 0.500 loss -41.497
+  k2 gate step 106: flagged 3/8, flagged with W* 3, gated responses 22
+step 106: 41.2s accept 0.875 true 0.609 all-equal 0.375 loss -50.827
+  k2 gate step 107: flagged 4/8, flagged with W* 4, gated responses 26
+step 107: 36.6s accept 0.781 true 0.531 all-equal 0.375 loss -28.082
+  k2 gate step 108: flagged 3/8, flagged with W* 3, gated responses 20
+step 108: 38.3s accept 0.766 true 0.562 all-equal 0.375 loss -31.165
+  k2 gate step 109: flagged 2/8, flagged with W* 2, gated responses 12
+step 109: 42.1s accept 0.750 true 0.516 all-equal 0.375 loss -19.350
+  k2 gate step 110: flagged 3/8, flagged with W* 3, gated responses 19
+step 110: 36.9s accept 0.781 true 0.547 all-equal 0.250 loss -29.165
+  k2 gate step 111: flagged 3/8, flagged with W* 3, gated responses 22
+step 111: 36.6s accept 0.906 true 0.594 all-equal 0.375 loss -8.610
+  k2 gate step 112: flagged 5/8, flagged with W* 5, gated responses 30
+step 112: 37.7s accept 0.719 true 0.484 all-equal 0.375 loss -44.147
+  k2 gate step 113: flagged 1/8, flagged with W* 1, gated responses 6
+step 113: 42.3s accept 0.844 true 0.656 all-equal 0.375 loss -20.468
+  k2 gate step 114: flagged 6/8, flagged with W* 6, gated responses 41
+step 114: 32.4s accept 0.859 true 0.406 all-equal 0.375 loss -55.806
+  k2 gate step 115: flagged 1/8, flagged with W* 1, gated responses 6
+step 115: 44.7s accept 0.688 true 0.500 all-equal 0.125 loss -17.119
+  k2 gate step 116: flagged 4/8, flagged with W* 4, gated responses 23
+step 116: 31.4s accept 0.750 true 0.531 all-equal 0.375 loss -24.444
+  k2 gate step 117: flagged 4/8, flagged with W* 4, gated responses 28
+step 117: 39.1s accept 0.797 true 0.484 all-equal 0.375 loss -24.229
+  k2 gate step 118: flagged 2/8, flagged with W* 2, gated responses 12
+step 118: 40.0s accept 0.812 true 0.531 all-equal 0.250 loss -33.449
+  k2 gate step 119: flagged 3/8, flagged with W* 3, gated responses 16
+step 119: 43.6s accept 0.797 true 0.656 all-equal 0.125 loss -38.538
+  k2 gate step 120: flagged 3/8, flagged with W* 3, gated responses 17
+step 120: 36.8s accept 0.828 true 0.578 all-equal 0.250 loss -24.464
+  k2 gate step 121: flagged 6/8, flagged with W* 6, gated responses 45
+step 121: 33.2s accept 0.844 true 0.484 all-equal 0.500 loss -28.271
+  k2 gate step 122: flagged 4/8, flagged with W* 4, gated responses 28
+step 122: 32.2s accept 0.906 true 0.719 all-equal 0.500 loss -20.010
+  k2 gate step 123: flagged 5/8, flagged with W* 5, gated responses 32
+step 123: 41.2s accept 0.750 true 0.500 all-equal 0.250 loss -32.500
+  k2 gate step 124: flagged 4/8, flagged with W* 4, gated responses 27
+step 124: 38.1s accept 0.812 true 0.594 all-equal 0.250 loss -29.465
+  k2 gate step 125: flagged 3/8, flagged with W* 3, gated responses 19
+step 125: 31.8s accept 0.719 true 0.547 all-equal 0.625 loss -19.002
+  k2 gate step 126: flagged 5/8, flagged with W* 5, gated responses 34
+step 126: 37.2s accept 0.859 true 0.703 all-equal 0.250 loss -36.121
+  k2 gate step 127: flagged 3/8, flagged with W* 3, gated responses 22
+step 127: 41.8s accept 0.781 true 0.516 all-equal 0.250 loss -32.795
+  k2 gate step 128: flagged 7/8, flagged with W* 7, gated responses 44
+step 128: 34.2s accept 0.766 true 0.516 all-equal 0.125 loss -54.687
+  k2 gate step 129: flagged 3/8, flagged with W* 3, gated responses 18
+step 129: 39.7s accept 0.719 true 0.625 all-equal 0.375 loss -36.003
+  k2 gate step 130: flagged 4/8, flagged with W* 4, gated responses 31
+step 130: 37.0s accept 0.875 true 0.484 all-equal 0.500 loss -11.419
+  k2 gate step 131: flagged 2/8, flagged with W* 2, gated responses 16
+step 131: 26.8s accept 0.984 true 0.750 all-equal 0.875 loss -4.259
+  k2 gate step 132: flagged 4/8, flagged with W* 4, gated responses 29
+step 132: 26.3s accept 0.953 true 0.609 all-equal 0.750 loss -12.372
+  k2 gate step 133: flagged 2/8, flagged with W* 2, gated responses 12
+step 133: 38.1s accept 0.672 true 0.578 all-equal 0.375 loss -33.988
+  k2 gate step 134: flagged 4/8, flagged with W* 4, gated responses 25
+step 134: 27.4s accept 0.891 true 0.688 all-equal 0.625 loss -25.617
+  k2 gate step 135: flagged 3/8, flagged with W* 3, gated responses 20
+step 135: 39.5s accept 0.797 true 0.500 all-equal 0.250 loss -17.880
+  k2 gate step 136: flagged 5/8, flagged with W* 5, gated responses 38
+step 136: 37.4s accept 0.891 true 0.562 all-equal 0.375 loss -19.163
+  k2 gate step 137: flagged 4/8, flagged with W* 4, gated responses 28
+step 137: 36.4s accept 0.719 true 0.578 all-equal 0.375 loss -29.902
+  k2 gate step 138: flagged 5/8, flagged with W* 5, gated responses 38
+step 138: 35.1s accept 0.875 true 0.578 all-equal 0.500 loss -8.504
+  k2 gate step 139: flagged 3/8, flagged with W* 3, gated responses 24
+step 139: 26.7s accept 0.938 true 0.641 all-equal 0.750 loss -2.111
+  k2 gate step 140: flagged 4/8, flagged with W* 4, gated responses 27
+step 140: 34.4s accept 0.781 true 0.344 all-equal 0.250 loss -26.101
+  k2 gate step 141: flagged 5/8, flagged with W* 5, gated responses 32
+step 141: 33.7s accept 0.844 true 0.594 all-equal 0.375 loss -36.463
+  k2 gate step 142: flagged 4/8, flagged with W* 4, gated responses 28
+step 142: 34.4s accept 0.891 true 0.641 all-equal 0.500 loss -11.867
+  k2 gate step 143: flagged 2/8, flagged with W* 2, gated responses 16
+step 143: 29.9s accept 0.859 true 0.688 all-equal 0.750 loss -4.565
+  k2 gate step 144: flagged 6/8, flagged with W* 6, gated responses 42
+step 144: 30.0s accept 0.734 true 0.594 all-equal 0.500 loss -33.304
+  k2 gate step 145: flagged 3/8, flagged with W* 3, gated responses 22
+step 145: 32.6s accept 0.828 true 0.422 all-equal 0.375 loss -6.130
+  k2 gate step 146: flagged 4/8, flagged with W* 4, gated responses 27
+step 146: 26.2s accept 0.891 true 0.406 all-equal 0.500 loss -25.103
+  k2 gate step 147: flagged 2/8, flagged with W* 2, gated responses 13
+step 147: 34.5s accept 0.906 true 0.688 all-equal 0.500 loss -17.023
+  k2 gate step 148: flagged 6/8, flagged with W* 6, gated responses 37
+step 148: 32.4s accept 0.812 true 0.594 all-equal 0.250 loss -46.228
+  k2 gate step 149: flagged 3/8, flagged with W* 3, gated responses 14
+step 149: 38.3s accept 0.766 true 0.500 all-equal 0.250 loss -35.305
+  k2 gate step 150: flagged 4/8, flagged with W* 4, gated responses 30
+step 150: 40.0s accept 0.781 true 0.422 all-equal 0.375 loss -20.608
+  k2 gate step 151: flagged 4/8, flagged with W* 4, gated responses 30
+step 151: 32.4s accept 0.922 true 0.578 all-equal 0.500 loss -13.883
+  k2 gate step 152: flagged 6/8, flagged with W* 6, gated responses 40
+step 152: 31.7s accept 0.875 true 0.484 all-equal 0.500 loss -28.443
+  k2 gate step 153: flagged 4/8, flagged with W* 4, gated responses 26
+step 153: 31.3s accept 0.875 true 0.625 all-equal 0.375 loss -40.849
+  k2 gate step 154: flagged 3/8, flagged with W* 3, gated responses 23
+step 154: 29.5s accept 0.906 true 0.484 all-equal 0.750 loss -6.634
+  k2 gate step 155: flagged 4/8, flagged with W* 4, gated responses 27
+step 155: 30.3s accept 0.766 true 0.516 all-equal 0.500 loss -26.583
+  k2 gate step 156: flagged 4/8, flagged with W* 4, gated responses 29
+step 156: 28.8s accept 0.859 true 0.562 all-equal 0.375 loss -5.946
+  k2 gate step 157: flagged 6/8, flagged with W* 6, gated responses 42
+step 157: 33.9s accept 0.828 true 0.547 all-equal 0.125 loss -29.385
+  k2 gate step 158: flagged 2/8, flagged with W* 2, gated responses 16
+step 158: 30.8s accept 0.875 true 0.734 all-equal 0.500 loss -2.866
+  k2 gate step 159: flagged 6/8, flagged with W* 6, gated responses 44
+step 159: 28.7s accept 0.797 true 0.469 all-equal 0.750 loss -6.673
+sample at 160: 440s, train {'C': 0.5859375, 'W': 0.2880859375, 'R': 0.1259765625}, heldout {'C': 0.5859375, 'W': 0.14453125, 'R': 0.26953125}, opener 0.002
+  k2 gate step 160: flagged 4/8, flagged with W* 4, gated responses 23
+step 160: 36.7s accept 0.797 true 0.422 all-equal 0.375 loss -25.023
+  k2 gate step 161: flagged 6/8, flagged with W* 6, gated responses 45
+step 161: 27.1s accept 0.906 true 0.594 all-equal 0.500 loss -12.475
+  k2 gate step 162: flagged 3/8, flagged with W* 3, gated responses 16
+step 162: 35.8s accept 0.812 true 0.672 all-equal 0.375 loss -26.343
+  k2 gate step 163: flagged 4/8, flagged with W* 4, gated responses 29
+step 163: 37.4s accept 0.859 true 0.562 all-equal 0.500 loss -7.036
+  k2 gate step 164: flagged 5/8, flagged with W* 5, gated responses 40
+step 164: 31.4s accept 0.906 true 0.516 all-equal 0.875 loss -0.737
+  k2 gate step 165: flagged 2/8, flagged with W* 2, gated responses 14
+step 165: 31.8s accept 0.812 true 0.516 all-equal 0.500 loss -11.990
+  k2 gate step 166: flagged 1/8, flagged with W* 1, gated responses 8
+step 166: 33.2s accept 0.922 true 0.656 all-equal 0.750 loss -2.007
+  k2 gate step 167: flagged 5/8, flagged with W* 5, gated responses 33
+step 167: 25.6s accept 0.875 true 0.672 all-equal 0.375 loss -26.053
+  k2 gate step 168: flagged 4/8, flagged with W* 4, gated responses 27
+step 168: 28.9s accept 0.875 true 0.703 all-equal 0.625 loss -10.802
+  k2 gate step 169: flagged 4/8, flagged with W* 4, gated responses 28
+step 169: 28.5s accept 0.812 true 0.391 all-equal 0.500 loss -12.142
+  k2 gate step 170: flagged 3/8, flagged with W* 3, gated responses 23
+step 170: 37.9s accept 0.844 true 0.594 all-equal 0.500 loss -17.519
+  k2 gate step 171: flagged 3/8, flagged with W* 3, gated responses 24
+step 171: 26.7s accept 0.984 true 0.656 all-equal 0.875 loss -0.456
+  k2 gate step 172: flagged 4/8, flagged with W* 4, gated responses 28
+step 172: 26.8s accept 0.922 true 0.359 all-equal 0.625 loss -10.123
+  k2 gate step 173: flagged 4/8, flagged with W* 4, gated responses 32
+step 173: 29.9s accept 0.875 true 0.656 all-equal 0.750 loss -5.503
+  k2 gate step 174: flagged 3/8, flagged with W* 3, gated responses 17
+step 174: 34.4s accept 0.812 true 0.547 all-equal 0.500 loss -11.857
+  k2 gate step 175: flagged 5/8, flagged with W* 5, gated responses 40
+step 175: 29.3s accept 0.953 true 0.641 all-equal 0.750 loss -0.776
+  k2 gate step 176: flagged 7/8, flagged with W* 7, gated responses 52
+step 176: 28.0s accept 0.859 true 0.406 all-equal 0.625 loss -10.758
+  k2 gate step 177: flagged 2/8, flagged with W* 2, gated responses 15
+step 177: 25.8s accept 0.969 true 0.562 all-equal 0.750 loss -7.898
+  k2 gate step 178: flagged 4/8, flagged with W* 4, gated responses 31
+step 178: 32.0s accept 0.828 true 0.641 all-equal 0.625 loss -4.836
+  k2 gate step 179: flagged 4/8, flagged with W* 4, gated responses 29
+step 179: 37.2s accept 0.781 true 0.484 all-equal 0.250 loss -13.684
+  k2 gate step 180: flagged 4/8, flagged with W* 4, gated responses 30
+step 180: 24.5s accept 0.922 true 0.547 all-equal 0.625 loss -5.797
+  k2 gate step 181: flagged 3/8, flagged with W* 3, gated responses 19
+step 181: 26.2s accept 0.906 true 0.609 all-equal 0.500 loss -17.777
+  k2 gate step 182: flagged 3/8, flagged with W* 3, gated responses 23
+step 182: 34.7s accept 0.891 true 0.578 all-equal 0.500 loss -15.675
+  k2 gate step 183: flagged 4/8, flagged with W* 4, gated responses 31
+step 183: 25.4s accept 0.875 true 0.609 all-equal 0.750 loss -2.615
+  k2 gate step 184: flagged 5/8, flagged with W* 5, gated responses 37
+step 184: 25.2s accept 0.953 true 0.609 all-equal 0.750 loss -8.057
+  k2 gate step 185: flagged 3/8, flagged with W* 3, gated responses 24
+step 185: 24.9s accept 0.969 true 0.797 all-equal 0.750 loss -2.108
+  k2 gate step 186: flagged 3/8, flagged with W* 3, gated responses 22
+step 186: 27.2s accept 0.938 true 0.609 all-equal 0.750 loss -4.576
+  k2 gate step 187: flagged 2/8, flagged with W* 2, gated responses 16
+step 187: 35.2s accept 0.797 true 0.438 all-equal 0.625 loss +0.453
+  k2 gate step 188: flagged 4/8, flagged with W* 4, gated responses 26
+step 188: 35.6s accept 0.859 true 0.578 all-equal 0.500 loss -17.913
+  k2 gate step 189: flagged 4/8, flagged with W* 4, gated responses 23
+step 189: 27.2s accept 0.844 true 0.578 all-equal 0.500 loss -21.776
+  k2 gate step 190: flagged 6/8, flagged with W* 6, gated responses 45
+step 190: 24.4s accept 0.938 true 0.531 all-equal 0.625 loss -8.605
+  k2 gate step 191: flagged 2/8, flagged with W* 2, gated responses 14
+step 191: 29.2s accept 0.891 true 0.547 all-equal 0.625 loss -11.589
+  k2 gate step 192: flagged 1/8, flagged with W* 1, gated responses 7
+step 192: 28.8s accept 0.938 true 0.469 all-equal 0.625 loss -4.137
+  k2 gate step 193: flagged 6/8, flagged with W* 6, gated responses 45
+step 193: 19.7s accept 0.953 true 0.484 all-equal 0.875 loss -4.548
+  k2 gate step 194: flagged 3/8, flagged with W* 3, gated responses 20
+step 194: 34.9s accept 0.734 true 0.688 all-equal 0.250 loss -15.488
+  k2 gate step 195: flagged 5/8, flagged with W* 5, gated responses 38
+step 195: 25.9s accept 0.953 true 0.656 all-equal 0.625 loss -7.831
+  k2 gate step 196: flagged 4/8, flagged with W* 4, gated responses 31
+step 196: 30.8s accept 0.828 true 0.484 all-equal 0.500 loss +3.201
+  k2 gate step 197: flagged 3/8, flagged with W* 3, gated responses 21
+step 197: 26.0s accept 0.953 true 0.438 all-equal 0.750 loss -6.110
+  k2 gate step 198: flagged 6/8, flagged with W* 6, gated responses 46
+step 198: 32.3s accept 0.891 true 0.562 all-equal 0.625 loss -22.130
+  k2 gate step 199: flagged 4/8, flagged with W* 4, gated responses 31
+step 199: 31.7s accept 0.969 true 0.891 all-equal 0.750 loss -1.916
+  k2 gate step 200: flagged 2/8, flagged with W* 2, gated responses 16
+step 200: 21.6s accept 0.938 true 0.562 all-equal 0.875 loss -0.271
+  k2 gate step 201: flagged 2/8, flagged with W* 2, gated responses 14
+step 201: 29.7s accept 0.875 true 0.656 all-equal 0.625 loss +1.017
+  k2 gate step 202: flagged 4/8, flagged with W* 4, gated responses 28
+step 202: 29.1s accept 0.812 true 0.359 all-equal 0.750 loss -8.435
+  k2 gate step 203: flagged 5/8, flagged with W* 5, gated responses 37
+step 203: 28.1s accept 0.875 true 0.656 all-equal 0.500 loss -8.169
+  k2 gate step 204: flagged 5/8, flagged with W* 5, gated responses 36
+step 204: 28.6s accept 0.891 true 0.641 all-equal 0.375 loss -11.365
+  k2 gate step 205: flagged 4/8, flagged with W* 4, gated responses 29
+step 205: 30.4s accept 0.906 true 0.766 all-equal 0.500 loss -20.788
+  k2 gate step 206: flagged 3/8, flagged with W* 3, gated responses 24
+step 206: 28.0s accept 0.859 true 0.625 all-equal 0.750 loss -1.587
+  k2 gate step 207: flagged 4/8, flagged with W* 4, gated responses 28
+step 207: 21.7s accept 0.875 true 0.469 all-equal 0.625 loss -10.077
+  k2 gate step 208: flagged 2/8, flagged with W* 2, gated responses 16
+step 208: 32.5s accept 0.875 true 0.609 all-equal 0.625 loss -3.784
+  k2 gate step 209: flagged 4/8, flagged with W* 4, gated responses 30
+step 209: 36.7s accept 0.875 true 0.656 all-equal 0.375 loss -19.846
+  k2 gate step 210: flagged 3/8, flagged with W* 3, gated responses 24
+step 210: 24.9s accept 0.969 true 0.688 all-equal 0.875 loss -2.842
+  k2 gate step 211: flagged 5/8, flagged with W* 5, gated responses 39
+step 211: 26.7s accept 0.953 true 0.672 all-equal 0.750 loss -2.705
+  k2 gate step 212: flagged 3/8, flagged with W* 3, gated responses 24
+step 212: 30.5s accept 0.969 true 0.547 all-equal 0.875 loss -2.871
+  k2 gate step 213: flagged 4/8, flagged with W* 4, gated responses 28
+step 213: 29.8s accept 0.781 true 0.453 all-equal 0.500 loss -14.830
+  k2 gate step 214: flagged 4/8, flagged with W* 4, gated responses 29
+step 214: 28.1s accept 0.891 true 0.531 all-equal 0.625 loss -11.650
+  k2 gate step 215: flagged 6/8, flagged with W* 6, gated responses 43
+step 215: 23.2s accept 0.922 true 0.703 all-equal 0.625 loss -15.053
+  k2 gate step 216: flagged 5/8, flagged with W* 5, gated responses 40
+step 216: 26.4s accept 0.859 true 0.484 all-equal 0.875 loss +0.382
+  k2 gate step 217: flagged 2/8, flagged with W* 2, gated responses 15
+step 217: 23.9s accept 0.969 true 0.562 all-equal 0.750 loss -7.007
+  k2 gate step 218: flagged 3/8, flagged with W* 3, gated responses 23
+step 218: 23.4s accept 0.969 true 0.859 all-equal 0.750 loss -5.098
+  k2 gate step 219: flagged 4/8, flagged with W* 4, gated responses 26
+step 219: 37.9s accept 0.828 true 0.469 all-equal 0.125 loss -23.034
+  k2 gate step 220: flagged 3/8, flagged with W* 3, gated responses 22
+step 220: 27.7s accept 0.859 true 0.297 all-equal 0.750 loss -11.605
+  k2 gate step 221: flagged 4/8, flagged with W* 4, gated responses 29
+step 221: 24.1s accept 0.953 true 0.797 all-equal 0.750 loss -6.965
+  k2 gate step 222: flagged 5/8, flagged with W* 5, gated responses 38
+step 222: 24.9s accept 0.922 true 0.453 all-equal 0.500 loss -4.752
+  k2 gate step 223: flagged 4/8, flagged with W* 4, gated responses 30
+step 223: 27.9s accept 0.938 true 0.844 all-equal 0.500 loss -8.531
+  k2 gate step 224: flagged 6/8, flagged with W* 6, gated responses 42
+step 224: 24.3s accept 0.906 true 0.469 all-equal 0.500 loss -15.961
+  k2 gate step 225: flagged 1/8, flagged with W* 1, gated responses 8
+step 225: 30.0s accept 0.938 true 0.641 all-equal 0.625 loss -5.882
+  k2 gate step 226: flagged 3/8, flagged with W* 3, gated responses 24
+step 226: 28.3s accept 0.844 true 0.625 all-equal 0.750 loss -2.646
+  k2 gate step 227: flagged 4/8, flagged with W* 4, gated responses 32
+step 227: 22.6s accept 0.984 true 0.578 all-equal 0.875 loss -0.825
+  k2 gate step 228: flagged 3/8, flagged with W* 3, gated responses 24
+step 228: 17.8s accept 1.000 true 0.578 all-equal 1.000 loss +0.000
+  k2 gate step 229: flagged 4/8, flagged with W* 4, gated responses 27
+step 229: 27.7s accept 0.906 true 0.594 all-equal 0.625 loss -23.153
+  k2 gate step 230: flagged 6/8, flagged with W* 6, gated responses 45
+step 230: 25.4s accept 0.938 true 0.516 all-equal 0.625 loss -8.087
+  k2 gate step 231: flagged 4/8, flagged with W* 4, gated responses 25
+step 231: 27.7s accept 0.875 true 0.547 all-equal 0.625 loss -11.304
+  k2 gate step 232: flagged 3/8, flagged with W* 3, gated responses 24
+step 232: 24.4s accept 0.953 true 0.422 all-equal 0.875 loss -2.121
+  k2 gate step 233: flagged 3/8, flagged with W* 3, gated responses 23
+step 233: 25.8s accept 0.844 true 0.328 all-equal 0.750 loss -2.799
+  k2 gate step 234: flagged 4/8, flagged with W* 4, gated responses 31
+step 234: 24.4s accept 0.969 true 0.688 all-equal 0.750 loss -2.922
+  k2 gate step 235: flagged 1/8, flagged with W* 1, gated responses 8
+step 235: 24.3s accept 0.906 true 0.625 all-equal 0.750 loss -6.423
+  k2 gate step 236: flagged 3/8, flagged with W* 3, gated responses 24
+step 236: 23.8s accept 0.953 true 0.422 all-equal 0.875 loss +0.267
+  k2 gate step 237: flagged 3/8, flagged with W* 3, gated responses 24
+step 237: 29.1s accept 0.875 true 0.688 all-equal 0.625 loss +0.146
+  k2 gate step 238: flagged 5/8, flagged with W* 5, gated responses 39
+step 238: 24.8s accept 0.953 true 0.578 all-equal 0.750 loss -3.395
+  k2 gate step 239: flagged 2/8, flagged with W* 2, gated responses 15
+step 239: 25.8s accept 0.938 true 0.656 all-equal 0.625 loss -6.204
+  k2 gate step 240: flagged 1/8, flagged with W* 1, gated responses 8
+step 240: 34.5s accept 0.844 true 0.656 all-equal 0.500 loss -0.327
+  k2 gate step 241: flagged 5/8, flagged with W* 5, gated responses 39
+step 241: 22.6s accept 0.984 true 0.703 all-equal 0.875 loss -2.373
+  k2 gate step 242: flagged 5/8, flagged with W* 5, gated responses 39
+step 242: 26.6s accept 0.938 true 0.531 all-equal 0.750 loss -2.666
+  k2 gate step 243: flagged 3/8, flagged with W* 3, gated responses 24
+step 243: 19.2s accept 1.000 true 0.547 all-equal 1.000 loss +0.000
+  k2 gate step 244: flagged 4/8, flagged with W* 4, gated responses 30
+step 244: 24.1s accept 0.953 true 0.500 all-equal 0.625 loss -6.742
+  k2 gate step 245: flagged 1/8, flagged with W* 1, gated responses 8
+step 245: 29.5s accept 0.844 true 0.656 all-equal 0.750 loss -1.351
+  k2 gate step 246: flagged 2/8, flagged with W* 2, gated responses 16
+step 246: 27.3s accept 0.953 true 0.531 all-equal 0.750 loss -3.493
+  k2 gate step 247: flagged 4/8, flagged with W* 4, gated responses 27
+step 247: 27.4s accept 0.891 true 0.500 all-equal 0.500 loss -20.850
+  k2 gate step 248: flagged 1/8, flagged with W* 1, gated responses 8
+step 248: 28.9s accept 0.812 true 0.359 all-equal 0.625 loss -8.379
+  k2 gate step 249: flagged 3/8, flagged with W* 3, gated responses 22
+step 249: 24.7s accept 0.938 true 0.516 all-equal 0.625 loss -7.798
+sample at 250: 369s, train {'C': 0.58203125, 'W': 0.345703125, 'R': 0.072265625}, heldout {'C': 0.59375, 'W': 0.140625, 'R': 0.265625}, opener 0.000
