@@ -1,0 +1,7 @@
+pi(C,W,R)=[0.3, 0.5, 0.2] gated=False: E[g]=[0.06, 0.1, -0.16]  d(theta_W - theta_C)=+0.0400  pi_W-pi_C=+0.20
+pi(C,W,R)=[0.3, 0.5, 0.2] gated=True : E[g]=[0.048, 0.08, -0.128]  d(theta_W - theta_C)=+0.0320  pi_W-pi_C=+0.20
+pi(C,W,R)=[0.5, 0.3, 0.2] gated=False: E[g]=[0.1, 0.06, -0.16]  d(theta_W - theta_C)=-0.0400  pi_W-pi_C=-0.20
+pi(C,W,R)=[0.5, 0.3, 0.2] gated=True : E[g]=[0.08, 0.048, -0.128]  d(theta_W - theta_C)=-0.0320  pi_W-pi_C=-0.20
+pi(C,W,R)=[0.2, 0.3, 0.5] gated=False: E[g]=[0.1, 0.15, -0.25]  d(theta_W - theta_C)=+0.0500  pi_W-pi_C=+0.10
+pi(C,W,R)=[0.2, 0.3, 0.5] gated=True : E[g]=[0.05, 0.075, -0.125]  d(theta_W - theta_C)=+0.0250  pi_W-pi_C=+0.10
+W* share of accepted, steps 0/20/40/60, start (0.3,0.5,0.2): ungated [0.625, 0.723, 0.762, 0.786]  gated [0.625, 0.719, 0.759, 0.784]
