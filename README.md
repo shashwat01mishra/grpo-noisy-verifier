@@ -123,7 +123,9 @@ READMEs. Their checkpoints are not in the repository.
   trained once.
 - **Small n at LLM scale.** 32 questions in Run B; 32 training plus 8 held-out questions in Run C [F]. At n = 32
   the Run C primary test had a power of about 0.33 [F]. About 104 training questions would give 80% power if the
-  true slope equals Run C's estimate [F].
+  true slope equals Run C's estimate [F]. †
+  Superseded: this assumed the old-parser slope of +0.458. Re-scored, the slope is -0.061 [-0.314, +0.232], so this
+  estimate has no basis. A new run needs a new power calculation.
 - **Binary reward** equal to the verdict (0 or 1) [F].
 - **No false negatives.** In the tabular testbed the verifier never rejects the correct answer (FN rate 0), so the
   update cannot tell the correct answer from an accepted wrong one [F]. FN > 0 is untested.

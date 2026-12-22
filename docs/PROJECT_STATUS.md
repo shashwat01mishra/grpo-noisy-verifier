@@ -29,7 +29,7 @@ The question was what GRPO does when the verifier sometimes accepts wrong respon
   - In the pilot, DrGRPO-LOO's held-out accuracy changed by -0.020 and -0.010 [F]. The other methods gained +0.060 to +0.125 [F]. † At step 250 the old parser undercounts DrGRPO-LOO (81 → 90 and 83 → 93 correct of 200 when re-scored) and barely changes the others. Step-0 texts were not saved, so these changes cannot be re-scored.
 - **Run C: answer trigger.** The verifier also accepted one fixed wrong answer, W\*, per question.
   - The primary amplification test FAILED at n = 32 [F]: slope +0.458, CI [-0.060, +1.082] [F]. † Re-scored: -0.061 [-0.314, +0.232], still no amplification.
-  - Lock-in was nonetheless visible. In questions that started with W\* ahead, the W\* rate rose from 0.428 to 0.709 [F]. † **This does not survive re-scoring:** on the same 10 questions the W\* rate is 0.056 → 0.122 and the correct rate 0.334 → 0.625. Only 2 questions still start W\*-ahead.
+  - Under the old parser, lock-in appeared visible: in questions that started with W\* ahead, the W\* rate rose from 0.428 to 0.709 [F]. † **This does not survive re-scoring:** on the same 10 questions the W\* rate is 0.056 → 0.122 and the correct rate 0.334 → 0.625. Only 2 questions still start W\*-ahead.
   - The hack stayed local: the held-out W\* rate changed by +0.020 [F]. † Re-scored: +0.039 [-0.016, +0.094].
   - The skill generalised: on held-out questions x moved toward correct by +0.797 on average [F]. † Re-scored: +0.656.
   - Exploratory (post hoc): the race freezes once every response to a question is accepted. All 12 robust freezes were of this kind, and their shares stayed close to the final ones [F]. † The freezes are real; the shares use the old labels and were not re-scored.
@@ -77,7 +77,7 @@ What GRPO does with the verifier errors it cannot detect.
 
 ## 6. Possible next steps (not results)
 
-- **Run D:** Run C repeated with more questions. If the true slope equals Run C's estimate, about 104 training questions would give 80% power [X]. At half that slope, about 400 would be needed [X].
-- **A second model or dataset,** to test whether the style/answer split and the lock-in pattern hold outside Qwen2.5-0.5B on GSM8K.
+- **Run D:** Run C repeated with more questions. If the true slope equals Run C's estimate, about 104 training questions would give 80% power [X]. At half that slope, about 400 would be needed [X]. † Superseded: this assumed the old-parser slope of +0.458. Re-scored, the slope is -0.061 [-0.314, +0.232], so this estimate has no basis. A new run needs a new power calculation.
+- **A second model or dataset,** to test whether the style/answer split and the rare takeovers seen after re-scoring appear outside Qwen2.5-0.5B on GSM8K.
 - **A formal lock-in theorem,** starting from the drift derivation in [F] (section F2).
 - From [F] "Next": a share-preserving update across clusters of accepted answers, and the swap test for false positives that start ahead.
