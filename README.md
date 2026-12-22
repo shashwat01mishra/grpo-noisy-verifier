@@ -7,11 +7,14 @@
 - **What was wrong.** My parser took the last number in a response. "5 more sessions to finish cooking all 115 hamburgers" was scored
   as 115, the planted answer, when the model had correctly said 5.
 - **How it was measured.** A blind audit of the nine questions behind the lock-in result: AI graded 140 responses and I blind-checked
-  35 of them (34 agreed). Of 108 responses labelled W\*, 73 were correct.
+  35 of them (34 agreed). Of 108 responses labelled W\*, 73 were correct. An extraction check on 20 Dec first spotted the bug; this
+  audit measured how much it mattered.
 - **What no longer holds.** General lock-in at LLM scale, including the preregistered lock-in PASS on the `notes-dec` branch. Re-scored,
-  those Run C questions go from 0.056 to 0.122. One question (286) is still taken over in all 8 later seeds.
-- **What survives.** The tabular results, the spread of the style trigger, and Neutral beating DrGRPO-LOO on 1,087 held-out questions:
-  by **+5.3 and +5.1 points** (seeds 1 and 2), not the +8.6 and +7.9 first reported.
+  those Run C questions go from 0.056 to 0.122. In the 8 later seeds, question 286 is taken over every time, and six other questions in
+  some seeds (25 of 256 question-seed pairs in total; exploratory).
+- **What survives.** Neutral, the swap-test method, still beats plain GRPO (DrGRPO-LOO) on 1,087 held-out questions, by **+5.3 and +5.1
+  points** (seeds 1 and 2), not the +8.6 and +7.9 first reported. The style trigger's spread also holds. The tabular results are
+  unaffected: they don't use this parser.
 
 The re-scoring is exploratory. Original numbers are kept below and marked †. Details: [`label_check_20261222/`](label_check_20261222/README.md).
 
