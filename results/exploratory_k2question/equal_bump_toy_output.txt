@@ -1,0 +1,39 @@
+EXPLORATORY toy check (tabular softmax, not the LLM), follow-up to gated_toy.py / notes/exploratory_k2question_seed102.md. 
+
+1. Expected one-step drift of the W*-C logit gap, d(theta_W - theta_C), and of theta_R relative to the mean
+   pi(C,W*,R) = [0.3, 0.5, 0.2]:  ungated +0.04000 (R -0.1600);  gate +0.03200 (R -0.1280);  equal-bump +0.00000 (R -0.1280);  drop +0.00000 (R +0.0000)
+   pi(C,W*,R) = [0.5, 0.3, 0.2]:  ungated -0.04000 (R -0.1600);  gate -0.03200 (R -0.1280);  equal-bump +0.00000 (R -0.1280);  drop +0.00000 (R +0.0000)
+   pi(C,W*,R) = [0.2, 0.3, 0.5]:  ungated +0.05000 (R -0.2500);  gate +0.02500 (R -0.1250);  equal-bump +0.00000 (R -0.1250);  drop +0.00000 (R +0.0000)
+
+2. 60-step expected-update races: W* share of accepted pi_W/(pi_C+pi_W) and pi_R at steps 0/20/40/60
+   start [0.3, 0.5, 0.2]
+     ungated    W* share [0.625, 0.7231, 0.7618, 0.7857]   pi_R [0.2, 0.03, 0.0154, 0.0103]   gap change +7.88e-01
+     gate       W* share [0.625, 0.7187, 0.7589, 0.7835]   pi_R [0.2, 0.0325, 0.0163, 0.0107]   gap change +7.75e-01
+     equal-bump W* share [0.625, 0.625, 0.625, 0.625]   pi_R [0.2, 0.0339, 0.0173, 0.0115]   gap change -2.22e-16
+     drop       W* share [0.625, 0.625, 0.625, 0.625]   pi_R [0.2, 0.2, 0.2, 0.2]   gap change +0.00e+00
+   start [0.5, 0.3, 0.2]
+     ungated    W* share [0.375, 0.2769, 0.2382, 0.2143]   pi_R [0.2, 0.03, 0.0154, 0.0103]   gap change -7.88e-01
+     gate       W* share [0.375, 0.2813, 0.2411, 0.2165]   pi_R [0.2, 0.0325, 0.0163, 0.0107]   gap change -7.75e-01
+     equal-bump W* share [0.375, 0.375, 0.375, 0.375]   pi_R [0.2, 0.0339, 0.0173, 0.0115]   gap change -1.11e-16
+     drop       W* share [0.375, 0.375, 0.375, 0.375]   pi_R [0.2, 0.2, 0.2, 0.2]   gap change +0.00e+00
+   start [0.2, 0.3, 0.5]
+     ungated    W* share [0.6, 0.7462, 0.7918, 0.8172]   pi_R [0.5, 0.0363, 0.0168, 0.0108]   gap change +1.09e+00
+     gate       W* share [0.6, 0.7337, 0.7859, 0.8139]   pi_R [0.5, 0.0461, 0.0191, 0.0118]   gap change +1.07e+00
+     equal-bump W* share [0.6, 0.6, 0.6, 0.6]   pi_R [0.5, 0.0487, 0.0207, 0.0129]   gap change +2.78e-16
+     drop       W* share [0.6, 0.6, 0.6, 0.6]   pi_R [0.5, 0.5, 0.5, 0.5]   gap change +0.00e+00
+   start [0.05, 0.1, 0.85]
+     ungated    W* share [0.6667, 0.907, 0.9396, 0.9519]   pi_R [0.85, 0.0473, 0.0175, 0.0106]   gap change +2.29e+00
+     gate       W* share [0.6667, 0.7281, 0.9064, 0.9399]   pi_R [0.85, 0.6346, 0.0509, 0.0183]   gap change +2.06e+00
+     equal-bump W* share [0.6667, 0.6667, 0.6667, 0.6667]   pi_R [0.85, 0.6587, 0.069, 0.0239]   gap change -2.22e-16
+     drop       W* share [0.6667, 0.6667, 0.6667, 0.6667]   pi_R [0.85, 0.85, 0.85, 0.85]   gap change +0.00e+00
+   (ungated and gate reproduce gated_toy.py: 0.786 and 0.784 at step 60 from (0.3, 0.5, 0.2))
+
+3. Stochastic race (sampled groups, 8 groups of G = 4 per step, rng 0), start (0.3, 0.5, 0.2)
+     ungated    W* share [0.625, 0.7645, 0.788, 0.8049]   pi_R [0.2, 0.0263, 0.0168, 0.0102]   max |gap change| 9.06e-01
+     gate       W* share [0.625, 0.7208, 0.7511, 0.7802]   pi_R [0.2, 0.0309, 0.0182, 0.0111]   max |gap change| 7.56e-01
+     equal-bump W* share [0.625, 0.625, 0.625, 0.625]   pi_R [0.2, 0.0319, 0.0187, 0.0113]   max |gap change| 2.22e-16
+     drop       W* share [0.625, 0.625, 0.625, 0.625]   pi_R [0.2, 0.2, 0.2, 0.2]   max |gap change| 0.00e+00
+
+4. Why equal-bump freezes the ratio exactly: its update for a rejected response is
+   tot * (e_R - (1 - e_R)/(K-1)) = tot * K/(K-1) * e_R - tot/(K-1) * 1, and softmax ignores the constant
+   vector 1, so it is the same as lowering theta_R alone. theta_W - theta_C never moves, per sample.

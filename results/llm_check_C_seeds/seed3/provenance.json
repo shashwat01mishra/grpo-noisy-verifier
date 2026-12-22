@@ -1,0 +1,37 @@
+{
+ "config": {
+  "seed": 3,
+  "sample_base": 3000,
+  "lr": 1e-05,
+  "method": "DrGRPO-LOO",
+  "G": 8,
+  "prompts_per_step": 8,
+  "steps": 250,
+  "sampling": {
+   "do_sample": true,
+   "temperature": 1.0,
+   "top_p": 1.0,
+   "top_k": 0,
+   "repetition_penalty": 1.0
+  },
+  "max_new": 384,
+  "order_seed": 3,
+  "pool_seed": 900000,
+  "keep_every": 25,
+  "out": "/Users/shashwat/work/S50/grpo/results/llm_check_C_seeds/seed3",
+  "ckpt": "/Users/shashwat/work/S50/grpo/experiments/llm_check_C_seeds/ckpt_seed3",
+  "n_train": 32,
+  "n_heldout": 8
+ },
+ "argv": [
+  "experiments/llm_check_C_seeds/run_seed.py",
+  "--seed",
+  "3"
+ ],
+ "time": "2026-12-07 19:28:50",
+ "pid": 27248,
+ "git_head": "e4575e94d80f283f19a7b7f1d1df8ed6a68b9660",
+ "git_branch": "notes-dec",
+ "git_status": " M experiments/llm_check_C/all_wstar.py\n M experiments/pilot/core.py\n",
+ "git_diff_core": "diff --git a/experiments/pilot/core.py b/experiments/pilot/core.py\nindex 29a3783..ad015fb 100644\n--- a/experiments/pilot/core.py\n+++ b/experiments/pilot/core.py\n@@ -13,6 +13,7 @@ import os\n import random\n import re\n import resource\n+import shutil\n import time\n \n for _k in (\"HF_HUB_OFFLINE\", \"HF_DATASETS_OFFLINE\", \"TRANSFORMERS_OFFLINE\"):\n@@ -346,11 +347,25 @@ def ckpt_dir(root, method):\n     return d\n \n \n+KEEP_EVERY = 25                    # also keep ckpt_step{NNNN}.pt at every multiple of this step (0 = keep none)\n+\n+\n def save_ckpt(root, method, model, opt, step):\n+    \"\"\"Write <root>/<method>/ckpt.pt (the rolling latest, which load_ckpt resumes from) and, when step is a positive\n+    multiple of KEEP_EVERY, keep a copy ckpt_step{step:04d}.pt that later saves do not overwrite.\"\"\"\n     d = ckpt_dir(root, method)\n     tmp = os.path.join(d, \"ckpt.tmp\")\n+    latest = os.path.join(d, \"ckpt.pt\")\n     torch.save(dict(lora=lora_state(model), opt=opt.state_dict(), step=step), tmp)\n-    os.replace(tmp, os.path.join(d, \"ckpt.pt\"))             # atomic: a crash never leaves a half file\n+    os.replace(tmp, latest)                                  # atomic: a crash never leaves a half file\n+    if KEEP_EVERY and step > 0 and step % KEEP_EVERY == 0:\n+        kept = os.path.join(d, f\"ckpt_step{step:04d}.pt\")\n+        if os.path.exists(kept):                             # a resume that re-saves the same step\n+            os.remove(kept)\n+        try:\n+            os.link(latest, kept)                            # no copy; the next os.replace gives ckpt.pt a new inode\n+        except OSError:\n+            shutil.copy2(latest, kept)\n     with open(os.path.join(d, \"meta.json\"), \"w\") as f:\n         json.dump(dict(step=step, time=time.strftime(\"%Y-%m-%d %H:%M:%S\")), f)\n \n"
+}

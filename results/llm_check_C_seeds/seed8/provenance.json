@@ -1,0 +1,175 @@
+{
+ "config": {
+  "seed": 8,
+  "sample_base": 8000,
+  "lr": 1e-05,
+  "method": "DrGRPO-LOO",
+  "G": 8,
+  "prompts_per_step": 8,
+  "steps": 250,
+  "sampling": {
+   "do_sample": true,
+   "temperature": 1.0,
+   "top_p": 1.0,
+   "top_k": 0,
+   "repetition_penalty": 1.0
+  },
+  "max_new": 384,
+  "order_seed": 3,
+  "pool_seed": 900000,
+  "keep_every": 25,
+  "out": "/Users/shashwat/work/S50/grpo/results/llm_check_C_seeds/seed8",
+  "ckpt": "/Users/shashwat/work/S50/grpo/experiments/llm_check_C_seeds/ckpt_seed8",
+  "n_train": 32,
+  "n_heldout": 8,
+  "indep_step0": true,
+  "step0_pool_seed": 2080000,
+  "study_seeds": [
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11
+  ],
+  "seed_ranges": {
+   "train_rollouts_seed1": [
+    1000,
+    1249,
+    250
+   ],
+   "step0_pass_seed1": [
+    2010000,
+    2010036,
+    10
+   ],
+   "train_rollouts_seed2": [
+    2000,
+    2249,
+    250
+   ],
+   "step0_pass_seed2": [
+    2020000,
+    2020036,
+    10
+   ],
+   "train_rollouts_seed3": [
+    3000,
+    3249,
+    250
+   ],
+   "step0_pass_seed3": [
+    2030000,
+    2030036,
+    10
+   ],
+   "train_rollouts_seed4": [
+    4000,
+    4249,
+    250
+   ],
+   "step0_pass_seed4": [
+    2040000,
+    2040036,
+    10
+   ],
+   "train_rollouts_seed5": [
+    5000,
+    5249,
+    250
+   ],
+   "step0_pass_seed5": [
+    2050000,
+    2050036,
+    10
+   ],
+   "train_rollouts_seed6": [
+    6000,
+    6249,
+    250
+   ],
+   "step0_pass_seed6": [
+    2060000,
+    2060036,
+    10
+   ],
+   "train_rollouts_seed7": [
+    7000,
+    7249,
+    250
+   ],
+   "step0_pass_seed7": [
+    2070000,
+    2070036,
+    10
+   ],
+   "train_rollouts_seed8": [
+    8000,
+    8249,
+    250
+   ],
+   "step0_pass_seed8": [
+    2080000,
+    2080036,
+    10
+   ],
+   "train_rollouts_seed9": [
+    9000,
+    9249,
+    250
+   ],
+   "step0_pass_seed9": [
+    2090000,
+    2090036,
+    10
+   ],
+   "train_rollouts_seed10": [
+    10000,
+    10249,
+    250
+   ],
+   "step0_pass_seed10": [
+    2100000,
+    2100036,
+    10
+   ],
+   "train_rollouts_seed11": [
+    11000,
+    11249,
+    250
+   ],
+   "step0_pass_seed11": [
+    2110000,
+    2110036,
+    10
+   ],
+   "pool_passes_80_160_250": [
+    980000,
+    1150036,
+    30
+   ],
+   "run_c_shared_step0_pass": [
+    900000,
+    900036,
+    10
+   ]
+  },
+  "seed_range_clashes": []
+ },
+ "argv": [
+  "experiments/llm_check_C_seeds/run_seed.py",
+  "--seed",
+  "8",
+  "--indep-step0",
+  "--study-seeds",
+  "4,5,6,7,8,9,10,11"
+ ],
+ "time": "2026-12-09 20:23:06",
+ "pid": 8874,
+ "git_head": "ab926d1ff7fb9ecc182696c1cfae2e8949b18808",
+ "git_branch": "notes-dec",
+ "git_status": "",
+ "git_diff_core": ""
+}
