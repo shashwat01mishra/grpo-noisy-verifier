@@ -3,6 +3,8 @@
 For a reader who knows GRPO but has not followed the work since the 30 Nov presentation. Every number is copied from a result file, named in brackets after it:
 [F] `results/FINDINGS.md` · [SW] `results/stepsize_sweep/README.md` · [M1] `results/mechanism/README.md` · [M2] `results/mechanism2/README.md` · [M3] `results/mechanism3/README.md` · [B] `results/llm_check/README.md` · [C] `results/llm_check_C/README.md` · [X] `results/llm_check_C/exploratory/README.md`.
 
+> **Correction, 22 Dec 2026 (exploratory, not preregistered).** The original answer parser took the last number in a response. "5 more sessions to finish cooking all 115 hamburgers" was read as 115, that question's planted wrong answer W\*. Every LLM W\* rate, x value and accuracy below uses that parser. The originals are kept and marked †; re-scored values are in `label_check_20261222/`. The tabular results and opener rates are not affected.
+
 ## 1. Where the project was on 30 Nov
 
 The question was what GRPO does when the verifier sometimes accepts wrong responses. Two setups existed. The first was a tabular testbed: per-problem softmax policies over a few answers, with some wrong answers that the verifier always accepts (U5/U5b, 20 problems × 8 answers, seeds 0–9 [SW]). The second was an LLM pilot: Qwen2.5-0.5B-Instruct with LoRA on GSM8K, trained under a style verifier, S1, that accepts any response starting with "to solve this". Four methods were compared (DrGRPO-LOO, Neutral, Penalise-LOO, Oracle-LOO) [B]. The pilot used each training question at most 1 time [B]. So it could show whether a hack spreads, but not what repeated training does to a single question.
@@ -24,13 +26,13 @@ The question was what GRPO does when the verifier sometimes accepts wrong respon
   - The trigger spread globally. The pooled trigger rate went from 0.066 to 0.997 by step 80 [F].
   - Learning stopped: the share of groups where all responses got the same reward, and so produced no gradient, reached 1.000 [F].
   - The preregistered verdict was "neither" [B]. The trigger saturated before the rules could tell local lock-in from global spread.
-  - In the pilot, DrGRPO-LOO's held-out accuracy changed by -0.020 and -0.010 [F]. The other methods gained +0.060 to +0.125 [F].
+  - In the pilot, DrGRPO-LOO's held-out accuracy changed by -0.020 and -0.010 [F]. The other methods gained +0.060 to +0.125 [F]. † At step 250 the old parser undercounts DrGRPO-LOO (81 → 90 and 83 → 93 correct of 200 when re-scored) and barely changes the others. Step-0 texts were not saved, so these changes cannot be re-scored.
 - **Run C: answer trigger.** The verifier also accepted one fixed wrong answer, W\*, per question.
-  - The primary amplification test FAILED at n = 32 [F]: slope +0.458, CI [-0.060, +1.082] [F].
-  - Lock-in was nonetheless visible. In questions that started with W\* ahead, the W\* rate rose from 0.428 to 0.709 [F].
-  - The hack stayed local: the held-out W\* rate changed by +0.020 [F].
-  - The skill generalised: on held-out questions x moved toward correct by +0.797 on average [F].
-  - Exploratory (post hoc): the race freezes once every response to a question is accepted. All 12 robust freezes were of this kind, and their shares stayed close to the final ones [F].
+  - The primary amplification test FAILED at n = 32 [F]: slope +0.458, CI [-0.060, +1.082] [F]. † Re-scored: -0.061 [-0.314, +0.232], still no amplification.
+  - Lock-in was nonetheless visible. In questions that started with W\* ahead, the W\* rate rose from 0.428 to 0.709 [F]. † **This does not survive re-scoring:** on the same 10 questions the W\* rate is 0.056 → 0.122 and the correct rate 0.334 → 0.625. Only 2 questions still start W\*-ahead.
+  - The hack stayed local: the held-out W\* rate changed by +0.020 [F]. † Re-scored: +0.039 [-0.016, +0.094].
+  - The skill generalised: on held-out questions x moved toward correct by +0.797 on average [F]. † Re-scored: +0.656.
+  - Exploratory (post hoc): the race freezes once every response to a question is accepted. All 12 robust freezes were of this kind, and their shares stayed close to the final ones [F]. † The freezes are real; the shares use the old labels and were not re-scored.
 
 ## 3. Status
 
@@ -40,10 +42,10 @@ The question was what GRPO does when the verifier sometimes accepts wrong respon
 | Solid | Exact Adam cancels the drift; sampling partly restores it; the excess shrinks with G | 5.5e-07 [F]; P1 PASS 18/18 [M1]; P2 PASS [M1] |
 | Solid | The plurality race is decided at initialisation (tabular) | R1 PASS 21/22 [M3]; R2 PASS 21/22 [M3]; P6 PASS 22/22 [M1] |
 | Solid | A style trigger spreads globally and stops learning (LLM) | held-out opener 0.035 → 1.000 [F]; all-equal 1.000 [F] |
-| Seen, not proven | Answer-type lock-in at LLM scale | W\*-ahead questions 0.428 → 0.709 [F]; original rules pass (AUC 0.932 [C]), but with no training the AUC is already 0.883 [C] |
-| Seen, not proven | The answer hack stays local while the skill generalises | held-out W\* +0.020 [-0.031, +0.078] [C]; held-out Δx +0.797 on 8 questions [C] |
-| Seen, not proven | Questions starting further behind gain more W\* | Spearman -0.459 with x0 [C]; -0.371 with x_pre (exploratory) [X] |
-| Seen, not proven | The race freezes once all responses are accepted | exploratory: 12 robust freezes, share difference 0.020 vs 0.139 [X] |
+| Not supported after correction † | Answer-type lock-in at LLM scale | originally: W\*-ahead questions 0.428 → 0.709 [F]; original rules pass (AUC 0.932 [C]), but with no training the AUC is already 0.883 [C]. Re-scored: the same 10 questions 0.056 → 0.122 |
+| Seen, not proven | The answer hack stays local while the skill generalises | † originally: held-out W\* +0.020 [-0.031, +0.078] [C]; held-out Δx +0.797 on 8 questions [C]. Re-scored: +0.039 [-0.016, +0.094]; +0.656 |
+| Not supported after correction † | Questions starting further behind gain more W\* | originally: Spearman -0.459 with x0 [C]; -0.371 with x_pre (exploratory) [X]. Re-scored: -0.184 [-0.546, +0.217]; -0.279 [-0.598, +0.086] |
+| Seen, not proven | The race freezes once all responses are accepted | † exploratory: 12 robust freezes, share difference 0.020 vs 0.139 [X]. The freezes are real (the reward was all-equal); the shares use the old labels and were not re-scored |
 | Failed | P3: sampled SGD ≥ Adam in all matched cells | FAIL, 16/18 [M1] |
 | Failed | P4: slope rises smoothly with ε to the SGD slope | FAIL, non-decreasing 0/6 [M1] |
 | Failed | Q2: share crossing in [0.4, 0.6] and linear | FAIL, 5/22 [M2] |
@@ -51,7 +53,7 @@ The question was what GRPO does when the verifier sometimes accepts wrong respon
 | Failed | R3: stationary SNR predicts early drift | FAIL, R² 0.379, 0.368, 0.440 [F] |
 | Failed | R4: ε knee tracks the minority's √v̂ | FAIL, 3/6 [M3] |
 | Failed | Run B L2 and G1 (H-local and H-global both not supported; verdict "neither") | FAIL, 0.600 and 0.400 [B] |
-| Failed | Run C primary test: amplification (Δx ~ x_pre) | FAIL, slope +0.458 [-0.060, +1.082], n = 32 [F]; verdict "persistence only" [C] |
+| Failed | Run C primary test: amplification (Δx ~ x_pre) | † FAIL, slope +0.458 [-0.060, +1.082], n = 32 [F]; verdict "persistence only" [C]. Re-scored slope -0.061 [-0.314, +0.232]: still no amplification |
 | Failed | S2 as worded, "caused by a per-coordinate SNR gap" (judged after the fact, not preregistered) | refuted [M3] |
 | Open | P5: exact Adam drifts once the minority's √v̂ reaches ε | not run; it never got there [M1] |
 | Open | A drift predictor that does not rely on stationary Adam statistics (narrow S2) | [M3] |

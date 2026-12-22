@@ -1,5 +1,7 @@
 # Pilot report-only run: Penalise-LOO (seed 1), next to seed 1's DrGRPO-LOO and Neutral
 
+> **Correction, 22 Dec 2026 (exploratory).** Accuracy below was scored by the last number in each response, which misses some correct answers. Re-scored, correct of 200 held-out questions at step 250: Penalise-LOO 108 (published 108). Other steps and the training responses were not saved, so their accuracy and the acceptance gap cannot be re-scored. Opener results are unaffected. Data: `label_check_20261222/`. *(Added by hand: re-running `report.py` removes this note.)*
+
 Built by `pilot/report.py` from `penalise_s1/run.log`. lr = 1e-05. Run seed 1 (sampling seed base 1000, LoRA init seed 0). Steps completed: Penalise-LOO 250. Last stop: max steps at 2026-11-21 08:36:41.
 
 ## Report only (no pass/fail criteria for this run)

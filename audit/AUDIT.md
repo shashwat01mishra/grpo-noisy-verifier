@@ -1,5 +1,7 @@
 # Audit: GRPO under a noisy verifier (27 Nov 2026)
 
+> **Correction, 22 Dec 2026.** This audit checked that the numbers matched the logs. It did not check the answer parser, which takes the last number in a response and undercounts DrGRPO-LOO. Re-scored, DrGRPO-LOO's held-out accuracy at step 250 is 0.450 and 0.465, not 0.405 and 0.415, and Neutral leads on test 232–1318 by +5.3 and +5.1 points, not +8.6 and +7.9. Statements below that use accuracy or the accepted-wrong gap keep the old values. Data: `label_check_20261222/`.
+
 Read-only audit. No code, results, slides or deck were edited; no training was run; no checkpoint was re-evaluated
 (none needed: the step-250 checkpoints already have per-question results on test 0–199 in
 `results/f1_reeval/data/f1_gate_per_question.csv`, which reproduced every logged accuracy exactly, and on test 232–1318 in
