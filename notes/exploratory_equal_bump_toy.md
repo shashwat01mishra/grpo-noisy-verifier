@@ -1,5 +1,7 @@
 # EXPLORATORY: "equal-bump" update on a flagged question, tabular toy only
 
+> **Note, 22 Dec 2026.** The toy is tabular, so its numbers are unaffected. The LLM pilot that motivated it (`notes/exploratory_k2question_seed102.md`) uses the old, faulty answer labels. See `label_check_20261222/`.
+
 **Exploratory, not preregistered. This is a toy (tabular softmax), not the LLM.** It follows up the untested mechanism in
 `notes/exploratory_k2question_seed102.md`: the seed 102 gate set accepted advantages to 0 but still let pushing a
 rejected answer down raise C and W\* in proportion to their current probability, which kept the race going.

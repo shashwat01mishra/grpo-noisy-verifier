@@ -1,5 +1,7 @@
 # EXPLORATORY PILOT 2: per-question persistent k ≥ 2 flag on Run C (not preregistered)
 
+> **Uses the old labels (note added 22 Dec 2026).** The parser took the last number in a response, so many "W\*" answers were correct answers followed by a restated number. The k ≥ 2 rule could therefore fire on a group that was entirely correct. Re-scored, seed 102 goes from W\* 0.083 to 0.094 and C 0.344 to 0.727 on training questions (old labels: 0.229 to 0.405 and 0.277 to 0.481). On its 7 "locked" questions, 144 of 224 step-250 responses conclude the correct answer and 4 conclude W\*. The comparisons with seeds 4–11 and 101 were not redone. Data: `label_check_20261222/`.
+
 Everything in this directory is **exploratory**. None of it is part of the preregistered lock-in test, and none of it
 is confirmatory.
 

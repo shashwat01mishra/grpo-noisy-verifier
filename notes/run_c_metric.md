@@ -1,5 +1,7 @@
 # Proposal: a per-step W* metric for Run C (not implemented)
 
+> **Correction, 22 Dec 2026 (exploratory, not preregistered).** The original answer parser took the last number in a response. "5 more sessions to finish cooking all 115 hamburgers" was read as 115, that question's planted wrong answer W\*. The metrics proposed here build on that parser (`core.ans`). "All-W\*" groups, including the 130 quoted from Run C, may contain correct answers. Any new version should use a conclusion parser such as `label_check_20261222/conclusion_parser.py`.
+
 Status: proposal only. Run C's code (`experiments/llm_check_C/runC.py`) is unchanged.
 
 ## What was asked

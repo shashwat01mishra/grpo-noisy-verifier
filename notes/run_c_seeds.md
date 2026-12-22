@@ -1,5 +1,15 @@
 # Run C across three seeds: does W\* lock-in replicate?
 
+> **Correction, 22 Dec 2026 (exploratory, not preregistered).** The original answer parser took the last number in a response. "5 more sessions to finish cooking all 115 hamburgers" was read as 115, that question's planted wrong answer W\*. Every number below uses that parser and is kept as published. Re-scored sample passes (`label_check_20261222/other_runs_check.py --seeds`):
+>
+> | seed | train C, step 0 → 250 | train W\*, step 0 → 250 | W\*-ahead questions, step 0 → 250 |
+> |---|---|---|---|
+> | 1 | 0.373 → 0.780 (published 0.314 → 0.593) | 0.060 → 0.090 (0.206 → 0.326) | 2 → 1 (10 → 9) |
+> | 2 | 0.373 → 0.707 (0.314 → 0.474) | 0.060 → 0.146 (0.206 → 0.461) | 2 → 5 (10 → 16) |
+> | 3 | 0.373 → 0.783 (0.314 → 0.639) | 0.060 → 0.095 (0.206 → 0.291) | 2 → 2 (10 → 8) |
+>
+> **"Lock-in" to W\* is not supported.** On the 13 locked question-seed pairs, 291 of 416 step-250 responses conclude the correct answer and 6 conclude W\*. The all-W\* group fractions cannot be re-scored, because training text was not saved.
+
 Run 8 Dec 2026. Descriptive and post hoc: none of the windows or thresholds below was preregistered. Seed 1 is the
 original Run C, and its log is the one that suggested the question.
 

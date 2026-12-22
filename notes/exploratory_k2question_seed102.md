@@ -1,5 +1,7 @@
 # EXPLORATORY: per-question persistent k ≥ 2 flag, seed 102 against seeds 4–11 and seed 101
 
+> **Uses the old labels (note added 22 Dec 2026).** The parser took the last number in a response, so many "W\*" answers were correct answers followed by a restated number. The k ≥ 2 rule could therefore fire on a group that was entirely correct. Re-scored, seed 102 goes from W\* 0.083 to 0.094 and C 0.344 to 0.727 on training questions (old labels: 0.229 to 0.405 and 0.277 to 0.481). On its 7 "locked" questions, 144 of 224 step-250 responses conclude the correct answer and 4 conclude W\*. The comparisons with seeds 4–11 and 101 were not redone. Data: `label_check_20261222/`.
+
 **Exploratory, not preregistered.** There is one seed per gated arm (n = 1), so there are no significance tests. Each
 seed-102 number is placed against the 8 ungated baselines (seeds 4–11), giving their min, max and mean and seed 102's
 rank among those 9 runs (1 = lowest; ties shown as a range). Seed 101 (per-group gate, pilot 1) is shown alongside.

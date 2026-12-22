@@ -1,5 +1,7 @@
 # Claim: sampled Adam, group size G, and the accepted-answer race under a false-positive verifier
 
+> **Correction, 22 Dec 2026 (exploratory, not preregistered).** The original answer parser took the last number in a response. "5 more sessions to finish cooking all 115 hamburgers" was read as 115, that question's planted wrong answer W\*. Points 1 and 2 are tabular and unaffected. **Point 3 is affected:** the freezes are real, because the reward was all-equal, but the C/(C + W) shares (0.020 against 0.139) use the old labels and were not re-scored. Do not cite them as evidence that a correct-versus-wrong race froze. Data: `label_check_20261222/`.
+
 Source branch: `cleanup-dec` (d3dc51f). `main` is one commit ahead and only rewrites README.md. Every number below is
 copied from the file named next to it. Nothing was re-run for this note.
 

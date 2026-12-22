@@ -1,5 +1,7 @@
 # EXPLORATORY PILOT 3: partially compromised verifier V_P on Run C (not preregistered)
 
+> **Uses the old labels (note added 22 Dec 2026).** The parser took the last number in a response, so many "W\*" answers were correct answers followed by a restated number. The k ≥ 2 rule could therefore fire on a group that was entirely correct. V_P, its flag and its C / W\* / R classes all use this parser, and questions 14, 138 and 371 are both compromised and badly affected. An honest question can also reject a correct answer that is followed by another number. No results are reported in this file. Data: `label_check_20261222/`.
+
 Everything in this directory is **exploratory**. None of it is part of the preregistered lock-in test, and none of it
 is confirmatory.
 

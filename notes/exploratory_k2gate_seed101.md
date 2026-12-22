@@ -1,5 +1,7 @@
 # EXPLORATORY: k ≥ 2 gate, seed 101 against Run C seeds 4–11
 
+> **Uses the old labels (note added 22 Dec 2026).** The parser took the last number in a response, so many "W\*" answers were correct answers followed by a restated number. The k ≥ 2 rule could therefore fire on a group that was entirely correct. Re-scored, seed 101 goes from W\* 0.069 to 0.110 and C 0.384 to 0.768 on training questions (old labels: 0.217 to 0.346 and 0.297 to 0.582). On its 3 "locked" questions, 54 of 96 step-250 responses conclude the correct answer and 3 conclude W\*. The comparisons with seeds 4–11 were not redone. Data: `label_check_20261222/`.
+
 **Exploratory, not preregistered.** There is one gated seed (n = 1), so there are no significance tests. Each number
 for seed 101 is placed against the 8 ungated baseline seeds, reporting their min, max and mean, and seed 101's rank
 among all 9 runs (1 = lowest; ties are shown as a range). Seed 101 is spent and must never enter a preregistered test.

@@ -1,5 +1,17 @@
 # Lock-in test: result
 
+> **Correction, 22 Dec 2026 (exploratory, not preregistered).** The original answer parser took the last number in a response. "5 more sessions to finish cooking all 115 hamburgers" was read as 115, that question's planted wrong answer W\*. The preregistered PASS below stands as a statement about
+> that parser's labels. **It does not show that the model locks into wrong answers.**
+>
+> - **Blind grading:** on the 9 locking questions, 73 of 108 sampled "W\*" responses were correct. One question (138) met the pre-set bar for
+>   genuinely wrong, and it holds 6 of the 40 locks. The human and AI graders agreed on 34 of 35.
+> - **The 40 locked pairs at step 250:** of 1,280 responses, 925 conclude the correct answer, 16 conclude W\* and 339 are other or unclear.
+> - **Lead re-measured, original lock outcome:** RD -0.131 [-0.243, +0.005], against the published +0.294 [+0.108, +0.474].
+> - **Limit:** the locks come from training groups whose text was not saved, so the lock outcome itself cannot be re-labelled.
+> - **Real takeovers exist but are few, and none is among the 40 locks:** W\* reaches half the step-250 samples in 25 of 256 pairs, 8 of them question 286.
+>
+> Data: `label_check_20261222/`. Everything below is unchanged.
+
 Preregistration: `notes/prereg_lockin.md`.
 
 | commit | what it holds | committed (UTC) |
@@ -29,7 +41,7 @@ branch push of 2026-12-10 17:08:06 UTC. GitHub's commit times are the local comm
 Everything below up to "Not preregistered" is a preregistered quantity, reported as computed. The figures are copied
 or summed from `lockin_test.json`; nothing else was computed.
 
-## Verdict: PASS
+## Verdict: PASS (on the original parser's labels; see the correction above)
 
 | criterion (prereg + Amendment 1) | required | result | met |
 |---|---|---|---|

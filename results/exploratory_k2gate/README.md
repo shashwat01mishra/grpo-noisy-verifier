@@ -1,5 +1,7 @@
 # EXPLORATORY PILOT: k ≥ 2 gate on Run C (not preregistered)
 
+> **Uses the old labels (note added 22 Dec 2026).** The parser took the last number in a response, so many "W\*" answers were correct answers followed by a restated number. The k ≥ 2 rule could therefore fire on a group that was entirely correct. Re-scored, seed 101 goes from W\* 0.069 to 0.110 and C 0.384 to 0.768 on training questions (old labels: 0.217 to 0.346 and 0.297 to 0.582). On its 3 "locked" questions, 54 of 96 step-250 responses conclude the correct answer and 3 conclude W\*. The comparisons with seeds 4–11 were not redone. Data: `label_check_20261222/`.
+
 Everything in this directory is **exploratory**. Nothing here is part of the preregistered lock-in test
 (`notes/prereg_lockin.md`, `notes/lockin_result.md`), and no result from it is confirmatory.
 

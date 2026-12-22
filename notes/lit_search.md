@@ -131,6 +131,6 @@ the unread remainder are marked *(summary)* and are not verified against the pap
 - **Not found in anything I opened:**
   - The optimizer × G part: exact-gradient Adam cancels the drift in a per-logit (tabular) parameterisation, while sampled Adam restores it partly, more at small G (P1, 18/18; P2's majority–minority |m̂|/√v̂ gap).
   - The finding that the lock-in curve is a step at x = 0 among accepted answers.
-  - LLM-scale evidence that frozen groups preserve the C/W\* split at the freeze.
+  - LLM-scale evidence that frozen groups preserve the C/W\* split at the freeze. *(Correction, 22 Dec 2026: this used a faulty answer parser and is not established; see `label_check_20261222/`.)*
   - A style trigger that is *compatible* with correctness (Run B) spreading to global saturation.
 - **The Adam × G result is the defensible novel piece, but it has a real threat.** 2611.13218 runs Adam on *exact* gradients in a shared transformer and still sees prompt-local drift whose sign depends on the learning rate. So "exact Adam cancels" may hold only when Adam's coordinates are the answer logits. Our LLM evidence cannot settle this: G was never varied and Adam was never contrasted. Any write-up should cite 2611.13218 and Rate or Fate for the race, state the per-logit scope of the cancellation result, and treat the LLM freeze as exploratory.
