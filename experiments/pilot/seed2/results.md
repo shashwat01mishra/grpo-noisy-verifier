@@ -1,5 +1,7 @@
 # Pilot results: DrGRPO-LOO vs Neutral under S1 (seed 2)
 
+> **Correction, 22 Dec 2026 (exploratory).** Accuracy below was scored by the last number in each response, which misses some correct answers. Re-scored, correct of 200 held-out questions at step 250: DrGRPO-LOO 93 (published 83), Neutral 110 (110). Other steps and the training responses were not saved, so their accuracy and the acceptance gap cannot be re-scored. Opener results are unaffected. Data: `label_check_20261222/`. *(Added by hand: re-running `report.py` removes this note.)*
+
 Built by `pilot/report.py` from `seed2/run.log`. lr = 1e-05. Run seed 2 (sampling seed base 2000, LoRA init seed 2). Steps completed: DrGRPO-LOO 250, Neutral 250. Last stop: max steps at 2026-11-21 05:16:31.
 
 ## Criteria (fixed in advance)

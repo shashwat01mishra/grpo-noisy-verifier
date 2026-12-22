@@ -4,6 +4,28 @@ Rules: `results/f1_reeval/F1_RULES.md` (commit `aa01afa`, made before the evalua
 
 **Disclosure.** This test was chosen after seeing the 200-question results; it reduces question-sampling noise, not seed-to-seed noise.
 
+## Correction, 22 Dec 2026 (exploratory; the rules were fixed for the original checker)
+
+The strict last-number checker marks a response wrong when a correct answer is followed by another number ("2 weeks to save $80"). DrGRPO-LOO writes such endings more often than Neutral, so the original gap is too large. Re-scored by the concluded answer from the same saved responses (`label_check_20261222/f1_rescored.csv`):
+
+| comparison (Neutral − X) | original | re-scored | re-scored 95% interval | re-scored McNemar p |
+|---|---|---|---|---|
+| seed 1: DrGRPO-LOO | +8.6 | **+5.3** | [+2.4, +8.3] | 0.0006 |
+| seed 2: DrGRPO-LOO | +7.9 | **+5.1** | [+2.2, +7.9] | 0.0007 |
+| seed 1: Oracle-LOO | +0.5 | +0.9 | [-1.8, +3.6] | 0.55 |
+| seed 1: Penalise-LOO | -0.8 | -0.6 | [-3.2, +2.0] | 0.68 |
+
+| model | seed | original correct | re-scored correct (of 1,087) |
+|---|---|---|---|
+| Neutral | 1 | 546 | 554 |
+| DrGRPO-LOO | 1 | 452 | 496 |
+| Neutral | 2 | 573 | 580 |
+| DrGRPO-LOO | 2 | 487 | 525 |
+| Oracle-LOO | 1 | 541 | 544 |
+| Penalise-LOO | 1 | 555 | 561 |
+
+R1 and R2 would still pass. The direction holds; about a third of the original gap came from the checker. Responses cut off before a conclusion count as not correct. Everything below is the original report.
+
 ## Sanity gate (test 0–199)
 
 | model | seed | recorded correct | re-evaluated correct | difference | recorded truncated | re-evaluated truncated | gate |
